@@ -1,0 +1,30 @@
+:root {
+  color-scheme: dark;
+  font-family: Arial, Helvetica, sans-serif;
+  background: #17120f;
+  color: #fff8f0;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+.pagina-inicial, .cartao-login {
+  width: min(100% - 2rem, 38rem);
+  margin: 12vh auto;
+  padding: 2rem;
+  border: 1px solid #5d4037;
+  border-radius: 1rem;
+  background: #261b17;
+}
+
+.marca { color: #ffb74d; font-weight: 700; }
+
+.botao {
+  display: inline-block;
+  padding: .75rem 1rem;
+  border-radius: .5rem;
+  background: #d75b23;
+  color: #fff;
+  text-decoration: none;
+}

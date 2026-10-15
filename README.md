@@ -39,6 +39,8 @@ O projeto será desenvolvido utilizando:
 * **CSS3** — estilização e construção da interface;
 * **JavaScript** — funcionalidades e interações do sistema;
 * **PHP** — desenvolvimento do Back-End e processamento das informações.
+* **Docker** — ambiente de desenvolvimento reproduzível;
+* **MariaDB** — banco de dados relacional.
 
 Essas tecnologias podem mudar ao decorrer do desenvolvimento do projeto durante o semestre.
 
@@ -60,11 +62,17 @@ Entre os principais conceitos trabalhados estão:
 
 ## 🚀 Como Executar
 
-> **Status:** Em desenvolvimento.
+> **Status:** Estrutura inicial configurada.
 
-As instruções de instalação e execução serão adicionadas conforme a estrutura do sistema e suas funcionalidades forem implementadas.
+1. Instale o Docker com Docker Compose.
+2. Crie seu arquivo local de ambiente: `cp .env.example .env`.
+3. Ajuste as senhas no `.env`.
+4. Execute `docker compose up --build`.
+5. Acesse `http://localhost:8090` e confira a API em `http://localhost:8090/api/health`.
 
-A versão final deverá ser executada em um ambiente compatível com **PHP**, juntamente com os demais componentes necessários para o funcionamento do sistema.
+Se a porta 8090 já estiver ocupada, escolha outra no campo `WEB_PORT` do `.env`.
+
+Para parar o ambiente, use `docker compose down`. Os dados do MariaDB permanecem no volume local.
 
 ## 🤖 Uso de Inteligência Artificial
 
@@ -86,21 +94,20 @@ A estrutura do projeto ainda está em desenvolvimento e poderá sofrer alteraç�
 Uma estrutura inicial prevista é:
 
 ```text
-📦 TudoNaMesa
-├── 📁 frontend
-│   ├── index.html
-│   ├── 📁 css
-│   └── 📁 js
-│
-├── 📁 backend
-│   └── 📁 php
-│
-├── 📁 database
-│
-├── 📁 docs
-│
-└── README.md
+TudoNaMesa/
+├── frontend/              # páginas HTML e assets, por funcionalidade
+├── backend/
+│   ├── public/            # entrada pública da API
+│   └── src/modules/       # handlers, regras e consultas por domínio
+├── database/init/         # schema executado no primeiro start do MariaDB
+├── docker/                # imagem PHP/Apache e configuração do servidor
+├── docs/                  # arquitetura e decisões (ADRs)
+├── compose.yaml
+└── GLOSSARY.md
 ```
+
+Veja [a arquitetura inicial](docs/arquitetura-inicial.md), o [glossário](GLOSSARY.md) e as [decisões de arquitetura](docs/adr/).
+O fluxo de branches e commits do grupo está em [fluxo de desenvolvimento](docs/fluxo-de-desenvolvimento.md).
 
 ## 🎯 Aprendizados
 
