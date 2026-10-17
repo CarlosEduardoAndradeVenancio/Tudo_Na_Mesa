@@ -1,24 +1,43 @@
+@font-face {
+  font-family: 'Questrial';
+  src: url('font/Questrial-Regular.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
 :root {
   color-scheme: dark;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: 'Questrial', sans-serif;
   background: #17120f;
   color: #fff8f0;
 }
 
-* { box-sizing: border-box; }
 
-body { margin: 0; }
 
-.pagina-inicial, .cartao-login {
-  width: min(100% - 2rem, 38rem);
-  margin: 12vh auto;
-  padding: 2rem;
-  border: 1px solid #5d4037;
-  border-radius: 1rem;
-  background: #261b17;
+* {
+  box-sizing: border-box;
 }
 
-.marca { color: #ffb74d; font-weight: 700; }
+body {
+  margin: 0;
+  font-family: 'Questrial', sans-serif;
+  height: 100%;
+}
+
+.pagina-inicial,
+.cartao-login {
+  font-family: 'Questrial';
+  width: min(100%);
+  text-align: center;
+
+}
+
+
+
+.marca {
+  color: #ffb74d;
+  font-weight: 700;
+}
 
 .botao {
   display: inline-block;
