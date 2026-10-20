@@ -1,17 +1,28 @@
 <!doctype html>
 <html lang="pt-BR">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Entrar | TudoNaMesa</title>
-    <link rel="stylesheet" href="../../assets/css/global.css">
-  </head>
-  <body>
-    <main class="cartao-login">
-      <p class="marca">TudoNaMesa</p>
-      <h1>Entrar</h1>
-      <p>A autenticação será implementada no módulo <code>autenticacao</code>.</p>
-      <a class="botao" href="../../index.html">Voltar</a>
-    </main>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar — TudoNaMesa</title>
+  <link rel="icon" href="/assets/img/icone.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/global.css">
+  <link rel="stylesheet" href="/features/autenticacao/autenticacao.css">
+</head>
+<body>
+  <main class="autenticacao">
+    <p class="marca">TudoNaMesa</p>
+    <h1>Entre com seu CPF e senha</h1>
+    <form id="form-login" class="card">
+      <label>CPF
+        <input name="cpf" inputmode="numeric" autocomplete="username" placeholder="000.000.000-00" maxlength="14" required autofocus>
+      </label>
+      <label>Senha
+        <input name="senha" type="password" autocomplete="current-password" required>
+      </label>
+      <p id="erro" class="erro" role="alert"></p>
+      <button class="btn" type="submit">Entrar</button>
+    </form>
+  </main>
+  <script type="module" src="/features/autenticacao/login.js"></script>
+</body>
 </html>

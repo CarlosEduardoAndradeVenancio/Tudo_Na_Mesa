@@ -1,30 +1,98 @@
+/* Estilos base do TudoNaMesa — mobile-first, sem bibliotecas.
+   Cores dos protótipos (seção 5.3 da documentação): fundo escuro e laranja de destaque.
+   Use sempre as variáveis abaixo em vez de cores soltas. */
 :root {
   color-scheme: dark;
-  font-family: Arial, Helvetica, sans-serif;
-  background: #17120f;
-  color: #fff8f0;
+  --cor-fundo: #17120f;
+  --cor-superficie: #261b17;
+  --cor-superficie-2: #332520;
+  --cor-borda: #5d4037;
+  --cor-texto: #fff8f0;
+  --cor-texto-suave: #d7c4b5;
+  --cor-destaque: #ffb74d;        /* marca e títulos */
+  --cor-primaria: #c4501c;        /* botões: contraste 4,6:1 com texto branco */
+  --cor-primaria-escura: #a64317;
+  --cor-erro: #ff8a80;
+  --cor-sucesso: #81c784;
+  --cor-alerta: #ffd54f;
+  --raio: 8px;
+  --espaco: 1rem;
 }
 
-* { box-sizing: border-box; }
+*, *::before, *::after { box-sizing: border-box; }
 
-body { margin: 0; }
-
-.pagina-inicial, .cartao-login {
-  width: min(100% - 2rem, 38rem);
-  margin: 12vh auto;
-  padding: 2rem;
-  border: 1px solid #5d4037;
-  border-radius: 1rem;
-  background: #261b17;
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  line-height: 1.5;
 }
 
-.marca { color: #ffb74d; font-weight: 700; }
+main { max-width: 960px; margin: 0 auto; padding: var(--espaco); }
 
-.botao {
-  display: inline-block;
-  padding: .75rem 1rem;
-  border-radius: .5rem;
-  background: #d75b23;
-  color: #fff;
-  text-decoration: none;
+a { color: var(--cor-destaque); }
+
+:focus-visible { outline: 2px solid var(--cor-destaque); outline-offset: 2px; }
+
+.marca { color: var(--cor-destaque); font-weight: 700; text-decoration: none; }
+
+/* Cabeçalho comum (montado por assets/js/layout.js) */
+.cabecalho {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem var(--espaco);
+  padding: 0.75rem var(--espaco);
+  background: var(--cor-superficie);
+  border-bottom: 2px solid var(--cor-primaria);
+}
+.cabecalho .titulo { display: flex; align-items: baseline; gap: 0.75rem; }
+.cabecalho h1 { margin: 0; font-size: 1.15rem; }
+.cabecalho .usuario { font-size: 0.9rem; display: flex; gap: 0.75rem; align-items: center; color: var(--cor-texto-suave); }
+
+.card {
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  padding: var(--espaco);
+  margin-bottom: var(--espaco);
+}
+
+/* Formulários */
+label { display: block; margin-bottom: 0.75rem; font-weight: 600; }
+input, select, textarea {
+  display: block; width: 100%; margin-top: 0.25rem; padding: 0.6rem;
+  background: var(--cor-fundo); color: var(--cor-texto);
+  border: 1px solid var(--cor-borda); border-radius: var(--raio); font: inherit;
+}
+
+.btn {
+  display: inline-block; padding: 0.6rem 1.1rem; border: 0; border-radius: var(--raio);
+  background: var(--cor-primaria); color: #fff; font: inherit; font-weight: 600;
+  text-decoration: none; cursor: pointer;
+}
+.btn:hover { background: var(--cor-primaria-escura); }
+.btn:disabled { opacity: 0.6; cursor: wait; }
+.btn-secundario { background: transparent; color: inherit; border: 1px solid currentColor; }
+.btn-secundario:hover { background: var(--cor-superficie-2); }
+
+.erro { color: var(--cor-erro); min-height: 1.5em; margin: 0 0 0.75rem; }
+
+/* Tabelas */
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--cor-borda); }
+
+/* Selos de situação/status (mesas, pedidos, comandas) */
+.selo {
+  display: inline-block; padding: 0.1rem 0.6rem; border-radius: 999px;
+  font-size: 0.8rem; font-weight: 600; border: 1px solid currentColor;
+}
+.selo-sucesso { color: var(--cor-sucesso); }
+.selo-alerta { color: var(--cor-alerta); }
+.selo-perigo { color: var(--cor-erro); }
+.selo-neutro { color: var(--cor-texto-suave); }
+
+/* Grade de cartões (menu inicial, mapa de mesas) */
+.grade { display: grid; gap: var(--espaco); grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+
+@media (min-width: 768px) {
+  main { padding: 2rem; }
 }

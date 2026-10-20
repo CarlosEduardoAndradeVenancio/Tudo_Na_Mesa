@@ -1,11 +1,13 @@
 FROM php:8.3-apache
 
+# Extensão do PHP para o MariaDB (PDO) e módulo do Apache para cabeçalhos de segurança
 RUN docker-php-ext-install pdo_mysql \
-    && a2enmod rewrite headers
+    && a2enmod headers
 
-COPY docker/apache/000-default.conf /etc/apache2/sites-available/000-default.conf
-COPY frontend/ /var/www/html/
-COPY backend/public/ /var/www/html/api/
-COPY backend/src/ /var/www/tudonamesa/backend/src/
+# Fuso horário do estabelecimento
+ENV TZ=America/Sao_Paulo
 
-RUN chown -R www-data:www-data /var/www/html /var/www/tudonamesa
+# Configuração do PHP e do Apache. O código NÃO é copiado: o compose.yaml monta
+# frontend/ e backend/ como volumes.
+COPY php/php.ini /usr/local/etc/php/conf.d/tudonamesa.ini
+COPY apache/000-default.conf /etc/apache2/sites-available/000-default.conf

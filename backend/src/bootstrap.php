@@ -1,16 +1,33 @@
 <?php
+// Carrega o núcleo, os módulos e a tabela de rotas.
 
 declare(strict_types=1);
 
-define('APP_ROOT', __DIR__);
+require __DIR__ . '/core/http.php';
 
-require_once APP_ROOT . '/modules/sistema/handlers.php';
+// Warnings e notices viram exceção: não passam despercebidos nem saem no meio do JSON.
+set_error_handler(function (int $nivel, string $mensagem, string $arquivo, int $linha): bool {
+    if (!(error_reporting() & $nivel)) {
+        return false; // erro silenciado com @
+    }
+    throw new ErrorException($mensagem, 0, $nivel, $arquivo, $linha);
+});
 
-function send_json(array $body, int $status = 200): never
-{
-    http_response_code($status);
-    header('Content-Type: application/json; charset=utf-8');
-    header('Cache-Control: no-store');
-    echo json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-    exit;
+// Qualquer exceção não tratada vira uma resposta 500 genérica; o detalhe vai para o log
+// (docker compose logs -f app), nunca para o navegador.
+set_exception_handler(function (Throwable $e): void {
+    error_log((string) $e);
+    erro(500, 'Erro interno do servidor.');
+});
+
+require __DIR__ . '/core/db.php';
+require __DIR__ . '/core/auth.php';
+require __DIR__ . '/core/router.php';
+
+// Módulos: cada pasta em src/modules/ tem handlers.php, queries.php e rules.php.
+// Os arquivos só declaram funções e constantes (sem efeitos colaterais), então a ordem não importa.
+foreach (glob(__DIR__ . '/modules/*/*.php') as $arquivo) {
+    require_once $arquivo;
 }
+
+require __DIR__ . '/routes.php';
