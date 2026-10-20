@@ -1,0 +1,3 @@
+.categoria h2 { margin: 0 0 0.5rem; color: var(--cor-destaque); font-size: 1.1rem; }
+.descricao { color: var(--cor-texto-suave); }
+.preco { white-space: nowrap; text-align: right; }

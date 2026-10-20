@@ -1,0 +1,6 @@
+/* Telas de login e troca de senha */
+.autenticacao { max-width: 380px; margin-top: 10vh; }
+.autenticacao .marca { display: block; text-align: center; font-size: 1.75rem; margin-bottom: 0.25rem; }
+.autenticacao h1 { text-align: center; font-size: 1.1rem; font-weight: 400; color: var(--cor-texto-suave); margin: 0 0 1.5rem; }
+.autenticacao .btn { width: 100%; }
+.autenticacao .acoes { display: grid; gap: 0.5rem; }

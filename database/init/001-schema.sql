@@ -1,210 +1,263 @@
--- Schema inicial do TudoNaMesa. Executado somente na criação do volume MariaDB.
+-- TudoNaMesa — schema do banco (MariaDB 11.4)
+-- Versão V2 da modelagem. As diferenças para o MR da documentação estão em
+-- docs/ESPECIFICACAO.md, seção "Alterações da modelagem (V2)".
+-- Executado automaticamente só na PRIMEIRA subida do volume do banco.
+--
+-- Convenções:
+--   - tabelas no plural, colunas em snake_case e em português;
+--   - chave primária id_<entidade>; a chave estrangeira usa o mesmo nome da PK que referencia;
+--   - restrições com nome: uq_ (única), ck_ (checagem), fk_ (estrangeira), idx_ (índice);
+--   - nada é apagado: registros saem de uso com ativo/ativa = FALSE ou mudando o status;
+--   - valores derivados (total do pedido/comanda, situação da mesa) não viram coluna.
 
-CREATE TABLE funcoes (
-    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    codigo VARCHAR(30) NOT NULL UNIQUE,
-    nome VARCHAR(50) NOT NULL UNIQUE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+SET NAMES utf8mb4;
 
-INSERT INTO funcoes (codigo, nome) VALUES
-    ('ADMINISTRADOR', 'Administrador'),
-    ('GARCOM', 'Garçom'),
-    ('CAIXA', 'Caixa'),
-    ('COZINHA', 'Cozinha');
-
+-- ---------------------------------------------------------------
+-- Equipe
+-- ---------------------------------------------------------------
 CREATE TABLE funcionarios (
-    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    nome VARCHAR(120) NOT NULL,
-    cpf CHAR(11) NOT NULL UNIQUE,
-    senha_hash VARCHAR(255) NOT NULL,
-    ativo BOOLEAN NOT NULL DEFAULT TRUE,
-    criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    atualizado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    id_funcionario    INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    nome              VARCHAR(60)  NOT NULL,
+    sobrenome         VARCHAR(100) NOT NULL,
+    cpf               CHAR(11)     NOT NULL,                -- só dígitos; é o login (UC01)
+    senha_hash        VARCHAR(255) NOT NULL,                -- password_hash(), nunca a senha pura
+    deve_trocar_senha BOOLEAN      NOT NULL DEFAULT FALSE,  -- TRUE após cadastro/redefinição pelo administrador
+    ativo             BOOLEAN      NOT NULL DEFAULT TRUE,
+    criado_em         DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    atualizado_em     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT uq_funcionarios_cpf UNIQUE (cpf),
+    CONSTRAINT ck_funcionarios_cpf CHECK (cpf REGEXP '^[0-9]{11}$')
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Um funcionário pode acumular funções; as permissões são a soma delas (RN02).
 CREATE TABLE funcionario_funcoes (
-    funcionario_id BIGINT UNSIGNED NOT NULL,
-    funcao_id BIGINT UNSIGNED NOT NULL,
-    PRIMARY KEY (funcionario_id, funcao_id),
+    id_funcionario INT UNSIGNED NOT NULL,
+    funcao         ENUM('garcom', 'caixa', 'cozinha', 'administrador') NOT NULL,
+    PRIMARY KEY (id_funcionario, funcao),
     CONSTRAINT fk_funcionario_funcoes_funcionario
-        FOREIGN KEY (funcionario_id) REFERENCES funcionarios (id),
-    CONSTRAINT fk_funcionario_funcoes_funcao
-        FOREIGN KEY (funcao_id) REFERENCES funcoes (id)
+        FOREIGN KEY (id_funcionario) REFERENCES funcionarios (id_funcionario)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE mesas (
-    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    numero SMALLINT UNSIGNED NOT NULL UNIQUE,
-    capacidade SMALLINT UNSIGNED NOT NULL,
-    ativa BOOLEAN NOT NULL DEFAULT TRUE,
-    CONSTRAINT chk_mesas_capacidade CHECK (capacidade > 0)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE reservas (
-    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    mesa_id BIGINT UNSIGNED NOT NULL,
-    nome_responsavel VARCHAR(120) NOT NULL,
-    telefone_responsavel VARCHAR(20) NULL,
-    data_reserva DATE NOT NULL,
-    horario_inicio TIME NOT NULL,
-    horario_fim TIME NOT NULL,
-    quantidade_pessoas SMALLINT UNSIGNED NOT NULL,
-    situacao ENUM('CONFIRMADA', 'CANCELADA', 'CONCLUIDA') NOT NULL DEFAULT 'CONFIRMADA',
-    registrado_por_funcionario_id BIGINT UNSIGNED NOT NULL,
-    criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT chk_reservas_horario CHECK (horario_fim > horario_inicio),
-    CONSTRAINT chk_reservas_quantidade CHECK (quantidade_pessoas > 0),
-    CONSTRAINT fk_reservas_mesa
-        FOREIGN KEY (mesa_id) REFERENCES mesas (id),
-    CONSTRAINT fk_reservas_funcionario
-        FOREIGN KEY (registrado_por_funcionario_id) REFERENCES funcionarios (id),
-    INDEX idx_reservas_disponibilidade (mesa_id, data_reserva, horario_inicio, horario_fim, situacao)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE categorias_cardapio (
-    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    nome VARCHAR(80) NOT NULL UNIQUE,
-    ativa BOOLEAN NOT NULL DEFAULT TRUE
+-- ---------------------------------------------------------------
+-- Cardápio
+-- ---------------------------------------------------------------
+CREATE TABLE categorias (
+    id_categoria INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    nome         VARCHAR(50) NOT NULL,
+    ativa        BOOLEAN     NOT NULL DEFAULT TRUE,
+    CONSTRAINT uq_categorias_nome UNIQUE (nome)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE itens_cardapio (
-    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    categoria_id BIGINT UNSIGNED NOT NULL,
-    nome VARCHAR(120) NOT NULL,
-    descricao TEXT NULL,
-    tipo ENUM('PRODUTO', 'ADICIONAL') NOT NULL DEFAULT 'PRODUTO',
-    preco_atual DECIMAL(10, 2) NOT NULL,
-    ativo BOOLEAN NOT NULL DEFAULT TRUE,
-    CONSTRAINT chk_itens_cardapio_preco CHECK (preco_atual >= 0),
+    id_item      INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    id_categoria INT UNSIGNED  NOT NULL,
+    nome         VARCHAR(100)  NOT NULL,
+    descricao    TEXT          NOT NULL,                     -- obrigatória (CA02)
+    tipo         ENUM('produto', 'adicional') NOT NULL DEFAULT 'produto',
+    preco        DECIMAL(10,2) NOT NULL,                     -- preço ATUAL; o pedido guarda uma cópia (RN03)
+    ativo        BOOLEAN       NOT NULL DEFAULT TRUE,
+    CONSTRAINT uq_itens_cardapio_nome UNIQUE (id_categoria, nome),
+    CONSTRAINT ck_itens_cardapio_preco CHECK (preco >= 0),
     CONSTRAINT fk_itens_cardapio_categoria
-        FOREIGN KEY (categoria_id) REFERENCES categorias_cardapio (id)
+        FOREIGN KEY (id_categoria) REFERENCES categorias (id_categoria)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Quais adicionais (borda, bacon extra...) podem acompanhar cada produto (RF02).
+-- Que id_item é 'produto' e id_adicional é 'adicional' é conferido em cardapio/rules.php.
 CREATE TABLE item_adicionais_permitidos (
-    item_id BIGINT UNSIGNED NOT NULL,
-    adicional_id BIGINT UNSIGNED NOT NULL,
-    PRIMARY KEY (item_id, adicional_id),
-    CONSTRAINT chk_item_adicional_diferente CHECK (item_id <> adicional_id),
+    id_item      INT UNSIGNED NOT NULL,
+    id_adicional INT UNSIGNED NOT NULL,
+    PRIMARY KEY (id_item, id_adicional),
+    CONSTRAINT ck_item_adicionais_diferentes CHECK (id_item <> id_adicional),
     CONSTRAINT fk_item_adicionais_item
-        FOREIGN KEY (item_id) REFERENCES itens_cardapio (id),
+        FOREIGN KEY (id_item) REFERENCES itens_cardapio (id_item),
     CONSTRAINT fk_item_adicionais_adicional
-        FOREIGN KEY (adicional_id) REFERENCES itens_cardapio (id)
+        FOREIGN KEY (id_adicional) REFERENCES itens_cardapio (id_item)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- ---------------------------------------------------------------
+-- Mesas e reservas
+-- ---------------------------------------------------------------
+-- A situação (livre/ocupada/reservada) NÃO é armazenada: ver vw_situacao_mesas no fim.
+CREATE TABLE mesas (
+    id_mesa    INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    numero     SMALLINT UNSIGNED NOT NULL,                   -- número exibido no salão
+    capacidade SMALLINT UNSIGNED NOT NULL,
+    ativa      BOOLEAN           NOT NULL DEFAULT TRUE,
+    CONSTRAINT uq_mesas_numero UNIQUE (numero),
+    CONSTRAINT ck_mesas_capacidade CHECK (capacidade > 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE reservas (
+    id_reserva         INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    nome_cliente       VARCHAR(100)      NOT NULL,
+    telefone_cliente   VARCHAR(20)       NULL,
+    inicio_em          DATETIME          NOT NULL,
+    fim_em             DATETIME          NOT NULL,           -- previsão de encerramento (RF03)
+    quantidade_pessoas SMALLINT UNSIGNED NOT NULL,
+    status             ENUM('confirmada', 'cancelada') NOT NULL DEFAULT 'confirmada',
+    id_funcionario     INT UNSIGNED      NOT NULL,           -- quem registrou
+    criado_em          DATETIME          NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT ck_reservas_periodo CHECK (fim_em > inicio_em),
+    CONSTRAINT ck_reservas_pessoas CHECK (quantidade_pessoas > 0),
+    CONSTRAINT fk_reservas_funcionario
+        FOREIGN KEY (id_funcionario) REFERENCES funcionarios (id_funcionario),
+    INDEX idx_reservas_periodo (inicio_em, fim_em)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Uma reserva pode abranger várias mesas (grupos grandes).
+CREATE TABLE reserva_mesas (
+    id_reserva INT UNSIGNED NOT NULL,
+    id_mesa    INT UNSIGNED NOT NULL,
+    PRIMARY KEY (id_reserva, id_mesa),
+    CONSTRAINT fk_reserva_mesas_reserva
+        FOREIGN KEY (id_reserva) REFERENCES reservas (id_reserva),
+    CONSTRAINT fk_reserva_mesas_mesa
+        FOREIGN KEY (id_mesa) REFERENCES mesas (id_mesa),
+    INDEX idx_reserva_mesas_mesa (id_mesa)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------
+-- Comandas, pedidos e pagamentos
+-- ---------------------------------------------------------------
 CREATE TABLE comandas (
-    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    tipo ENUM('MESA', 'BALCAO', 'RETIRADA') NOT NULL,
-    mesa_id BIGINT UNSIGNED NULL,
-    nome_cliente VARCHAR(120) NOT NULL,
-    situacao ENUM('ABERTA', 'ENCERRADA', 'CANCELADA') NOT NULL DEFAULT 'ABERTA',
-    aberta_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    encerrada_em DATETIME NULL,
-    aberta_por_funcionario_id BIGINT UNSIGNED NOT NULL,
-    CONSTRAINT chk_comandas_origem CHECK (
-        (tipo = 'MESA' AND mesa_id IS NOT NULL)
-        OR (tipo IN ('BALCAO', 'RETIRADA') AND mesa_id IS NULL)
+    id_comanda           INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,  -- é o "número da comanda"
+    tipo                 ENUM('mesa', 'balcao') NOT NULL DEFAULT 'mesa',  -- balcão = online/retirada (RF08)
+    id_mesa              INT UNSIGNED NULL,                        -- vazio na comanda de balcão
+    nome_cliente         VARCHAR(100) NOT NULL,
+    status               ENUM('aberta', 'encerrada', 'cancelada') NOT NULL DEFAULT 'aberta',
+    aberta_em            DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    id_func_abertura     INT UNSIGNED NOT NULL,
+    encerrada_em         DATETIME     NULL,                        -- ao pagar ou cancelar
+    id_func_encerramento INT UNSIGNED NULL,
+    motivo_cancelamento  VARCHAR(255) NULL,
+    CONSTRAINT ck_comandas_tipo_mesa CHECK (
+        (tipo = 'mesa' AND id_mesa IS NOT NULL) OR (tipo = 'balcao' AND id_mesa IS NULL)
     ),
+    CONSTRAINT ck_comandas_encerramento CHECK (
+        (status = 'aberta' AND encerrada_em IS NULL AND id_func_encerramento IS NULL)
+        OR (status <> 'aberta' AND encerrada_em IS NOT NULL AND id_func_encerramento IS NOT NULL)
+    ),
+    CONSTRAINT ck_comandas_cancelamento CHECK ((status = 'cancelada') = (motivo_cancelamento IS NOT NULL)),
     CONSTRAINT fk_comandas_mesa
-        FOREIGN KEY (mesa_id) REFERENCES mesas (id),
-    CONSTRAINT fk_comandas_funcionario
-        FOREIGN KEY (aberta_por_funcionario_id) REFERENCES funcionarios (id),
-    INDEX idx_comandas_mesa_situacao (mesa_id, situacao)
+        FOREIGN KEY (id_mesa) REFERENCES mesas (id_mesa),
+    CONSTRAINT fk_comandas_func_abertura
+        FOREIGN KEY (id_func_abertura) REFERENCES funcionarios (id_funcionario),
+    CONSTRAINT fk_comandas_func_encerramento
+        FOREIGN KEY (id_func_encerramento) REFERENCES funcionarios (id_funcionario),
+    INDEX idx_comandas_status_mesa (status, id_mesa)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- O valor do pedido não é armazenado: é calculado a partir dos itens (ver pedido_itens).
 CREATE TABLE pedidos (
-    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    comanda_id BIGINT UNSIGNED NOT NULL,
-    situacao ENUM('PENDENTE', 'EM_PREPARO', 'PRONTO', 'ENTREGUE', 'CANCELADO') NOT NULL DEFAULT 'PENDENTE',
-    observacao TEXT NULL,
-    criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    criado_por_funcionario_id BIGINT UNSIGNED NOT NULL,
-    atualizado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    atualizado_por_funcionario_id BIGINT UNSIGNED NOT NULL,
+    id_pedido        INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    id_comanda       INT UNSIGNED NOT NULL,
+    status           ENUM('pendente', 'em_preparo', 'pronto', 'entregue', 'cancelado')
+                     NOT NULL DEFAULT 'pendente',
+    observacao       VARCHAR(255) NULL,
+    criado_em        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    id_func_criacao  INT UNSIGNED NOT NULL,
+    atualizado_em    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    id_func_atualiza INT UNSIGNED NOT NULL,
     CONSTRAINT fk_pedidos_comanda
-        FOREIGN KEY (comanda_id) REFERENCES comandas (id),
-    CONSTRAINT fk_pedidos_criador
-        FOREIGN KEY (criado_por_funcionario_id) REFERENCES funcionarios (id),
-    CONSTRAINT fk_pedidos_atualizador
-        FOREIGN KEY (atualizado_por_funcionario_id) REFERENCES funcionarios (id),
-    INDEX idx_pedidos_cozinha (situacao, criado_em)
+        FOREIGN KEY (id_comanda) REFERENCES comandas (id_comanda),
+    CONSTRAINT fk_pedidos_func_criacao
+        FOREIGN KEY (id_func_criacao) REFERENCES funcionarios (id_funcionario),
+    CONSTRAINT fk_pedidos_func_atualiza
+        FOREIGN KEY (id_func_atualiza) REFERENCES funcionarios (id_funcionario),
+    INDEX idx_pedidos_status_criado (status, criado_em)         -- fila da cozinha
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Nome e preço são COPIADOS do cardápio no momento do pedido (RN03).
+-- Total do item = quantidade × (preco_unitario + Σ adicionais); item cancelado não entra.
 CREATE TABLE pedido_itens (
-    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    pedido_id BIGINT UNSIGNED NOT NULL,
-    item_cardapio_id BIGINT UNSIGNED NOT NULL,
-    nome_item VARCHAR(120) NOT NULL,
-    quantidade SMALLINT UNSIGNED NOT NULL,
-    preco_unitario DECIMAL(10, 2) NOT NULL,
-    observacao TEXT NULL,
-    CONSTRAINT chk_pedido_itens_quantidade CHECK (quantidade > 0),
-    CONSTRAINT chk_pedido_itens_preco CHECK (preco_unitario >= 0),
+    id_pedido_item INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    id_pedido      INT UNSIGNED      NOT NULL,
+    id_item        INT UNSIGNED      NOT NULL,
+    nome_item      VARCHAR(100)      NOT NULL,
+    quantidade     SMALLINT UNSIGNED NOT NULL,
+    preco_unitario DECIMAL(10,2)     NOT NULL,
+    observacao     VARCHAR(255)      NULL,                   -- ex.: "sem cebola"
+    cancelado      BOOLEAN           NOT NULL DEFAULT FALSE, -- cancelar um item sem apagar (CA05)
+    CONSTRAINT ck_pedido_itens_quantidade CHECK (quantidade > 0),
+    CONSTRAINT ck_pedido_itens_preco CHECK (preco_unitario >= 0),
     CONSTRAINT fk_pedido_itens_pedido
-        FOREIGN KEY (pedido_id) REFERENCES pedidos (id),
+        FOREIGN KEY (id_pedido) REFERENCES pedidos (id_pedido),
     CONSTRAINT fk_pedido_itens_item
-        FOREIGN KEY (item_cardapio_id) REFERENCES itens_cardapio (id)
+        FOREIGN KEY (id_item) REFERENCES itens_cardapio (id_item)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Adicionais escolhidos para um item do pedido (ex.: borda de catupiry na pizza).
+-- Valem para cada unidade do item. Nome e preço também são cópias (RN03).
 CREATE TABLE pedido_item_adicionais (
-    pedido_item_id BIGINT UNSIGNED NOT NULL,
-    adicional_id BIGINT UNSIGNED NOT NULL,
-    nome_adicional VARCHAR(120) NOT NULL,
-    preco_unitario DECIMAL(10, 2) NOT NULL,
-    PRIMARY KEY (pedido_item_id, adicional_id),
-    CONSTRAINT chk_pedido_item_adicionais_preco CHECK (preco_unitario >= 0),
+    id_pedido_item INT UNSIGNED  NOT NULL,
+    id_adicional   INT UNSIGNED  NOT NULL,
+    nome_adicional VARCHAR(100)  NOT NULL,
+    preco_unitario DECIMAL(10,2) NOT NULL,
+    PRIMARY KEY (id_pedido_item, id_adicional),
+    CONSTRAINT ck_pedido_item_adicionais_preco CHECK (preco_unitario >= 0),
     CONSTRAINT fk_pedido_item_adicionais_pedido_item
-        FOREIGN KEY (pedido_item_id) REFERENCES pedido_itens (id),
+        FOREIGN KEY (id_pedido_item) REFERENCES pedido_itens (id_pedido_item),
     CONSTRAINT fk_pedido_item_adicionais_adicional
-        FOREIGN KEY (adicional_id) REFERENCES itens_cardapio (id)
+        FOREIGN KEY (id_adicional) REFERENCES itens_cardapio (id_item)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE pedido_auditorias (
-    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    pedido_id BIGINT UNSIGNED NOT NULL,
-    acao ENUM('CRIACAO', 'EDICAO', 'CANCELAMENTO', 'MUDANCA_STATUS') NOT NULL,
-    justificativa TEXT NULL,
-    registrado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    registrado_por_funcionario_id BIGINT UNSIGNED NOT NULL,
-    CONSTRAINT fk_pedido_auditorias_pedido
-        FOREIGN KEY (pedido_id) REFERENCES pedidos (id),
-    CONSTRAINT fk_pedido_auditorias_funcionario
-        FOREIGN KEY (registrado_por_funcionario_id) REFERENCES funcionarios (id),
-    INDEX idx_pedido_auditorias_pedido (pedido_id, registrado_em)
+-- Auditoria do pedido: toda edição/cancelamento (com motivo, CA05) e toda mudança de status.
+CREATE TABLE pedido_historico (
+    id_historico   INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    id_pedido      INT UNSIGNED NOT NULL,
+    id_funcionario INT UNSIGNED NOT NULL,
+    acao           ENUM('edicao', 'cancelamento', 'mudanca_status') NOT NULL,
+    motivo         VARCHAR(255) NULL,
+    detalhes       TEXT         NULL,                        -- ex.: "quantidade 2 -> 1", "pendente -> em_preparo"
+    criado_em      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT ck_pedido_historico_motivo CHECK (acao = 'mudanca_status' OR motivo IS NOT NULL),
+    CONSTRAINT fk_pedido_historico_pedido
+        FOREIGN KEY (id_pedido) REFERENCES pedidos (id_pedido),
+    CONSTRAINT fk_pedido_historico_funcionario
+        FOREIGN KEY (id_funcionario) REFERENCES funcionarios (id_funcionario),
+    INDEX idx_pedido_historico_pedido (id_pedido, criado_em)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Um pagamento integral quita e encerra a comanda (relação 1:1 no MVP).
 CREATE TABLE pagamentos (
-    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    comanda_id BIGINT UNSIGNED NOT NULL UNIQUE,
-    forma ENUM('DINHEIRO', 'PIX', 'CARTAO') NOT NULL,
-    valor DECIMAL(10, 2) NOT NULL,
-    recebido_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    recebido_por_funcionario_id BIGINT UNSIGNED NOT NULL,
-    CONSTRAINT chk_pagamentos_valor CHECK (valor > 0),
+    id_pagamento    INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    id_comanda      INT UNSIGNED  NOT NULL,
+    valor_total     DECIMAL(10,2) NOT NULL,
+    forma_pagamento ENUM('dinheiro', 'pix', 'cartao') NOT NULL,
+    pago_em         DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    id_funcionario  INT UNSIGNED  NOT NULL,                  -- caixa que recebeu
+    CONSTRAINT uq_pagamentos_comanda UNIQUE (id_comanda),
+    CONSTRAINT ck_pagamentos_valor CHECK (valor_total > 0),  -- comanda sem consumo é cancelada, não paga
     CONSTRAINT fk_pagamentos_comanda
-        FOREIGN KEY (comanda_id) REFERENCES comandas (id),
+        FOREIGN KEY (id_comanda) REFERENCES comandas (id_comanda),
     CONSTRAINT fk_pagamentos_funcionario
-        FOREIGN KEY (recebido_por_funcionario_id) REFERENCES funcionarios (id)
+        FOREIGN KEY (id_funcionario) REFERENCES funcionarios (id_funcionario),
+    INDEX idx_pagamentos_pago_em (pago_em)                   -- histórico do dia (HU11)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- A situação é uma leitura do momento, não um campo que pode ficar desatualizado.
+-- ---------------------------------------------------------------
+-- Situação das mesas (calculada no momento da consulta — ADR 0004)
+-- Prioridade: inativa > ocupada (comanda aberta) > reservada (reserva cobrindo agora) > livre.
+-- ---------------------------------------------------------------
 CREATE VIEW vw_situacao_mesas AS
 SELECT
-    m.id,
+    m.id_mesa,
     m.numero,
     m.capacidade,
     CASE
-        WHEN NOT m.ativa THEN 'INATIVA'
+        WHEN NOT m.ativa THEN 'inativa'
         WHEN EXISTS (
             SELECT 1 FROM comandas c
-            WHERE c.mesa_id = m.id AND c.situacao = 'ABERTA'
-        ) THEN 'OCUPADA'
+             WHERE c.id_mesa = m.id_mesa AND c.status = 'aberta'
+        ) THEN 'ocupada'
         WHEN EXISTS (
-            SELECT 1 FROM reservas r
-            WHERE r.mesa_id = m.id
-              AND r.situacao = 'CONFIRMADA'
-              AND NOW() BETWEEN TIMESTAMP(r.data_reserva, r.horario_inicio)
-                            AND TIMESTAMP(r.data_reserva, r.horario_fim)
-        ) THEN 'RESERVADA'
-        ELSE 'LIVRE'
+            SELECT 1 FROM reserva_mesas rm
+              JOIN reservas r ON r.id_reserva = rm.id_reserva
+             WHERE rm.id_mesa = m.id_mesa
+               AND r.status = 'confirmada'
+               AND NOW() >= r.inicio_em AND NOW() < r.fim_em
+        ) THEN 'reservada'
+        ELSE 'livre'
     END AS situacao
 FROM mesas m;

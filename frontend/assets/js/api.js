@@ -1,13 +1,37 @@
-const API_URL = '/api';
+// Cliente da API: todas as telas falam com o backend por aqui.
+//   const dados = await api('/cardapio');
+//   await api('/autenticacao/login', { metodo: 'POST', corpo: { cpf, senha } });
 
-async function requisitarApi(path, options = {}) {
-  const resposta = await fetch(`${API_URL}${path}`, {
+import { PAGINAS, redirecionar } from '/assets/js/navegacao.js';
+
+export class ErroApi extends Error {
+  constructor(status, mensagem, codigo = null) {
+    super(mensagem);
+    this.status = status;
+    this.codigo = codigo;
+  }
+}
+
+export async function api(caminho, { metodo = 'GET', corpo } = {}) {
+  const resposta = await fetch('/api' + caminho, {
+    method: metodo,
+    headers: corpo ? { 'Content-Type': 'application/json' } : {},
+    body: corpo ? JSON.stringify(corpo) : undefined,
     credentials: 'same-origin',
-    headers: { 'Content-Type': 'application/json', ...options.headers },
-    ...options,
   });
 
-  const corpo = await resposta.json();
-  if (!resposta.ok) throw new Error(corpo.erro || 'Não foi possível concluir a operação.');
-  return corpo;
+  const dados = await resposta.json().catch(() => null);
+
+  // Sem login ou sessão expirada: vai para o login (menos quando já está nele).
+  if (resposta.status === 401 && location.pathname !== PAGINAS.login) {
+    return redirecionar(PAGINAS.login);
+  }
+  // Senha temporária: a API só libera a troca de senha.
+  if (dados?.codigo === 'TROCA_SENHA_OBRIGATORIA' && location.pathname !== PAGINAS.trocarSenha) {
+    return redirecionar(PAGINAS.trocarSenha);
+  }
+  if (!resposta.ok) {
+    throw new ErroApi(resposta.status, dados?.erro ?? 'Erro inesperado.', dados?.codigo ?? null);
+  }
+  return dados;
 }

@@ -2,7 +2,7 @@
 
 Sistema de gerenciamento para pizzarias, desenvolvido como projeto acadêmico para a disciplina de **Engenharia de Software II** da **FATEC Ourinhos**.
 
-O **TudoNaMesa** tem como proposta centralizar e integrar processos essenciais de uma pizzaria, principalmente o **gerenciamento de estoque e pedidos**, buscando reduzir erros, agilizar o atendimento e facilitar a comunicação entre garçons, cozinha e caixa.
+O **TudoNaMesa** tem como proposta centralizar e integrar processos essenciais de uma pizzaria, principalmente o **gerenciamento de comandas, pedidos, mesas e pagamentos**, buscando reduzir erros, agilizar o atendimento e facilitar a comunicação entre garçons, cozinha e caixa.
 
 O projeto está sendo desenvolvido ao longo do semestre como parte das atividades acadêmicas da disciplina.
 
@@ -10,26 +10,28 @@ O projeto está sendo desenvolvido ao longo do semestre como parte das atividade
 
 O projeto surgiu a partir da análise dos processos utilizados por uma pizzaria, onde foram identificados problemas relacionados ao controle manual de estoque e ao registro de pedidos em comandas de papel.
 
-Entre os principais problemas identificados estão a falta de controle adequado do estoque, erros de interpretação causados pela escrita manual, rasuras nas comandas e a possibilidade de perda de pedidos em períodos de grande movimento.
+Entre os principais problemas identificados estão os erros de interpretação causados pela escrita manual, rasuras nas comandas, a possibilidade de perda de pedidos em períodos de grande movimento, a falta de organização das mesas disponíveis para reserva e a dificuldade de manter um histórico de pagamentos.
 
-Como solução, o TudoNaMesa propõe um sistema integrado no qual os pedidos registrados pelos atendentes sejam encaminhados diretamente para a cozinha e associados a comandas digitais, enquanto o estoque também é gerenciado pelo sistema.
+Como solução, o TudoNaMesa propõe um sistema integrado no qual os pedidos registrados pelos atendentes são encaminhados diretamente para a cozinha e associados a comandas digitais, com controle das mesas, das reservas e dos pagamentos.
+
+> O controle de estoque, previsto no estudo de viabilidade, ficou **fora do escopo** do MVP (seção 1.7 da *Documentação de desenvolvimento*).
 
 ## ✨ Funcionalidades
 
-As principais funcionalidades previstas para o projeto são:
+As principais funcionalidades previstas para o projeto (histórias HU01–HU14) são:
 
-* 📦 Visualização do estoque;
-* ✏️ Alteração do estoque;
-* 📝 Registro de pedidos;
-* 👀 Visualização dos pedidos;
-* 🔄 Alteração do status dos pedidos;
-* 💰 Finalização de comandas;
-* 📋 Cardápio interativo nas comandas;
-* 👤 Cadastro de funções;
-* 🍕 Cadastro de produtos;
-* 🧾 Criação de comandas.
+* 🔐 Login por CPF com acesso conforme a função (garçom, caixa, cozinha e administrador);
+* 👤 Cadastro de funcionários e de suas funções;
+* 🍕 Cadastro do cardápio: itens, categorias e adicionais;
+* 🪑 Cadastro de mesas e painel de mesas livres, ocupadas e reservadas;
+* 📅 Reservas de mesas sem sobreposição de horários;
+* 🧾 Criação de comandas de mesa e de balcão (pedidos online/retirada);
+* 📝 Registro, edição e cancelamento de pedidos, com histórico;
+* 👨‍🍳 Fila de pedidos da cozinha e alteração de status;
+* 💰 Finalização de comandas e registro de pagamentos;
+* 📊 Histórico de pagamentos e comandas encerradas.
 
-As funcionalidades estão sujeitas a alterações caso seja necessario.
+As funcionalidades estão sujeitas a alterações caso seja necessário.
 
 ## 🛠️ Tecnologias Utilizadas
 
@@ -38,9 +40,9 @@ O projeto será desenvolvido utilizando:
 * **HTML5** — estrutura das páginas;
 * **CSS3** — estilização e construção da interface;
 * **JavaScript** — funcionalidades e interações do sistema;
-* **PHP** — desenvolvimento do Back-End e processamento das informações.
-* **Docker** — ambiente de desenvolvimento reproduzível;
-* **MariaDB** — banco de dados relacional.
+* **PHP 8.3** (procedural, sem frameworks) — desenvolvimento do Back-End e processamento das informações;
+* **MariaDB 11.4** — banco de dados relacional;
+* **Docker** — ambiente de desenvolvimento igual para toda a equipe.
 
 Essas tecnologias podem mudar ao decorrer do desenvolvimento do projeto durante o semestre.
 
@@ -62,17 +64,15 @@ Entre os principais conceitos trabalhados estão:
 
 ## 🚀 Como Executar
 
-> **Status:** Estrutura inicial configurada.
+> **Status:** estrutura base pronta — login, permissões e cardápio funcionando de ponta a ponta.
 
-1. Instale o Docker com Docker Compose.
-2. Crie seu arquivo local de ambiente: `cp .env.example .env`.
-3. Ajuste as senhas no `.env`.
-4. Execute `docker compose up --build`.
-5. Acesse `http://localhost:8090` e confira a API em `http://localhost:8090/api/health`.
+```bash
+cp .env.example .env          # ajuste as senhas
+docker compose up --build
+```
 
-Se a porta 8090 já estiver ocupada, escolha outra no campo `WEB_PORT` do `.env`.
-
-Para parar o ambiente, use `docker compose down`. Os dados do MariaDB permanecem no volume local.
+Acesse <http://localhost:8090> e entre com o CPF `000.000.000-00` e a senha `admin123` (a troca de senha é obrigatória no primeiro acesso).
+Usuários de teste de cada função, comandos do dia a dia e problemas comuns estão em **[COMO-RODAR.md](COMO-RODAR.md)**.
 
 ## 🤖 Uso de Inteligência Artificial
 
@@ -89,25 +89,33 @@ As soluções sugeridas serão analisadas, compreendidas, adaptadas e validadas 
 
 ## 📁 Estrutura do Projeto
 
-A estrutura do projeto ainda está em desenvolvimento e poderá sofrer alterações conforme novas funcionalidades forem implementadas.
-
-Uma estrutura inicial prevista é:
-
 ```text
-TudoNaMesa/
-├── frontend/              # páginas HTML e assets, por funcionalidade
+Tudo_Na_Mesa/
+├── frontend/
+│   ├── assets/            # CSS, JS e imagens compartilhados
+│   └── features/          # uma pasta por tela (mesmos nomes dos módulos do backend)
 ├── backend/
-│   ├── public/            # entrada pública da API
-│   └── src/modules/       # handlers, regras e consultas por domínio
-├── database/init/         # schema executado no primeiro start do MariaDB
-├── docker/                # imagem PHP/Apache e configuração do servidor
-├── docs/                  # arquitetura e decisões (ADRs)
+│   ├── public/            # única entrada pública da API (/api)
+│   └── src/
+│       ├── core/          # HTTP, banco, sessão/permissões e roteador
+│       ├── modules/       # handlers, regras e consultas por área do negócio
+│       └── routes.php     # todas as rotas da API e quem pode acessá-las
+├── database/init/         # schema e dados de teste (rodam na criação do banco)
+├── docker/                # imagem PHP/Apache e configurações
+├── docs/                  # arquitetura, especificação, fluxo de trabalho e ADRs
 ├── compose.yaml
 └── GLOSSARY.md
 ```
 
-Veja [a arquitetura inicial](docs/arquitetura-inicial.md), o [glossário](GLOSSARY.md) e as [decisões de arquitetura](docs/adr/).
-O fluxo de branches e commits do grupo está em [fluxo de desenvolvimento](docs/fluxo-de-desenvolvimento.md).
+Documentação técnica:
+
+* [Guia do desenvolvedor](docs/GUIA-DO-DESENVOLVEDOR.md) — como tudo funciona, com exemplos e um passo a passo para implementar uma HU (**comece por aqui**);
+* [Arquitetura](docs/arquitetura-inicial.md) — como o código é organizado e as boas práticas adotadas;
+* [Especificação](docs/ESPECIFICACAO.md) — permissões, endpoints, regras, alterações da modelagem e pontos em aberto;
+* [Fluxo de desenvolvimento](docs/fluxo-de-desenvolvimento.md) — branches, commits e pull requests;
+* [Decisões e trade-offs](docs/DECISOES-E-TRADE-OFFS.md) — o que poderíamos ter escolhido no lugar, o preço de cada escolha e quando rever;
+* [Melhorias e ideias](docs/MELHORIAS-E-IDEIAS.md) — o que poderíamos fazer diferente ou adicionar, com roteiro por sprint e exemplos testados;
+* [Decisões de arquitetura (ADRs)](docs/adr/) e [glossário](GLOSSARY.md).
 
 ## 🎯 Aprendizados
 
@@ -115,7 +123,7 @@ O desenvolvimento do TudoNaMesa proporciona a aplicação prática dos conhecime
 
 Além dos conhecimentos técnicos, o projeto também permite desenvolver habilidades relacionadas ao **trabalho em equipe, organização, documentação, planejamento e desenvolvimento de um sistema de forma estruturada**.
 
-Entre os benefícios esperados para a solução estão a redução de erros nos pedidos, o controle de estoque em tempo real, maior agilidade no atendimento e a centralização das informações de vendas, estoque e comandas.
+Entre os benefícios esperados para a solução estão a redução de erros e perdas de pedidos, maior agilidade no atendimento, a organização das mesas e reservas e a centralização das informações de comandas e pagamentos.
 
 ## 👨‍💻 Equipe
 

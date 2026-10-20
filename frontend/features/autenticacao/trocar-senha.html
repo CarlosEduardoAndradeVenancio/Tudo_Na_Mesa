@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trocar senha — TudoNaMesa</title>
+  <link rel="icon" href="/assets/img/icone.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/global.css">
+  <link rel="stylesheet" href="/features/autenticacao/autenticacao.css">
+</head>
+<body>
+  <main class="autenticacao">
+    <p class="marca">TudoNaMesa</p>
+    <h1>Crie uma nova senha</h1>
+    <form id="form-senha" class="card">
+      <label>Senha atual
+        <input name="atual" type="password" autocomplete="current-password" required>
+      </label>
+      <label>Nova senha (mínimo 8 caracteres)
+        <input name="nova" type="password" autocomplete="new-password" minlength="8" required>
+      </label>
+      <label>Repita a nova senha
+        <input name="confirmacao" type="password" autocomplete="new-password" minlength="8" required>
+      </label>
+      <p id="erro" class="erro" role="alert"></p>
+      <div class="acoes">
+        <button class="btn" type="submit">Salvar</button>
+        <button id="sair" class="btn btn-secundario" type="button">Sair</button>
+      </div>
+    </form>
+  </main>
+  <script type="module" src="/features/autenticacao/trocar-senha.js"></script>
+</body>
+</html>
