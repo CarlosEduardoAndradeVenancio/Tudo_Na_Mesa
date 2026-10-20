@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 TudoNaMesa: internal management system for the Pizzaland pizzeria (comandas, pedidos, cozinha, mesas, reservas, pagamentos). Academic project (FATEC Ourinhos, Engenharia de Software II). **Everything is written in Portuguese**: code identifiers, DB tables/columns, comments, UI text, error messages, commit messages. Keep it that way.
 
-The source of truth for requirements is `Documentação de desenvolvimento.pdf` (RF/RN/RNF, HU01–HU14, CAs; cite CAs by the numbering of its section 4.5). `docs/ESPECIFICACAO.md` maps it to code: permission matrix, planned endpoints per HU, how each rule is enforced, model changes vs. the PDF (section 6), decisions pending group confirmation (section 7) and open points (section 8). Read it before implementing an HU. Domain vocabulary is fixed in `GLOSSARY.md` (e.g. "Adicional", not "complemento"; "Funcionário", not "usuário").
+The source of truth for requirements is `Documentação de desenvolvimento.pdf` (RF/RN/RNF, HU01–HU14, CAs; cite CAs by the numbering of its section 4.5). `docs/arquitetura/especificacao.md` maps it to code: permission matrix, planned endpoints per HU, how each rule is enforced, model changes vs. the PDF (section 6), decisions pending group confirmation (section 7) and open points (section 8). Read it before implementing an HU. Domain vocabulary is fixed in `docs/referencia/glossario.md` (e.g. "Adicional", not "complemento"; "Funcionário", not "usuário").
 
 Hard constraints (RT01, ADR 0003): PHP 8.3 **procedural** (no classes, no frameworks, no Composer), plain HTML/CSS/JS with **no libraries or build step**.
 
@@ -18,6 +18,8 @@ Everything runs in Docker; there is no local PHP/Node toolchain requirement.
 cp .env.example .env               # first time; compose refuses to start without DB_* vars
 docker compose up --build          # app on http://localhost:${WEB_PORT:-8090}
 docker compose --profile dev up    # also Adminer on ${ADMINER_PORT:-8091}
+docker compose --profile docs up   # docs site on http://localhost:${DOCS_PORT:-8092}
+docker compose run --rm docs build --strict   # validate docs links
 docker compose logs -f app         # PHP errors/stack traces go ONLY here, never to the response
 docker compose down -v             # wipe DB; required after editing database/init/*.sql
 curl localhost:8090/api/saude      # health check (also pings the DB)
@@ -64,9 +66,9 @@ Multi-page, ES modules, no bundler. Each screen is `frontend/features/<tela>/ind
 - `pedido_itens` / `pedido_item_adicionais` copy name and price at order time (RN03). Item-level cancel is the `cancelado` flag. Edits/cancellations write `pedido_historico` with a mandatory `motivo` (enforced by CHECK).
 - Login is by CPF, stored as 11 digits only (`autenticacao_normalizar_cpf` strips formatting).
 - Multi-write operations (payment + closing comanda, reservations, transfer) must use `transacao()`; availability checks (RN05 reservation overlap: `inicio_novo < fim_existente AND fim_novo > inicio_existente`) need `SELECT ... FOR UPDATE` inside the transaction.
-- Any schema change must also be recorded in the V2 table of `docs/ESPECIFICACAO.md` (section 6), which feeds section 5.10 of the PDF.
+- Any schema change must also be recorded in the V2 table of `docs/arquitetura/especificacao.md` (section 6), which feeds section 5.10 of the PDF.
 - Timezone is `America/Sao_Paulo` in both PHP and MariaDB (`NOW()` in the view depends on it).
 
-## Git workflow (`docs/fluxo-de-desenvolvimento.md`)
+## Git workflow (`docs/guia/fluxo-de-desenvolvimento.md`)
 
 Branch from `dev`: `feature/<modulo>-<resumo>`, `fix/...`, `docs/...`, `chore/...`. PRs go to `dev` (reviewed by another member); `dev` → `main` at sprint end. Commits: `tipo(área): descrição` in Portuguese, with tipo in `feat|fix|docs|style|refactor|chore` and área = module name or `docker`/`banco`/`estrutura`.

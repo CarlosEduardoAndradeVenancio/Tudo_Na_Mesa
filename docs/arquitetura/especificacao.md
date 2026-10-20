@@ -70,7 +70,7 @@ Marcados ✔ já estão implementados na base; o resto é o roteiro dos módulos
 
 ## 3. Regras de negócio na base de dados e no PHP
 
-Schema completo em [`database/init/001-schema.sql`](../database/init/001-schema.sql).
+Schema completo em [`database/init/001-schema.sql`](https://github.com/CarlosEduardoAndradeVenancio/Tudo_Na_Mesa/blob/dev/database/init/001-schema.sql).
 
 ```mermaid
 erDiagram

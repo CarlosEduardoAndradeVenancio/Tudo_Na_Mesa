@@ -8,14 +8,14 @@ Tudo o que você precisa saber para trabalhar no projeto: como ele está organiz
 | Documento | Para quê |
 | --- | --- |
 | **Este guia** | Aprender como tudo funciona, com exemplos |
-| [`arquitetura-inicial.md`](arquitetura-inicial.md) | Referência rápida da arquitetura |
-| [`ESPECIFICACAO.md`](ESPECIFICACAO.md) | Permissões, endpoints, regras por HU, alterações do banco, pontos em aberto |
+| [`arquitetura-inicial.md`](../arquitetura/arquitetura-inicial.md) | Referência rápida da arquitetura |
+| [`especificacao.md`](../arquitetura/especificacao.md) | Permissões, endpoints, regras por HU, alterações do banco, pontos em aberto |
 | [`fluxo-de-desenvolvimento.md`](fluxo-de-desenvolvimento.md) | Branches, commits e pull requests |
-| [`adr/`](adr/) | Decisões de arquitetura e alternativas rejeitadas |
-| [`DECISOES-E-TRADE-OFFS.md`](DECISOES-E-TRADE-OFFS.md) | Comparação de cada decisão com as alternativas e quando rever |
-| [`MELHORIAS-E-IDEIAS.md`](MELHORIAS-E-IDEIAS.md) | O que poderíamos melhorar ou adicionar, com roteiro por sprint |
-| [`../GLOSSARY.md`](../GLOSSARY.md) | Vocabulário do domínio (qual palavra usar para cada coisa) |
-| [`../COMO-RODAR.md`](../COMO-RODAR.md) | Subir o ambiente e resolver problemas comuns |
+| [`adr/`](../arquitetura/adr/0001-monorepo-com-fronteiras-cliente-servidor.md) | Decisões de arquitetura e alternativas rejeitadas |
+| [`decisoes-e-trade-offs.md`](../arquitetura/decisoes-e-trade-offs.md) | Comparação de cada decisão com as alternativas e quando rever |
+| [`melhorias-e-ideias.md`](../arquitetura/melhorias-e-ideias.md) | O que poderíamos melhorar ou adicionar, com roteiro por sprint |
+| [`glossario.md`](../referencia/glossario.md) | Vocabulário do domínio (qual palavra usar para cada coisa) |
+| [`como-rodar.md`](../comecando/como-rodar.md) | Subir o ambiente e resolver problemas comuns |
 
 ## Sumário
 
@@ -494,7 +494,7 @@ O `iniciarPolling` espera uma resposta antes de agendar a próxima (não acumula
 
 ## 6. Banco de dados
 
-O schema completo fica em `database/init/001-schema.sql`, comentado. O diagrama está na seção 3 da [especificação](ESPECIFICACAO.md#3-regras-de-negócio-na-base-de-dados-e-no-php).
+O schema completo fica em `database/init/001-schema.sql`, comentado. O diagrama está na seção 3 da [especificação](../arquitetura/especificacao.md#3-regras-de-negócio-na-base-de-dados-e-no-php).
 
 ### 6.1 As tabelas em uma frase
 
@@ -565,7 +565,7 @@ Prioridade: **inativa > ocupada > reservada > livre**. Transferir uma comanda (R
 ### 6.5 Alterando o schema
 
 1. Edite `database/init/001-schema.sql` (e o seed, se preciso).
-2. Registre a mudança na tabela da **seção 6 da `ESPECIFICACAO.md`** (ela alimenta a seção 5.10 da documentação).
+2. Registre a mudança na tabela da **seção 6 da `especificacao.md`** (ela alimenta a seção 5.10 da documentação).
 3. `docker compose down -v && docker compose up` para recriar o banco.
 4. Avise o grupo no PR: todo mundo vai precisar do `down -v` também.
 
@@ -600,7 +600,7 @@ Vamos implementar a **HU13 — Cadastro de mesas físicas** junto com o **mapa d
 
 ### Passo 0 — Entender a história
 
-Leia na documentação: **HU13**, **RF10**, **RF12** e **CA12** (seção 4.5). Depois veja na `ESPECIFICACAO.md` os endpoints previstos (`GET /mesas`, `POST /mesas`, `PUT /mesas/{id}`) e a matriz de permissões (ver mesas: garçom e caixa; cadastrar: administrador).
+Leia na documentação: **HU13**, **RF10**, **RF12** e **CA12** (seção 4.5). Depois veja na `especificacao.md` os endpoints previstos (`GET /mesas`, `POST /mesas`, `PUT /mesas/{id}`) e a matriz de permissões (ver mesas: garçom e caixa; cadastrar: administrador).
 
 Anote as regras:
 
@@ -929,7 +929,7 @@ No teste no navegador: o garçom vê o mapa sem o formulário, o administrador c
 1. Percorra os critérios de aceitação (CA12, e CA03 para a parte visual) **no navegador**, com cada função.
 2. `git add` dos arquivos e commit: `feat(mesas): cadastra mesas e mostra mapa de situação`.
 3. Abra o PR para `dev` com o checklist de [`fluxo-de-desenvolvimento.md`](fluxo-de-desenvolvimento.md).
-4. Atualize a tabela de endpoints da `ESPECIFICACAO.md` (marque ✔).
+4. Atualize a tabela de endpoints da `especificacao.md` (marque ✔).
 
 ---
 
@@ -1078,7 +1078,7 @@ main  ←── PR ao fim da sprint ── dev ←── PR revisado ── feat
 3. SQL em `queries.php` (sempre com `?`).
 4. Handler em `handlers.php`: ler (`entrada_json`, `campo_texto`), validar (regra → `erro(422)`), executar (query), responder (`resposta_json`).
 5. Testar com `curl` como **cada** função (inclusive uma sem permissão).
-6. Marcar ✔ na tabela de endpoints da `ESPECIFICACAO.md`.
+6. Marcar ✔ na tabela de endpoints da `especificacao.md`.
 
 **Nova tela**
 1. Pasta `frontend/features/<tela>/` com `index.html` (copie o de `cardapio/`) e `index.js`.

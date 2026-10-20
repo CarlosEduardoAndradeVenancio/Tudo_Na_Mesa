@@ -47,7 +47,7 @@ Abra o PR da sua branch para `dev`, com a HU no título (ex.: `HU04 — Abertura
 - [ ] SQL só com parâmetros (?), nunca concatenando valores
 - [ ] Operações com mais de uma escrita usam transacao()
 - [ ] Dados da API exibidos com textContent (nunca innerHTML)
-- [ ] Mudança no schema registrada na seção 6 da ESPECIFICACAO.md
+- [ ] Mudança no schema registrada na seção 6 da especificacao.md
 - [ ] Nenhuma senha, .env ou dado real no commit
 ```
 
@@ -56,7 +56,7 @@ Abra o PR da sua branch para `dev`, com a HU no título (ex.: `HU04 — Abertura
 - A regra está no `rules.php` do módulo certo? O handler ficou curto?
 - Quem não tem a função recebe 403? E sem login, 401?
 - Os casos de erro dos casos de uso (fluxos alternativos FAxx) devolvem mensagem clara?
-- O nome das coisas segue o [glossário](../GLOSSARY.md)?
+- O nome das coisas segue o [glossário](../referencia/glossario.md)?
 
 ## Padrão de commits
 

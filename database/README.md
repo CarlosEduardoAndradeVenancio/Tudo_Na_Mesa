@@ -15,7 +15,7 @@ docker compose up --build
 
 ## Regras para alterar o schema
 
-- Toda mudança de tabela entra em `001-schema.sql` **e** na tabela "Alterações da modelagem (V2)" de `docs/ESPECIFICACAO.md`, para depois ir para a seção 5.10 da documentação.
+- Toda mudança de tabela entra em `001-schema.sql` **e** na tabela "Alterações da modelagem (V2)" de `docs/arquitetura/especificacao.md`, para depois ir para a seção 5.10 da documentação.
 - Nada de `DELETE` em dados de negócio: use `ativo`/`ativa = FALSE` ou mude o `status`.
 - Dinheiro é sempre `DECIMAL(10,2)` e os totais são calculados no SQL (`SUM`), nunca com `float` no PHP.
 - Senhas, CPFs e nomes de clientes são dados pessoais (LGPD, RNF06): nunca coloque dados reais no seed nem em commits.

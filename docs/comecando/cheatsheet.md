@@ -1,6 +1,6 @@
 # Cartão de bolso — TudoNaMesa
 
-Uma página para consultar no dia a dia. Para entender com calma, leia [`ENTENDA-O-PROJETO.md`](ENTENDA-O-PROJETO.md).
+Uma página para consultar no dia a dia. Para entender com calma, leia [`entenda-o-projeto.md`](entenda-o-projeto.md).
 
 ## O caminho de um dado
 

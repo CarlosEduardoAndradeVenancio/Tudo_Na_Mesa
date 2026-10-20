@@ -8,4 +8,4 @@
 
 **Alternativas consideradas:** manter o número da comanda em `pedidos` e criar um "pedido vazio" na abertura (mistura dois conceitos e quebra os totais).
 
-**Consequências:** o MER/MR muda (V2 na `ESPECIFICACAO.md`, seção 6). Comandas de balcão (RF08) são só `tipo = 'balcao'` sem mesa e não afetam o mapa do salão.
+**Consequências:** o MER/MR muda (V2 na `especificacao.md`, seção 6). Comandas de balcão (RF08) são só `tipo = 'balcao'` sem mesa e não afetam o mapa do salão.

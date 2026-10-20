@@ -150,9 +150,9 @@ Tudo_Na_Mesa/
 │       └── routes.php         ← todas as rotas e as permissões
 ├── database/init/             ← schema e dados de teste do banco
 ├── docker/                    ← configuração do Apache, PHP e da imagem
-├── docs/                      ← esta documentação
-├── compose.yaml               ← sobe o ambiente com Docker
-└── GLOSSARY.md                ← vocabulário do domínio
+├── docs/                      ← site de documentação (MkDocs) e conteúdo em Markdown
+├── mkdocs.yml                 ← configuração do site de documentação
+└── compose.yaml               ← sobe o ambiente com Docker
 ```
 
 ### Onde eu coloco meu código?
@@ -166,7 +166,7 @@ Tudo_Na_Mesa/
 | Algo usado por várias telas | `frontend/assets/` |
 | Algo técnico usado por vários módulos | `backend/src/core/` |
 | Mudar uma tabela | `database/init/001-schema.sql` |
-| Uma palavra nova do domínio | `GLOSSARY.md` |
+| Uma palavra nova do domínio | `docs/referencia/glossario.md` |
 
 ---
 
@@ -270,19 +270,19 @@ flowchart LR
 - A `dev` é a branch de integração; a `main` é a versão estável.
 - Cada tarefa nasce de uma branch `feature/...`, com **commits pequenos** no formato `tipo(área): descrição`.
 - O PR vai para a `dev` e é revisado por outra pessoa.
-- Detalhes em [`fluxo-de-desenvolvimento.md`](fluxo-de-desenvolvimento.md).
+- Detalhes em [`fluxo-de-desenvolvimento.md`](../guia/fluxo-de-desenvolvimento.md).
 
 ---
 
 ## 8. Primeiros passos (roteiro de onboarding)
 
-1. **Rode o projeto.** Siga o [`COMO-RODAR.md`](../COMO-RODAR.md) e faça login com um usuário de teste (ou o administrador).
+1. **Rode o projeto.** Siga o [`como-rodar.md`](como-rodar.md) e faça login com um usuário de teste (ou o administrador).
 2. **Abra o cardápio e observe o caminho.** No navegador, abra o console (F12) → aba Network → recarregue a tela. Veja a requisição `/api/cardapio` e o JSON que voltou.
 3. **Siga o código.** Abra `routes.php`, ache a rota `/cardapio`; depois `handlers.php`, `rules.php` e `queries.php` do módulo `cardapio`.
 4. **Faça a primeira tarefa pequena.** Ex.: melhorar uma mensagem, corrigir um texto ou adicionar um campo de leitura. Passe pelo fluxo: branch → commit → push → PR.
-5. **Implemente uma HU de ponta a ponta.** Use o tutorial da seção 8 do [`GUIA-DO-DESENVOLVEDOR.md`](GUIA-DO-DESENVOLVEDOR.md).
+5. **Implemente uma HU de ponta a ponta.** Use o tutorial da seção 8 do [`guia-do-desenvolvedor.md`](../guia/guia-do-desenvolvedor.md).
 
-> Há exercícios práticos no [`ROTEIRO-APRESENTACAO.md`](ROTEIRO-APRESENTACAO.md) para fazer em grupo.
+> Há exercícios práticos no [`roteiro-apresentacao.md`](roteiro-apresentacao.md) para fazer em grupo.
 
 ---
 
@@ -313,10 +313,10 @@ flowchart LR
 
 | Documento | Para quê |
 | --- | --- |
-| [`COMO-RODAR.md`](../COMO-RODAR.md) | Subir o ambiente e resolver problemas comuns |
-| [`GUIA-DO-DESENVOLVEDOR.md`](GUIA-DO-DESENVOLVEDOR.md) | Como tudo funciona, com exemplos e tutorial de uma HU |
-| [`arquitetura-inicial.md`](arquitetura-inicial.md) | Referência rápida da arquitetura |
-| [`ESPECIFICACAO.md`](ESPECIFICACAO.md) | Permissões, endpoints e regras por HU |
-| [`fluxo-de-desenvolvimento.md`](fluxo-de-desenvolvimento.md) | Branches, commits e pull requests |
-| [`DECISOES-E-TRADE-OFFS.md`](DECISOES-E-TRADE-OFFS.md) | Por que escolhemos cada coisa e quando rever |
-| [`../GLOSSARY.md`](../GLOSSARY.md) | Vocabulário do domínio da pizzaria |
+| [`como-rodar.md`](como-rodar.md) | Subir o ambiente e resolver problemas comuns |
+| [`guia-do-desenvolvedor.md`](../guia/guia-do-desenvolvedor.md) | Como tudo funciona, com exemplos e tutorial de uma HU |
+| [`arquitetura-inicial.md`](../arquitetura/arquitetura-inicial.md) | Referência rápida da arquitetura |
+| [`especificacao.md`](../arquitetura/especificacao.md) | Permissões, endpoints e regras por HU |
+| [`fluxo-de-desenvolvimento.md`](../guia/fluxo-de-desenvolvimento.md) | Branches, commits e pull requests |
+| [`decisoes-e-trade-offs.md`](../arquitetura/decisoes-e-trade-offs.md) | Por que escolhemos cada coisa e quando rever |
+| [`glossario.md`](../referencia/glossario.md) | Vocabulário do domínio da pizzaria |

@@ -3,7 +3,7 @@
 Pauta de **40 minutos** para apresentar o projeto a quem está começando. A ideia não é ensinar tudo, e sim dar o **mapa**: onde ficam as coisas, por onde um dado passa e como vamos trabalhar.
 
 - **Antes da reunião:** rode `docker compose up --build` e deixe o projeto aberto no navegador.
-- **Material de apoio:** [`ENTENDA-O-PROJETO.md`](ENTENDA-O-PROJETO.md) e [`CHEATSHEET.md`](CHEATSHEET.md).
+- **Material de apoio:** [`entenda-o-projeto.md`](entenda-o-projeto.md) e [`cheatsheet.md`](cheatsheet.md).
 - **Sugestão:** compartilhe a tela e vá abrindo os arquivos conforme fala.
 
 ---
@@ -32,7 +32,7 @@ Pauta de **40 minutos** para apresentar o projeto a quem está começando. A ide
 
 > "O salão nunca entra na despensa. O frontend nunca fala direto com o banco: ele pede ao garçom (API), e a cozinha (backend) busca os dados."
 
-**Mostre:** o diagrama da seção 2 do `ENTENDA-O-PROJETO.md`.
+**Mostre:** o diagrama da seção 2 do `entenda-o-projeto.md`.
 
 ---
 
@@ -113,7 +113,7 @@ dev → branch feature/... → commits pequenos → push → PR → revisão →
 Faça em dupla ou em grupo, no próprio repositório. A ideia é **ler e rastrear**, não implementar.
 
 ### Exercício 1 — Rodar o projeto
-- Siga o [`COMO-RODAR.md`](../COMO-RODAR.md).
+- Siga o [`como-rodar.md`](como-rodar.md).
 - Faça login com o administrador (`000.000.000-00` / `admin123`) e troque a senha.
 - **Entregue:** um print da tela inicial logada.
 
@@ -157,4 +157,4 @@ Responda sem olhar o guia (depois confira):
 - [ ] Sei em qual arquivo está o SQL de um módulo
 - [ ] Sei em qual arquivo está a regra de negócio
 - [ ] Sei criar uma branch, commitar e dar push
-- [ ] Li o `ENTENDA-O-PROJETO.md` até a seção 5
+- [ ] Li o `entenda-o-projeto.md` até a seção 5

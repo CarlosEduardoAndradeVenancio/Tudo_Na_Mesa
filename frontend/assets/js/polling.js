@@ -1,4 +1,4 @@
-// Atualização periódica das telas (RNF02: no máximo ~3 s de atraso; ver docs/adr/0006).
+// Atualização periódica das telas (RNF02: no máximo ~3 s de atraso; ver docs/arquitetura/adr/0006).
 // Pausa sozinho quando a aba está escondida, para não sobrecarregar o servidor.
 //
 //   const parar = iniciarPolling(carregarFila, 3000);

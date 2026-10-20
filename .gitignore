@@ -11,3 +11,7 @@ Thumbs.db
 *.log
 backups/
 *.sql.gz
+
+# Site de documentação gerado pelo MkDocs
+site/
+.cache/

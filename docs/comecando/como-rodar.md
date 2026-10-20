@@ -35,7 +35,7 @@ docker compose up --build
 | Verificar a API | <http://localhost:8090/api/saude> → `{"sistema":"TudoNaMesa","status":"ok"}` |
 | Painel do banco (Adminer) | <http://localhost:8091>, só com `docker compose --profile dev up` (servidor `db`, usuário e senha do `.env`) |
 
-Porta ocupada? Troque `WEB_PORT` (ou `ADMINER_PORT`) no `.env` e suba de novo.
+Porta ocupada? Troque `WEB_PORT`, `ADMINER_PORT` ou `DOCS_PORT` no `.env` e suba de novo.
 
 ### Usuários de teste
 
@@ -47,6 +47,18 @@ O login é o **CPF** (com ou sem pontuação):
 | Garçom | 111.111.111-11 | `senha123` |
 | Caixa | 222.222.222-22 | `senha123` |
 | Cozinha | 333.333.333-33 | `senha123` |
+
+## Site de documentação (opcional)
+
+```bash
+docker compose --profile docs up     # http://localhost:8092
+```
+
+O site lê `docs/` e `mkdocs.yml` direto do repositório, com recarga automática ao salvar um arquivo. Para validar os links antes de enviar:
+
+```bash
+docker compose run --rm docs build --strict
+```
 
 ## Dia a dia
 
@@ -71,4 +83,4 @@ docker compose down -v        # para e APAGA o banco; na próxima subida o schem
 | A página não muda | Cache do navegador: Ctrl+Shift+R |
 | Erro estranho na API | Veja `docker compose logs -f app`: o detalhe nunca aparece no navegador, de propósito |
 
-Mais detalhes: [README](README.md), [arquitetura](docs/arquitetura-inicial.md) e [especificação](docs/ESPECIFICACAO.md).
+Mais detalhes: [Início](../index.md), [arquitetura](../arquitetura/arquitetura-inicial.md) e [especificação](../arquitetura/especificacao.md).

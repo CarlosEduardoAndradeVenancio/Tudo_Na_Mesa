@@ -1,6 +1,6 @@
 # Arquitetura
 
-Como o código do TudoNaMesa é organizado e por quê. As regras do negócio, as permissões e os endpoints estão em [`ESPECIFICACAO.md`](ESPECIFICACAO.md); as decisões e suas alternativas, em [`adr/`](adr/).
+Como o código do TudoNaMesa é organizado e por quê. As regras do negócio, as permissões e os endpoints estão em [`especificacao.md`](especificacao.md); as decisões e suas alternativas, em [`adr/`](adr/0001-monorepo-com-fronteiras-cliente-servidor.md).
 
 ## 1. Decisões principais
 
@@ -35,8 +35,7 @@ Navegador ──► Apache (container "app")
 
 ```text
 Tudo_Na_Mesa/
-├── README.md · COMO-RODAR.md · GLOSSARY.md
-├── compose.yaml · .env.example
+├── README.md · mkdocs.yml · compose.yaml · .env.example
 ├── docker/
 │   ├── Dockerfile
 │   ├── apache/000-default.conf     front em /, API em /api, cabeçalhos de segurança
@@ -45,10 +44,11 @@ Tudo_Na_Mesa/
 │   ├── 001-schema.sql              modelagem V2
 │   └── 002-seed.sql                dados de desenvolvimento
 ├── docs/
-│   ├── arquitetura-inicial.md      este arquivo
-│   ├── ESPECIFICACAO.md            regras, permissões, endpoints, alterações da modelagem
-│   ├── fluxo-de-desenvolvimento.md branches, commits e pull requests
-│   └── adr/                        decisões de arquitetura
+│   ├── index.md                    home do site de documentação
+│   ├── comecando/                  guias para iniciantes
+│   ├── guia/                       guia do desenvolvedor e fluxo de trabalho
+│   ├── arquitetura/                este arquivo, especificação, trade-offs e ADRs
+│   └── referencia/                 glossário
 ├── backend/
 │   ├── public/index.php            front controller (único arquivo PHP exposto)
 │   └── src/
@@ -78,7 +78,7 @@ Módulos/telas: `autenticacao`, `inicio` (só front), `cardapio`, `funcionarios`
 | Uma regra de negócio usada por vários módulos | No módulo dono da regra (os outros chamam a função dele) |
 | Uma tela nova | `frontend/features/<tela>/` + entrada em `TELAS` (`assets/js/navegacao.js`) |
 | Algo usado por várias telas | `frontend/assets/` |
-| Mudar uma tabela | `database/init/001-schema.sql` + tabela V2 da `ESPECIFICACAO.md` |
+| Mudar uma tabela | `database/init/001-schema.sql` + tabela V2 da `especificacao.md` |
 
 ## 4. Backend
 
@@ -127,7 +127,7 @@ Por que separar `rules.php`: funções que só recebem argumentos e devolvem uma
 | `db` | `mariadb:11.4` | — | Banco; volume `db_data`; roda `database/init/` na criação; fuso `America/Sao_Paulo` |
 | `adminer` | `adminer:4` (perfil `dev`) | `ADMINER_PORT` (8091) | Painel do banco, só em desenvolvimento |
 
-Credenciais ficam em `.env` (fora do Git); o compose recusa subir sem elas. Passo a passo em [`COMO-RODAR.md`](../COMO-RODAR.md).
+Credenciais ficam em `.env` (fora do Git); o compose recusa subir sem elas. Passo a passo em [`como-rodar.md`](../comecando/como-rodar.md).
 
 ## 7. Boas práticas adotadas na base
 
@@ -142,4 +142,4 @@ Credenciais ficam em `.env` (fora do Git); o compose recusa subir sem elas. Pass
 - **Cabeçalhos:** CSP, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`.
 - **Dados:** nada é apagado (inativar/status); dados pessoais tratados conforme a LGPD (RNF06).
 - **Nomes:** PHP `snake_case` com prefixo do módulo; tabelas e colunas `snake_case` em português; JS `camelCase` em português.
-- **Git:** ver [`fluxo-de-desenvolvimento.md`](fluxo-de-desenvolvimento.md).
+- **Git:** ver [`fluxo-de-desenvolvimento.md`](../guia/fluxo-de-desenvolvimento.md).

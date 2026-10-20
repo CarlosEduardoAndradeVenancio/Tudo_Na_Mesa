@@ -6,10 +6,10 @@ Toda decisão técnica troca uma coisa por outra: ganhamos simplicidade e pagamo
 
 | Documento | Diferença |
 | --- | --- |
-| [`adr/`](adr/) | Registro **formal e curto** de cada decisão (o que foi decidido e por quê) |
+| [`adr/`](adr/0001-monorepo-com-fronteiras-cliente-servidor.md) | Registro **formal e curto** de cada decisão (o que foi decidido e por quê) |
 | **Este documento** | **Comparação aprofundada** com as alternativas, incluindo os pontos fracos da nossa escolha |
-| [`GUIA-DO-DESENVOLVEDOR.md`](GUIA-DO-DESENVOLVEDOR.md) | Como usar o que foi decidido no dia a dia |
-| [`MELHORIAS-E-IDEIAS.md`](MELHORIAS-E-IDEIAS.md) | Propostas concretas de melhoria, com exemplos |
+| [`guia-do-desenvolvedor.md`](../guia/guia-do-desenvolvedor.md) | Como usar o que foi decidido no dia a dia |
+| [`melhorias-e-ideias.md`](melhorias-e-ideias.md) | Propostas concretas de melhoria, com exemplos |
 
 **O contexto que pesa em quase todas as escolhas:**
 
@@ -178,7 +178,7 @@ Esta é a decisão mais estrutural do projeto, e a alternativa é o jeito "clás
 | Curva de aprendizado | Comandos novos (`compose`, volumes) | Familiar | Baixa |
 | Aproxima de produção | ✅ | ❌ | ❌ |
 
-**O preço que pagamos:** computadores com pouca memória sofrem com o Docker no Windows, e o grupo precisa aprender o básico de `docker compose`. Problemas de "o banco não atualizou" vêm de não entender volumes (está no [guia](GUIA-DO-DESENVOLVEDOR.md#3-ambiente-de-desenvolvimento-docker)).
+**O preço que pagamos:** computadores com pouca memória sofrem com o Docker no Windows, e o grupo precisa aprender o básico de `docker compose`. Problemas de "o banco não atualizou" vêm de não entender volumes (está no [guia](../guia/guia-do-desenvolvedor.md#3-ambiente-de-desenvolvimento-docker)).
 
 **Quando rever:** se alguém do grupo não conseguir rodar o Docker. Como o código não depende do Docker, essa pessoa pode usar o XAMPP **temporariamente**, configurando as variáveis `DB_*` e apontando o Apache para as mesmas pastas.
 
@@ -207,7 +207,7 @@ ALTER TABLE reserva_mesas
   ADD CONSTRAINT sem_sobreposicao EXCLUDE USING gist (id_mesa WITH =, periodo WITH &&);
 ```
 
-No MariaDB, a mesma garantia exige transação + `SELECT ... FOR UPDATE` no PHP ([guia, seção 9](GUIA-DO-DESENVOLVEDOR.md#9-transações-e-concorrência-com-demonstração)). Funciona (testamos), mas depende de **todo** código que cria reservas lembrar de fazer isso.
+No MariaDB, a mesma garantia exige transação + `SELECT ... FOR UPDATE` no PHP ([guia, seção 9](../guia/guia-do-desenvolvedor.md#9-transações-e-concorrência-com-demonstração)). Funciona (testamos), mas depende de **todo** código que cria reservas lembrar de fazer isso.
 
 **Por que escolhemos:** familiaridade e hospedagem fácil. As vantagens do PostgreSQL afetam só uma ou duas regras.
 

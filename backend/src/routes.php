@@ -1,7 +1,7 @@
 <?php
 // TABELA DE ROTAS — todo endpoint da API é listado aqui, com as funções que podem usá-lo.
 // O administrador sempre tem acesso. Handlers ficam em src/modules/<modulo>/handlers.php.
-// Matriz de permissões e endpoints previstos: docs/ESPECIFICACAO.md.
+// Matriz de permissões e endpoints previstos: docs/arquitetura/especificacao.md.
 
 declare(strict_types=1);
 
@@ -17,5 +17,5 @@ rota('POST', '/autenticacao/trocar-senha', 'autenticacao_trocar_senha', LOGADO, 
 // --- cardapio (HU02) ---------------------------------------------
 rota('GET', '/cardapio', 'cardapio_listar', LOGADO);
 
-// Próximas rotas, por módulo (ver docs/ESPECIFICACAO.md, seção "Endpoints previstos"):
+// Próximas rotas, por módulo (ver docs/arquitetura/especificacao.md, seção "Endpoints previstos"):
 //   funcionarios, mesas, reservas, comandas, pedidos, cozinha, pagamentos

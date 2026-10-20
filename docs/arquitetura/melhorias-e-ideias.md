@@ -6,9 +6,9 @@ Coisas que poderíamos **fazer diferente** na codebase ou **adicionar** para mel
 
 | Documento | Diferença |
 | --- | --- |
-| [`DECISOES-E-TRADE-OFFS.md`](DECISOES-E-TRADE-OFFS.md) | Por que as coisas **são** como são, e o que custaria mudar |
+| [`decisoes-e-trade-offs.md`](decisoes-e-trade-offs.md) | Por que as coisas **são** como são, e o que custaria mudar |
 | **Este documento** | O que **poderíamos fazer** a partir daqui, com exemplos |
-| [`ESPECIFICACAO.md`](ESPECIFICACAO.md), seção 8 | Pontos em aberto que dependem de decisão do grupo |
+| [`especificacao.md`](especificacao.md), seção 8 | Pontos em aberto que dependem de decisão do grupo |
 
 **Como ler cada item:**
 
@@ -103,7 +103,7 @@ Testado: `4` e `"7"` viram int, campo ausente vira `null`, `[3, "3", 5]` vira `[
 
 **Esforço** P · **Impacto** ⭐⭐ · **Quando** sprint 2
 
-**Hoje:** quem pode abrir cada tela está em `TELAS` (`navegacao.js`), e quem pode chamar cada rota está em `routes.php`. Duas listas que precisam bater ([trade-off 15](DECISOES-E-TRADE-OFFS.md#15-permissões-das-telas-duplicadas--fonte-única-no-backend)).
+**Hoje:** quem pode abrir cada tela está em `TELAS` (`navegacao.js`), e quem pode chamar cada rota está em `routes.php`. Duas listas que precisam bater ([trade-off 15](decisoes-e-trade-offs.md#15-permissões-das-telas-duplicadas--fonte-única-no-backend)).
 
 **Proposta (esboço):** o backend calcula as telas permitidas e devolve no `/autenticacao/me`:
 
@@ -427,7 +427,7 @@ O garçom usa o sistema **em pé, com uma mão, com pressa** (RNF01). Itens simp
 
 **Esforço** M · **Impacto** ⭐⭐⭐ (em produção) · **Quando** antes da primeira instalação real
 
-Detalhado no [trade-off 17](DECISOES-E-TRADE-OFFS.md#17-scripts-de-criação--down--v--migrations). Resumo do esboço:
+Detalhado no [trade-off 17](decisoes-e-trade-offs.md#17-scripts-de-criação--down--v--migrations). Resumo do esboço:
 
 ```text
 database/
@@ -597,7 +597,7 @@ Combinar, por escrito, quando uma HU está **pronta**. Sugestão para `docs/flux
 - Rota protegida testada: sem login dá 401; função errada dá 403.
 - Regras novas com teste em `backend/testes/`.
 - CI verde e PR aprovado por outra pessoa.
-- Endpoint marcado ✔ e mudanças de banco registradas na `ESPECIFICACAO.md`.
+- Endpoint marcado ✔ e mudanças de banco registradas na `especificacao.md`.
 - Demonstrável na review da sprint.
 
 ---
@@ -796,7 +796,7 @@ Não são código, mas mudam o modelo. Melhor perguntar **antes** de implementar
 
 | Pergunta | Afeta |
 | --- | --- |
-| Vocês vendem pizza **meio a meio**? Como cobram (maior preço, média)? | Modelo de pedido ([trade-off 25](DECISOES-E-TRADE-OFFS.md#25-tabela-de-adicionais--item-pai-no-próprio-pedido)) |
+| Vocês vendem pizza **meio a meio**? Como cobram (maior preço, média)? | Modelo de pedido ([trade-off 25](decisoes-e-trade-offs.md#25-tabela-de-adicionais--item-pai-no-próprio-pedido)) |
 | Cobram **taxa de serviço** (10%)? É opcional? | Total da comanda e pagamento |
 | Aceitam **pagamento com duas formas** (parte PIX, parte cartão)? | Tabela `pagamentos` |
 | Existem **tamanhos** (broto, média, grande) com preços diferentes? | Cardápio inteiro |
@@ -816,7 +816,7 @@ Itens que valorizam o projeto **como trabalho da disciplina**, além do código.
 
 **Esforço** P · **Impacto** ⭐⭐ · **Quando** sprint 1
 
-O GitHub preenche a descrição do PR automaticamente com o arquivo `.github/pull_request_template.md`. Basta colocar nele o checklist que já está em [`fluxo-de-desenvolvimento.md`](fluxo-de-desenvolvimento.md), mais:
+O GitHub preenche a descrição do PR automaticamente com o arquivo `.github/pull_request_template.md`. Basta colocar nele o checklist que já está em [`fluxo-de-desenvolvimento.md`](../guia/fluxo-de-desenvolvimento.md), mais:
 
 ```markdown
 ## HU / critérios
@@ -877,7 +877,7 @@ Em *Settings → Branches* do GitHub, exigir em `main` e `dev`: merge **só por 
 
 As seções 5.4 a 5.6 da documentação estão como "não foi passado em aula". Se o professor pedir mais tarde, o projeto já tem material:
 
-- **Sequência** (5.6): os diagramas Mermaid do [guia](GUIA-DO-DESENVOLVEDOR.md#41-o-caminho-de-uma-requisição) (requisição e login) podem ser adaptados.
+- **Sequência** (5.6): os diagramas Mermaid do [guia](../guia/guia-do-desenvolvedor.md#41-o-caminho-de-uma-requisição) (requisição e login) podem ser adaptados.
 - **Atividades** (5.5): o ciclo de vida do pedido (anotar → cozinha → pronto → entregue → pagamento) é um ótimo candidato.
 - **Classes** (5.4): o código é procedural, então o equivalente honesto é um **diagrama de módulos/componentes** (módulos, suas funções públicas e dependências), ou o diagrama do **domínio** (as entidades do glossário).
 
@@ -887,7 +887,7 @@ O Mermaid é renderizado pelo próprio GitHub dentro dos `.md`, sem ferramenta e
 
 **Esforço** P · **Impacto** ⭐⭐ · **Quando** sprint 1
 
-A seção 8.3 da [especificação](ESPECIFICACAO.md#83-inconsistências-na-documentação-para-corrigir) lista as divergências encontradas no PDF (numeração dos CAs, priorização com HUs inexistentes, 4 × 5 sprints, CA08 × RN02, estoque). Corrigi-las antes da próxima entrega evita perguntas na avaliação. Registrar também na seção 5.10 as alterações V2 do modelo.
+A seção 8.3 da [especificação](especificacao.md#83-inconsistências-na-documentação-para-corrigir) lista as divergências encontradas no PDF (numeração dos CAs, priorização com HUs inexistentes, 4 × 5 sprints, CA08 × RN02, estoque). Corrigi-las antes da próxima entrega evita perguntas na avaliação. Registrar também na seção 5.10 as alterações V2 do modelo.
 
 ---
 
@@ -962,8 +962,8 @@ Ideias que parecem boas, mas custariam mais do que agregam neste projeto:
 
 | Ideia | Por que não agora |
 | --- | --- |
-| Trocar para um framework (Laravel) ou para SPA (React) no meio do semestre | Custaria sprints de reescrita sem entregar nenhuma HU ([trade-offs 2 e 4](DECISOES-E-TRADE-OFFS.md#2-php-procedural--php-orientado-a-objetos--framework)) |
-| WebSocket para tempo real | Exige um servidor separado; o polling atende o RNF02 ([trade-off 8](DECISOES-E-TRADE-OFFS.md#8-polling--sse--websocket)) |
+| Trocar para um framework (Laravel) ou para SPA (React) no meio do semestre | Custaria sprints de reescrita sem entregar nenhuma HU ([trade-offs 2 e 4](decisoes-e-trade-offs.md#2-php-procedural--php-orientado-a-objetos--framework)) |
+| WebSocket para tempo real | Exige um servidor separado; o polling atende o RNF02 ([trade-off 8](decisoes-e-trade-offs.md#8-polling--sse--websocket)) |
 | Modo offline com sincronização | Conflitos de pedidos difíceis de resolver; melhor tratar bem a queda de rede ([F1](#f1-tratar-queda-de-conexão-no-api)) |
 | Microsserviços, filas, cache (Redis) | Resolvem problemas de escala que uma pizzaria não tem |
 | ORM ou "query builder" próprio | SQL explícito é mais fácil de ler, revisar e aprender |
@@ -980,5 +980,5 @@ Ideias que parecem boas, mas custariam mais do que agregam neste projeto:
 1. **Discutir** com o grupo e o Product Owner: resolve um problema real? Cabe na sprint?
 2. **Funcionalidade nova** (seção 7) → vira **HU** com critérios de aceitação no backlog (e na documentação).
 3. **Melhoria técnica** (seções 1 a 6 e 9) → vira **issue** com label `melhoria`; se mudar uma decisão, também um **ADR**.
-4. **Implementar** numa branch própria, seguindo o [fluxo](fluxo-de-desenvolvimento.md).
+4. **Implementar** numa branch própria, seguindo o [fluxo](../guia/fluxo-de-desenvolvimento.md).
 5. **Atualizar este documento:** marcar o item como feito (✅ e a versão em que entrou) ou removê-lo se foi descartado, explicando o motivo.

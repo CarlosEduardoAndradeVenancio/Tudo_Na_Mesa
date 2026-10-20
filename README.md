@@ -72,7 +72,7 @@ docker compose up --build
 ```
 
 Acesse <http://localhost:8090> e entre com o CPF `000.000.000-00` e a senha `admin123` (a troca de senha é obrigatória no primeiro acesso).
-Usuários de teste de cada função, comandos do dia a dia e problemas comuns estão em **[COMO-RODAR.md](COMO-RODAR.md)**.
+Usuários de teste de cada função, comandos do dia a dia e problemas comuns estão em **[docs/comecando/como-rodar.md](docs/comecando/como-rodar.md)**.
 
 ## 🤖 Uso de Inteligência Artificial
 
@@ -102,23 +102,35 @@ Tudo_Na_Mesa/
 │       └── routes.php     # todas as rotas da API e quem pode acessá-las
 ├── database/init/         # schema e dados de teste (rodam na criação do banco)
 ├── docker/                # imagem PHP/Apache e configurações
-├── docs/                  # arquitetura, especificação, fluxo de trabalho e ADRs
-├── compose.yaml
-└── GLOSSARY.md
+├── docs/                  # site de documentação (MkDocs) e conteúdo em Markdown
+├── mkdocs.yml             # configuração do site de documentação
+└── compose.yaml
 ```
 
-Documentação técnica:
+## 📚 Documentação
 
-* [Entenda o projeto](docs/ENTENDA-O-PROJETO.md) — guia para quem está começando: o caminho de um dado, o mapa da codebase e por que a estrutura é assim (**comece por aqui se você é iniciante**);
-* [Cartão de bolso](docs/CHEATSHEET.md) — resumo de uma página: fluxo, regras de ouro e comandos do dia a dia;
-* [Roteiro de apresentação](docs/ROTEIRO-APRESENTACAO.md) — pauta de 40 min para apresentar o projeto ao time, com exercícios de onboarding;
-* [Guia do desenvolvedor](docs/GUIA-DO-DESENVOLVEDOR.md) — como tudo funciona, com exemplos e um passo a passo para implementar uma HU;
-* [Arquitetura](docs/arquitetura-inicial.md) — como o código é organizado e as boas práticas adotadas;
-* [Especificação](docs/ESPECIFICACAO.md) — permissões, endpoints, regras, alterações da modelagem e pontos em aberto;
-* [Fluxo de desenvolvimento](docs/fluxo-de-desenvolvimento.md) — branches, commits e pull requests;
-* [Decisões e trade-offs](docs/DECISOES-E-TRADE-OFFS.md) — o que poderíamos ter escolhido no lugar, o preço de cada escolha e quando rever;
-* [Melhorias e ideias](docs/MELHORIAS-E-IDEIAS.md) — o que poderíamos fazer diferente ou adicionar, com roteiro por sprint e exemplos testados;
-* [Decisões de arquitetura (ADRs)](docs/adr/) e [glossário](GLOSSARY.md).
+A documentação pode ser lida direto no GitHub ou navegada como um site, com busca e menu:
+
+```bash
+docker compose --profile docs up      # site em http://localhost:8092
+```
+
+**Comece por aqui (iniciantes):**
+
+* [Entenda o projeto](docs/comecando/entenda-o-projeto.md) — o caminho de um dado, o mapa da codebase e por que a estrutura é assim;
+* [Como rodar](docs/comecando/como-rodar.md) — subir o ambiente e resolver problemas comuns;
+* [Cartão de bolso](docs/comecando/cheatsheet.md) — resumo de uma página: fluxo, regras de ouro e comandos;
+* [Roteiro de apresentação](docs/comecando/roteiro-apresentacao.md) — pauta de 40 min com exercícios de onboarding.
+
+**Para se aprofundar:**
+
+* [Guia do desenvolvedor](docs/guia/guia-do-desenvolvedor.md) — como tudo funciona, com exemplos e um passo a passo para implementar uma HU;
+* [Fluxo de desenvolvimento](docs/guia/fluxo-de-desenvolvimento.md) — branches, commits e pull requests;
+* [Arquitetura](docs/arquitetura/arquitetura-inicial.md) — como o código é organizado e as boas práticas adotadas;
+* [Especificação](docs/arquitetura/especificacao.md) — permissões, endpoints, regras, alterações da modelagem e pontos em aberto;
+* [Decisões e trade-offs](docs/arquitetura/decisoes-e-trade-offs.md) — o que poderíamos ter escolhido no lugar e quando rever;
+* [Melhorias e ideias](docs/arquitetura/melhorias-e-ideias.md) — o que poderíamos fazer diferente ou adicionar;
+* [Decisões de arquitetura (ADRs)](docs/arquitetura/adr/) e [glossário](docs/referencia/glossario.md).
 
 ## 🎯 Aprendizados
 
