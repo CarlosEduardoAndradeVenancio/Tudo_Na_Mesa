@@ -109,7 +109,10 @@ Tudo_Na_Mesa/
 
 Documentação técnica:
 
-* [Guia do desenvolvedor](docs/GUIA-DO-DESENVOLVEDOR.md) — como tudo funciona, com exemplos e um passo a passo para implementar uma HU (**comece por aqui**);
+* [Entenda o projeto](docs/ENTENDA-O-PROJETO.md) — guia para quem está começando: o caminho de um dado, o mapa da codebase e por que a estrutura é assim (**comece por aqui se você é iniciante**);
+* [Cartão de bolso](docs/CHEATSHEET.md) — resumo de uma página: fluxo, regras de ouro e comandos do dia a dia;
+* [Roteiro de apresentação](docs/ROTEIRO-APRESENTACAO.md) — pauta de 40 min para apresentar o projeto ao time, com exercícios de onboarding;
+* [Guia do desenvolvedor](docs/GUIA-DO-DESENVOLVEDOR.md) — como tudo funciona, com exemplos e um passo a passo para implementar uma HU;
 * [Arquitetura](docs/arquitetura-inicial.md) — como o código é organizado e as boas práticas adotadas;
 * [Especificação](docs/ESPECIFICACAO.md) — permissões, endpoints, regras, alterações da modelagem e pontos em aberto;
 * [Fluxo de desenvolvimento](docs/fluxo-de-desenvolvimento.md) — branches, commits e pull requests;
