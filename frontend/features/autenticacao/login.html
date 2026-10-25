@@ -1,17 +1,54 @@
 <!doctype html>
 <html lang="pt-BR">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Entrar | TudoNaMesa</title>
-    <link rel="stylesheet" href="../../assets/css/global.css">
-  </head>
-  <body>
-    <main class="cartao-login">
-      <p class="marca">TudoNaMesa</p>
-      <h1>Entrar</h1>
-      <p>A autenticação será implementada no módulo <code>autenticacao</code>.</p>
-      <a class="botao" href="../../index.html">Voltar</a>
-    </main>
-  </body>
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login | TudoNaMesa</title>
+  <link rel="stylesheet" href="../../assets/css/global.css">
+  <style>
+    body {
+      background-color: black;
+    }
+
+    h1 {
+      margin-top: 0;
+      margin-bottom: 0.8rem;
+    }
+
+    p {
+      margin-top: 0;
+      margin-bottom: 0;
+    }
+
+    form {
+      margin-top: 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    input{
+      width: 10rem;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="login">
+    <img src="../../img/logo.png">
+    <h1>Bem-vindo ao Tudo Na Mesa!</h1>
+    <p>Insira seus dados de acesso para entrar no sistema e gerenciar suas operações com mais praticidade e organização.
+    </p>
+
+    <form name="login" action="" method="post">
+        <input type="text" id="cpf" name="cpf" placeholder="CPF" required><br>
+        <input type="password" id="senha" name="senha" placeholder="Senha" required><br>
+        <a class="botao" href=""><input type="submit" value="Enviar"></a>
+    </form>
+
+  </main>
+
+</body>
+
 </html>

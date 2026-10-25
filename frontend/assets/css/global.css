@@ -8,7 +8,7 @@
 :root {
   color-scheme: dark;
   font-family: 'Questrial', sans-serif;
-  background: #17120f;
+  background: black;
   color: #fff8f0;
 }
 
@@ -22,22 +22,29 @@ body {
   margin: 0;
   font-family: 'Questrial', sans-serif;
   height: 100%;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
 }
 
 .pagina-inicial,
-.cartao-login {
+.login {
   font-family: 'Questrial';
   width: min(100%);
   text-align: center;
 
 }
 
-
-
-.marca {
-  color: #ffb74d;
-  font-weight: 700;
+.pagina-inicial,
+.login img {
+  align-items: center;
+  width: 20%;
+  margin-bottom: 1rem;
 }
+
+
 
 .botao {
   display: inline-block;
