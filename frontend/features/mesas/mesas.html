@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="../../assets/css/global.css">
+    <script src="../../assets/js/mesas.js" defer></script>
+</head>
+
+<body>
+    <header class="app-header">
+        <a href="../telaprincipal/inicio.html" class="botao-voltar" title="Voltar">
+            <!-- Ícone de seta em SVG -->
+            <svg width="1.2rem" height="1.2rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 18l-6-6 6-6" />
+            </svg>
+        </a>
+        <h1 class="header-title">Mesas</h1>
+    </header>
+
+    <div class="filtros">
+        <button onclick="mudarFiltro('livres', this)">Mesas livres</button>
+        <button onclick="mudarFiltro('reservas', this)" class="ativo">Reservas</button>
+        <button onclick="mudarFiltro('ocupadas', this)">Mesas ocupadas</button>
+    </div>
+
+    <!-- O ID e a classe grid unificados para evitar conflitos de CSS -->
+    <div id="lista-mesas" class="grid"></div>
+
+    <div id="modal-editar" class="modal-overlay">
+        <div class="modal-conteudo">
+            <h2 id="modal-titulo">Editar Mesa</h2>
+
+            <div class="campo-grupo">
+                <label for="select-status">Status da Mesa:</label>
+                <select id="select-status" onchange="verificarStatusReserva()">
+                    <option value="livres">Mesa livre</option>
+                    <option value="reservas">Reserva</option>
+                    <option value="ocupadas">Mesa ocupada</option>
+                </select>
+            </div>
+
+            <div class="campo-grupo" id="grupo-cliente" style="display: none;">
+                <label for="input-cliente">Nome do Cliente:</label>
+                <input type="text" id="input-cliente" placeholder="Digite o nome do cliente">
+            </div>
+
+            <div class="modal-botoes">
+                <button class="btn-cancelar" onclick="fecharModal()">Cancelar</button>
+                <button class="btn-salvar" onclick="salvarEdicao()">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>
