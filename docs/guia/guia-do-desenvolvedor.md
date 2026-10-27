@@ -113,7 +113,8 @@ As estrelas (★) marcam onde vocês vão mexer quase sempre. O `core/` é a fun
 | --- | --- | --- |
 | `app` | Apache + PHP 8.3 | `frontend/` e `backend/` são **montados** (não copiados): salvou, recarregou |
 | `db` | MariaDB 11.4 | Dados ficam no volume `db_data`; fuso `America/Sao_Paulo` |
-| `adminer` | Painel web do banco | Só sobe com `--profile dev` |
+| `adminer` | Painel web do banco | Só sobe com `--profile dev`; conecta no `db` do projeto |
+| `phpmyadmin` | Outro painel web do banco | Só sobe com `--profile dev`; conecta no `db` do projeto |
 
 ### 3.2 Comandos do dia a dia
 
@@ -122,7 +123,7 @@ cp .env.example .env                 # 1ª vez (o compose não sobe sem ele)
 docker compose up --build            # sobe tudo → http://localhost:8090
 docker compose up -d                 # em segundo plano
 docker compose logs -f app           # ★ erros do PHP aparecem AQUI
-docker compose --profile dev up      # + Adminer em http://localhost:8091
+docker compose --profile dev up      # + Adminer (8091) e phpMyAdmin (8082)
 docker compose down                  # para (mantém o banco)
 docker compose down -v               # para e APAGA o banco
 ```

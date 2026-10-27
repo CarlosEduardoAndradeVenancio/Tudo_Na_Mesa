@@ -51,6 +51,18 @@ services:
     depends_on:
       - db
 
+  phpmyadmin:
+    image: phpmyadmin:5
+    profiles: ["dev"]
+    ports:
+      - "${PHPMYADMIN_PORT:-8082}:80"
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+    depends_on:
+      db:
+        condition: service_healthy
+
   docs:
     image: squidfunk/mkdocs-material:9
     profiles: ["docs"]
