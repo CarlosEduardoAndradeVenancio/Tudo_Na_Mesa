@@ -243,3 +243,78 @@ a{
       border-radius: 0.5rem;
       cursor: pointer;
     }
+/* COMANDAS */
+
+.conteudo-comandas {
+  width: 100%;
+  max-width: 900px;
+}
+.acoes-comandas {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+.busca-comandas {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.botao-comanda{
+  display: inline-block;
+  padding: .75rem 1rem;
+  border-radius: .5rem;
+  background: #f98000;
+  color: #000;
+  text-decoration: none;
+}
+#btn-buscar {
+  background-color: #f98000;
+  border: none;
+  color: #000;
+  font-weight: bold;
+  padding: 0.7rem 1.2rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+#busca-comanda {
+  padding: 0.7rem;
+  border: 1px solid #444;
+  border-radius: 0.5rem;
+  background-color: #1f1f23;
+  color: white;
+}
+
+.form-nova-comanda {
+  width: 100%;
+  max-width: 32rem;
+  margin: 0 auto;
+}
+
+.nova-comanda-header {
+  justify-content: flex-start;
+}
+
+.nova-comanda-header .header-title {
+  margin-left: 5rem;
+  text-align: left;
+}
+
+.aviso-prototipo,
+.mensagem-form-comanda {
+  color: #ccc;
+  line-height: 1.5;
+}
+
+.form-nova-comanda .campo-grupo input {
+  width: 100%;
+}
+
+@media (max-width: 600px) {
+  .nova-comanda-header .header-title {
+    margin-left: 4.5rem;
+    font-size: 1.8rem;
+  }
+}

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comandas</title>
+    <link rel="stylesheet" href="../../assets/css/global.css">
+    <script src="../../assets/js/comandas.js" defer></script>
+</head>
+
+<body>
+    <header class="app-header">
+        <a href="../telaprincipal/inicio.html" class="botao-voltar" title="Voltar">
+            <!-- Ícone de seta em SVG -->
+            <svg width="1.2rem" height="1.2rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 18l-6-6 6-6" />
+            </svg>
+        </a>
+        <h1 class="header-title">Comandas</h1>
+    </header>
+
+     <main class="conteudo-comandas">
+
+        <div class="acoes-comandas">
+            <a href="nova-comanda.html" class="botao-comanda" title="Adicionar comanda">
+                + Adicionar comanda
+            </a>
+
+            <div class="busca-comandas">
+                <label for="busca-comanda">
+                    Procurar comanda
+                </label>
+
+                <input
+                    type="number"
+                    id="busca-comanda"
+                    placeholder="Número da comanda"
+                    min="1"
+                >
+
+                <button type="button" id="btn-buscar">
+                    Buscar
+                </button>
+            </div>
+        </div>
+
+        <div id="lista-comandas" class="grid">
+            <!-- Os cards das comandas serão inseridos aqui -->
+        </div>
+
+    </main>
+</body>
+</html>
