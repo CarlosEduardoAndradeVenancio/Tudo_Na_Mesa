@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Status da cozinha</title>
+    <link rel="stylesheet" href="../../assets/css/global.css">
+    <style>
+        .cozinha-pagina {
+            width: min(94vw, 1200px);
+            margin: 0 auto;
+            padding-bottom: clamp(1.5rem, 4vh, 3rem);
+        }
+
+        .cozinha-header {
+            position: relative;
+            justify-content: center;
+            max-width: none;
+            padding: clamp(1.5rem, 4vh, 3rem) 0;
+            margin-bottom: clamp(0.5rem, 2vh, 1.5rem);
+        }
+
+        .cozinha-header .botao-voltar {
+            top: 50%;
+            left: clamp(0.25rem, 2vw, 1.5rem);
+            transform: translateY(-50%);
+        }
+
+        .cozinha-header .header-title {
+            margin: 0;
+            font-size: clamp(1.7rem, 4vw, 2.6rem);
+        }
+
+        .cozinha-filtros {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            width: min(100%, 980px);
+            gap: clamp(0.5rem, 2vw, 1.5rem);
+            margin: 0 auto clamp(1.5rem, 5vh, 3.5rem);
+        }
+
+        .cozinha-filtros button {
+            border-color: transparent;
+            padding: clamp(0.45rem, 1vw, 0.75rem);
+            font-size: clamp(0.95rem, 1.8vw, 1.25rem);
+        }
+
+        .cozinha-filtros button.ativo {
+            color: #fff;
+            font-weight: normal;
+        }
+
+        .lista-pedidos,
+        .tabela-pedidos-container {
+            width: 100%;
+        }
+
+        .tabela-pedidos-container {
+            overflow-x: auto;
+        }
+
+        .tabela-pedidos {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            text-align: left;
+        }
+
+        .tabela-pedidos th {
+            padding: 0.75rem clamp(0.5rem, 1.5vw, 1.25rem);
+            color: #f98000;
+            font-size: clamp(1rem, 1.8vw, 1.35rem);
+            font-weight: bold;
+        }
+
+        .tabela-pedidos th:first-child,
+        .tabela-pedidos td:first-child {
+            width: 48%;
+        }
+
+        .tabela-pedidos th:nth-child(2),
+        .tabela-pedidos td:nth-child(2) {
+            width: 12%;
+        }
+
+        .tabela-pedidos th:nth-child(3),
+        .tabela-pedidos td:nth-child(3) {
+            width: 20%;
+        }
+
+        .tabela-pedidos th:nth-child(4),
+        .tabela-pedidos td:nth-child(4) {
+            width: 20%;
+        }
+
+        .tabela-pedidos th:not(:first-child),
+        .tabela-pedidos td:not(:first-child) {
+            text-align: center;
+        }
+
+        .tabela-pedidos td {
+            padding: clamp(0.65rem, 1.5vw, 1rem) clamp(0.5rem, 1.5vw, 1.25rem);
+            color: #dedede;
+            vertical-align: top;
+        }
+
+        .pedido-nome {
+            margin: 0;
+            font-size: clamp(1rem, 1.7vw, 1.25rem);
+        }
+
+        .pedido-itens {
+            margin: 0.25rem 0 0;
+            padding-left: 2.1rem;
+            line-height: 1.35;
+        }
+
+        .pedido-status,
+        .pedido-formulario {
+            margin: 0;
+        }
+
+        .pedido-finalizar {
+            border: 0;
+            border-radius: 2rem;
+            max-width: 100%;
+            padding: 0.4rem clamp(0.65rem, 1.5vw, 1.1rem);
+            background: #f98000;
+            color: #fff;
+            font: inherit;
+            font-size: clamp(0.9rem, 1.5vw, 1.1rem);
+            line-height: 1.15;
+            cursor: pointer;
+        }
+
+        .pedido-finalizar:hover,
+        .pedido-finalizar:focus-visible {
+            background: #ff9a1f;
+        }
+
+        .pedido-iniciar {
+            background: #555;
+        }
+
+        .pedido-iniciar:hover,
+        .pedido-iniciar:focus-visible {
+            background: #707070;
+        }
+
+        .pedido-finalizar:focus-visible,
+        .cozinha-filtros button:focus-visible,
+        .cozinha-header .botao-voltar:focus-visible {
+            outline: 2px solid #fff;
+            outline-offset: 3px;
+        }
+
+        .pedidos-vazios {
+            margin: 1rem 0;
+            color: #ccc;
+            text-align: center;
+        }
+
+        .pedidos-vazios-celula {
+            text-align: center !important;
+        }
+
+        @media (max-width: 700px) {
+            .cozinha-pagina {
+                width: calc(100% - 1.5rem);
+            }
+
+            .cozinha-header {
+                min-height: 5.5rem;
+                padding: 1rem 3rem;
+            }
+
+            .cozinha-header .header-title {
+                font-size: clamp(1.35rem, 5vw, 1.8rem);
+            }
+
+            .cozinha-header .botao-voltar {
+                left: 0;
+                width: 2.5rem;
+                height: 2.5rem;
+            }
+
+            .cozinha-filtros {
+                gap: 0.35rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .cozinha-filtros button {
+                padding: 0.55rem 0.25rem;
+                font-size: clamp(0.8rem, 3.2vw, 1rem);
+            }
+
+            .tabela-pedidos thead {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                padding: 0;
+                margin: -1px;
+                overflow: hidden;
+                clip: rect(0, 0, 0, 0);
+                white-space: nowrap;
+                border: 0;
+            }
+
+            .tabela-pedidos tbody {
+                display: grid;
+                gap: 0.75rem;
+            }
+
+            .tabela-pedidos tr.pedido {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+                gap: 0.5rem;
+                padding: 0.75rem;
+                border-radius: 0.75rem;
+                background: #1f1f23;
+            }
+
+            .tabela-pedidos tr.pedido td {
+                width: auto;
+                padding: 0.35rem;
+                text-align: left;
+            }
+
+            .tabela-pedidos tr.pedido td:first-child,
+            .tabela-pedidos tr.pedido td:last-child {
+                grid-column: 1 / -1;
+            }
+
+            .tabela-pedidos tr.pedido td:not(:first-child)::before {
+                content: attr(data-label) ": ";
+                color: #aaa;
+            }
+
+            .tabela-pedidos tr.pedido td:last-child::before {
+                content: none;
+            }
+
+            .pedido-acao form {
+                text-align: left;
+            }
+        }
+    </style>
+    <script src="../../assets/js/cozinha.js" defer></script>
+</head>
+
+<body>
+    <main class="cozinha-pagina">
+        <header class="app-header cozinha-header">
+            <a href="../telaprincipal/inicio.html" class="botao-voltar" title="Voltar para o início"
+                aria-label="Voltar para o início">
+                <svg width="1.2rem" height="1.2rem" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M15 18l-6-6 6-6" />
+                </svg>
+            </a>
+            <h1 class="header-title">Status da cozinha</h1>
+        </header>
+
+        <div class="filtros cozinha-filtros">
+            <button type="button" onclick="mudarFiltro('nao-iniciado', this)">Não iniciado</button>
+            <button type="button" onclick="mudarFiltro('em-andamento', this)" class="ativo">Em andamento</button>
+            <button type="button" onclick="mudarFiltro('finalizado', this)">Finalizados</button>
+        </div>
+
+        <section class="lista-pedidos" aria-label="Pedidos da cozinha">
+            <div class="tabela-pedidos-container">
+                <table class="tabela-pedidos">
+                    <thead>
+                        <tr>
+                            <th scope="col">Pedidos</th>
+                            <th scope="col">Mesa</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-pedidos" aria-live="polite"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <template id="modelo-linha-pedido">
+            <tr class="pedido">
+                <td class="pedido-detalhes">
+                    <h2 class="pedido-nome"></h2>
+                    <ul class="pedido-itens"></ul>
+                </td>
+                <td class="pedido-mesa" data-label="Mesa"></td>
+                <td class="pedido-status" data-label="Status"></td>
+                <td class="pedido-acao">
+                    <form class="pedido-formulario" method="post" data-status-origem="nao-iniciado">
+                        <input type="hidden" name="pedido_id">
+                        <input type="hidden" name="status" value="em-andamento">
+                        <button class="pedido-finalizar pedido-iniciar" type="submit">Iniciar</button>
+                    </form>
+                    <form class="pedido-formulario" method="post" data-status-origem="em-andamento">
+                        <input type="hidden" name="pedido_id">
+                        <input type="hidden" name="status" value="finalizado">
+                        <button class="pedido-finalizar" type="submit">Finalizar</button>
+                    </form>
+                    <form class="pedido-formulario" method="post" data-status-origem="finalizado">
+                        <input type="hidden" name="pedido_id">
+                        <input type="hidden" name="status" value="em-andamento">
+                        <button class="pedido-finalizar pedido-iniciar" type="submit">Voltar para andamento</button>
+                    </form>
+                </td>
+            </tr>
+        </template>
+    </main>
+</body>
+
+</html>
