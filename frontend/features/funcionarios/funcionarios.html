@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Funcionários</title>
+    <link rel="stylesheet" href="../../assets/css/global.css">
+    <link rel="stylesheet" href="../../assets/css/funcionarios.css">
+    <script src="../../assets/js/funcionarios.js" defer></script>
+</head>
+
+<body>
+    <header class="app-header">
+        <a href="../telaprincipal/inicio.html" class="botao-voltar" title="Voltar">
+            <!-- Ícone de seta em SVG -->
+            <svg width="1.2rem" height="1.2rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 18l-6-6 6-6" />
+            </svg>
+        </a>
+
+        <style>
+             /* Botão "+ Novo funcionário" */
+            .acoes {
+                display: flex;
+                justify-content: flex-end;
+                padding: 0.5rem 1rem;
+            }
+
+            .btn-novo {
+                padding: 0.6rem 1.1rem;
+                border: none;
+                border-radius: 8px;
+                background: #f98000;
+                color: #000;
+                font-size: 0.95rem;
+                font-weight: 600;
+                cursor: pointer;
+            }
+
+            .btn-novo:hover {
+                filter: brightness(1.1);
+            }
+
+            /* Caixa do modal: limita a altura e organiza em coluna */
+            #modal-editar .modal-conteudo {
+                box-sizing: border-box;
+                width: min(92vw, 520px);
+                max-height: 90vh;
+                padding: 1.25rem;
+                display: flex;
+                flex-direction: column;
+                gap: 0.75rem;
+            }
+
+            #modal-editar .modal-conteudo h2 {
+                margin: 0;
+                font-size: 1.25rem;
+                flex-shrink: 0;
+            }
+
+            /* Área dos campos: é ela que rola quando a tela é pequena */
+            .form-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 0.6rem 0.8rem;
+                overflow-y: auto;
+                padding-right: 0.25rem;
+                min-height: 0; /* necessário para o scroll funcionar dentro do flex */
+            }
+
+            .form-grid .campo-grupo {
+                margin: 0;
+                display: flex;
+                flex-direction: column;
+                gap: 0.25rem;
+            }
+
+            .form-grid .campo-grupo.largo {
+                grid-column: 1 / -1; /* ocupa a linha inteira */
+            }
+
+            .form-grid label {
+                font-size: 0.85rem;
+            }
+
+            .form-grid input[type="text"],
+            .form-grid input[type="password"] {
+                width: 100%;
+                box-sizing: border-box;
+                padding: 0.5rem 0.6rem;
+                font-size: 0.95rem;
+            }
+
+            /* Radios Ativo / Inativo na mesma linha */
+           .campo-radio {
+            display: flex;
+            flex-direction: row !important;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem 0.75rem !important;
+            }
+
+            .campo-radio > label:first-child {
+                flex-basis: 100%;
+                margin: 0;
+            }
+
+            .campo-radio > input[type="radio"] {
+                width: auto;
+                padding: 0;
+                margin: 0;
+            }
+
+            .campo-radio > label:not(:first-child) {
+                display: inline;
+                margin: 0;
+            }
+
+            #msg-erro {
+                grid-column: 1 / -1;
+                margin: 0;
+                font-size: 0.85rem;
+            }
+
+            /* Rodapé fixo com Cancelar / Salvar */
+            #modal-editar .modal-botoes {
+                flex-shrink: 0;
+                display: flex;
+                justify-content: flex-end;
+                gap: 0.6rem;
+                padding-top: 0.5rem;
+                border-top: 1px solid rgba(128, 128, 128, 0.3);
+            }
+
+            /* Botão Excluir */
+            .btn-excluir {
+                background-color: #a71005;
+                border: none;
+                color: #fff;
+                font-weight: bold;
+                padding: 0.7rem 1.2rem;
+                border-radius: 0.5rem;
+                cursor: pointer;
+            }
+
+            /* Celular: campos em uma coluna só */
+            @media (max-width: 480px) {
+                .form-grid {
+                    grid-template-columns: 1fr;
+                }
+            }
+        </style>
+
+        <h1 class="header-title">Funcionários</h1>
+    </header>
+
+    <div class="filtros">
+        <button onclick="mudarFiltro('ativos', this)" class="ativo">Funcionários ativos</button>
+        <button onclick="mudarFiltro('inativos', this)">Funcionários inativos</button>
+    </div>
+
+    <div class="acoes">
+        <button type="button" class="btn-novo" onclick="abrirModalNovo()">+ Novo funcionário</button>
+    </div>
+
+    <div id="lista-funcionarios" class="grid"></div>
+
+    <!-- Modal usado tanto para CADASTRAR quanto para EDITAR -->
+    <div id="modal-editar" class="modal-overlay">
+        <div class="modal-conteudo">
+            <h2 id="modal-titulo">Novo Funcionário</h2>
+
+            <div class="form-grid">
+                <div class="campo-grupo largo">
+                    <label for="input-nome">Nome do Funcionário:</label>
+                    <input type="text" id="input-nome" placeholder="Digite o nome completo">
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="input-cpf">CPF:</label>
+                    <input type="text" id="input-cpf" placeholder="000.000.000-00" maxlength="14" inputmode="numeric">
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="input-senha">Senha:</label>
+                    <input type="password" id="input-senha" placeholder="Digite a senha">
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="input-funcao">Função:</label>
+                    <input type="text" id="input-funcao" placeholder="Ex.: Garçom">
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="input-funcao2">Outra função (opcional):</label>
+                    <input type="text" id="input-funcao2" placeholder="Ex.: Caixa">
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="input-funcao2">Outra função (opcional):</label>
+                    <input type="text" id="input-funcao2" placeholder="Ex.: Cozinheiro">
+                </div>
+
+                <div class="campo-grupo largo campo-radio">
+                    <label>Atividade:</label>
+                    <input type="radio" id="radio-ativo" name="atividade" value="ativos" checked>
+                    <label for="radio-ativo">Ativo</label>
+                    <input type="radio" id="radio-inativo" name="atividade" value="inativos">
+                    <label for="radio-inativo">Inativo</label>
+                </div>
+
+                <p id="msg-erro" style="color: red; display: none;"></p>
+            </div>
+
+            <div class="modal-botoes">
+                <button class="btn-cancelar" onclick="fecharModal()">Cancelar</button>
+                <button class="btn-salvar" onclick="salvarFuncionario()">Salvar</button>
+                <button class="btn-excluir" onclick="excluirFuncionario()" id="btn-excluir">Excluir</button>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>
