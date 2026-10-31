@@ -12,7 +12,6 @@
 <body>
     <header class="app-header">
         <a href="../telaprincipal/inicio.html" class="botao-voltar" title="Voltar">
-            <!-- Ícone de seta em SVG -->
             <svg width="1.2rem" height="1.2rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
                 stroke-linecap="round" stroke-linejoin="round">
                 <path d="M15 18l-6-6 6-6" />
@@ -24,25 +23,14 @@
     <main class="conteudo-comandas">
 
         <div class="acoes-comandas">
-            <a href="nova-comanda.html" class="botao-comanda" title="Adicionar comanda">
-                + Adicionar comanda
-            </a>
+            <div class="nova-comanda">
+                <button class="botao-comanda" title="Adicionar comanda" onclick="abrirModalNovaComanda()">Nova comanda</button>
+            </div>
 
             <div class="busca-comandas">
-                <label for="busca-comanda">
-                    Procurar comanda
-                </label>
-
-                <input
-                    type="number"
-                    id="busca-comanda"
-                    placeholder="Número da comanda"
-                    min="1"
-                >
-
-                <button type="button" id="btn-buscar">
-                    Buscar
-                </button>
+                <label for="busca-comanda">Procurar comanda</label>
+                <input type="number" id="busca-comanda" placeholder="Número da comanda" min="1">
+                <button type="button" id="btn-buscar">Buscar</button>
             </div>
         </div>
 
@@ -50,6 +38,84 @@
             <!-- Os cards das comandas serão inseridos aqui -->
         </div>
 
+        <!-- Modal: nova comanda -->
+        <div id="modal-nova" class="modal-overlay">
+            <form id="form-nova-comanda" class="modal-conteudo form-editar-comanda">
+                <h2>Nova comanda</h2>
+
+                <div class="campo-grupo">
+                    <label for="numero-comanda">Número da comanda:</label>
+                    <input type="number" id="numero-comanda" name="numero" min="1" step="1" required>
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="tipo-comanda">Tipo de atendimento:</label>
+                    <select id="tipo-comanda" name="tipo" required>
+                        <option value="">Selecione o tipo</option>
+                        <option value="MESA">Mesa</option>
+                        <option value="BALCAO">Balcão</option>
+                        <option value="RETIRADA">Retirada</option>
+                    </select>
+                </div>
+
+                <div class="campo-grupo" id="grupo-mesa" hidden>
+                    <label for="mesa-comanda">Número da mesa:</label>
+                    <input type="number" id="mesa-comanda" name="mesa" min="1" step="1">
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="cliente-comanda">Nome do cliente:</label>
+                    <input type="text" id="cliente-comanda" name="cliente" maxlength="120" required>
+                </div>
+
+                <p id="mensagem-form-comanda" class="mensagem-form-comanda" role="status" aria-live="polite"></p>
+
+                <div class="modal-botoes">
+                    <button type="button" class="btn-cancelar" onclick="fecharModalNova()">Cancelar</button>
+                    <button type="submit" class="btn-salvar">Criar comanda</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Modal: editar comanda -->
+        <div id="modal-editar" class="modal-overlay">
+            <form id="form-editar-comanda" class="modal-conteudo form-editar-comanda">
+                <h2>Editar comanda</h2>
+
+                <div class="campo-grupo">
+                    <label for="numero-comanda-editar">Número da comanda:</label>
+                    <input type="number" id="numero-comanda-editar" name="numero" min="1" step="1" required>
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="tipo-comanda-editar">Tipo de atendimento:</label>
+                    <select id="tipo-comanda-editar" name="tipo" required>
+                        <option value="">Selecione o tipo</option>
+                        <option value="MESA">Mesa</option>
+                        <option value="BALCAO">Balcão</option>
+                        <option value="RETIRADA">Retirada</option>
+                    </select>
+                </div>
+
+                <div class="campo-grupo" id="grupo-mesa-editar" hidden>
+                    <label for="mesa-comanda-editar">Número da mesa:</label>
+                    <input type="number" id="mesa-comanda-editar" name="mesa" min="1" step="1">
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="cliente-comanda-editar">Nome do cliente:</label>
+                    <input type="text" id="cliente-comanda-editar" name="cliente" maxlength="120" required>
+                </div>
+
+                <p id="mensagem-form-comanda-editar" class="mensagem-form-comanda" role="status" aria-live="polite"></p>
+
+                <div class="modal-botoes">
+                    <button type="button" class="btn-cancelar" onclick="fecharModalEditar()">Cancelar</button>
+                    <button type="submit" class="btn-salvar">Salvar alterações</button>
+                </div>
+            </form>
+        </div>
     </main>
 </body>
+
 </html>
