@@ -173,46 +173,48 @@
 
     <!-- Modal usado tanto para CADASTRAR quanto para EDITAR -->
     <div id="modal-editar" class="modal-overlay">
-        <div class="modal-conteudo">
-            <h2 id="modal-titulo">Novo Item</h2>
+        <form nome="form-editar" method="post" action="" onsubmit="salvarItem(); return false;">
+            <div class="modal-conteudo">
+                <h2 id="modal-titulo">Novo Item</h2>
 
-            <div class="form-grid">
-                <div class="campo-grupo largo">
-                    <label for="input-nome">Nome do Item:</label>
-                    <input type="text" id="input-nome" placeholder="Digite o nome do item">
+                <div class="form-grid">
+                    <div class="campo-grupo largo">
+                        <label for="input-nome">Nome do Item:</label>
+                        <input type="text" id="input-nome" placeholder="Digite o nome do item">
+                    </div>
+
+                    <div class="campo-grupo">
+                        <label for="input-descricao">Descrição:</label>
+                        <textarea id="input-descricao" placeholder="Digite a descrição"></textarea>
+                    </div>
+
+                    <div class="campo-grupo">
+                        <label for="input-preco">Preço:</label>
+                        <input type="number" id="input-preco" placeholder="Digite o preço" step="0.01">
+                    </div>
+
+                    <div class="campo-grupo largo campo-radio">
+                        <label>Categoria:</label>
+                        <input type="radio" id="radio-pizzas" name="categoria" value="pizzas" checked>
+                        <label for="radio-pizzas">Pizza</label>
+                        <input type="radio" id="radio-esfirras" name="categoria" value="esfirras">
+                        <label for="radio-esfirras">Esfirra</label>
+                        <input type="radio" id="radio-bebidas" name="categoria" value="bebidas">
+                        <label for="radio-bebidas">Bebida</label>
+                        <input type="radio" id="radio-alcolicas" name="categoria" value="alcolicas">
+                        <label for="radio-alcolicas">Alcóolica</label>
+                    </div>
+
+                    <p id="msg-erro" style="color: red; display: none;"></p>
                 </div>
 
-                <div class="campo-grupo">
-                    <label for="input-descricao">Descrição:</label>
-                    <textarea id="input-descricao" placeholder="Digite a descrição"></textarea>
-                </div>
-
-                <div class="campo-grupo">
-                    <label for="input-preco">Preço:</label>
-                    <input type="number" id="input-preco" placeholder="Digite o preço" step="0.01">
-                </div>
-
-                <div class="campo-grupo largo campo-radio">
-                    <label>Categoria:</label>
-                    <input type="radio" id="radio-pizzas" name="categoria" value="pizzas" checked>
-                    <label for="radio-pizzas">Pizza</label>
-                    <input type="radio" id="radio-esfirras" name="categoria" value="esfirras">
-                    <label for="radio-esfirras">Esfirra</label>
-                    <input type="radio" id="radio-bebidas" name="categoria" value="bebidas">
-                    <label for="radio-bebidas">Bebida</label>
-                    <input type="radio" id="radio-alcolicas" name="categoria" value="alcolicas">
-                    <label for="radio-alcolicas">Alcóolica</label>
-                </div>
-
-                <p id="msg-erro" style="color: red; display: none;"></p>
+                <div class="modal-botoes">
+                    <button class="btn-cancelar" onclick="fecharModal()">Cancelar</button>
+                    <button type="submit" class="btn-salvar" onclick="salvarItem()">Salvar</button>
+                    <button class="btn-excluir" onclick="excluirItem()" id="btn-excluir">Excluir</button>
+                </div> 
             </div>
-
-            <div class="modal-botoes">
-                <button class="btn-cancelar" onclick="fecharModal()">Cancelar</button>
-                <button class="btn-salvar" onclick="salvarItem()">Salvar</button>
-                <button class="btn-excluir" onclick="excluirItem()" id="btn-excluir">Excluir</button>
-            </div> 
-        </div>
+        </form>
     </div>
 
 </body>

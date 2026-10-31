@@ -170,55 +170,57 @@
     <!-- Modal usado tanto para CADASTRAR quanto para EDITAR -->
     <div id="modal-editar" class="modal-overlay">
         <div class="modal-conteudo">
-            <h2 id="modal-titulo">Novo Funcionário</h2>
+            <form name="form-editar" method="post" action="" onsubmit="salvarFuncionario(); return false;">
+                <h2 id="modal-titulo">Novo Funcionário</h2>
 
-            <div class="form-grid">
-                <div class="campo-grupo largo">
-                    <label for="input-nome">Nome do Funcionário:</label>
-                    <input type="text" id="input-nome" placeholder="Digite o nome completo">
+                <div class="form-grid">
+                    <div class="campo-grupo largo">
+                        <label for="input-nome">Nome do Funcionário:</label>
+                        <input type="text" id="input-nome" placeholder="Digite o nome completo">
+                    </div>
+
+                    <div class="campo-grupo">
+                        <label for="input-cpf">CPF:</label>
+                        <input type="text" id="input-cpf" placeholder="000.000.000-00" maxlength="14" inputmode="numeric">
+                    </div>
+
+                    <div class="campo-grupo">
+                        <label for="input-senha">Senha:</label>
+                        <input type="password" id="input-senha" placeholder="Digite a senha">
+                    </div>
+
+                    <div class="campo-grupo">
+                        <label for="input-funcao">Função:</label>
+                        <input type="text" id="input-funcao" placeholder="Ex.: Garçom">
+                    </div>
+
+                    <div class="campo-grupo">
+                        <label for="input-funcao2">Outra função (opcional):</label>
+                        <input type="text" id="input-funcao2" placeholder="Ex.: Caixa">
+                    </div>
+
+                    <div class="campo-grupo">
+                        <label for="input-funcao2">Outra função (opcional):</label>
+                        <input type="text" id="input-funcao2" placeholder="Ex.: Cozinheiro">
+                    </div>
+
+                    <div class="campo-grupo largo campo-radio">
+                        <label>Atividade:</label>
+                        <input type="radio" id="radio-ativo" name="atividade" value="ativos" checked>
+                        <label for="radio-ativo">Ativo</label>
+                        <input type="radio" id="radio-inativo" name="atividade" value="inativos">
+                        <label for="radio-inativo">Inativo</label>
+                    </div>
+
+                    <p id="msg-erro" style="color: red; display: none;"></p>
                 </div>
 
-                <div class="campo-grupo">
-                    <label for="input-cpf">CPF:</label>
-                    <input type="text" id="input-cpf" placeholder="000.000.000-00" maxlength="14" inputmode="numeric">
+                <div class="modal-botoes">
+                    <button class="btn-cancelar" onclick="fecharModal()">Cancelar</button>
+                    <button class="btn-salvar" onclick="salvarFuncionario()">Salvar</button>
+                    <button type="submit" class="btn-excluir" onclick="excluirFuncionario()" id="btn-excluir">Excluir</button>
                 </div>
-
-                <div class="campo-grupo">
-                    <label for="input-senha">Senha:</label>
-                    <input type="password" id="input-senha" placeholder="Digite a senha">
-                </div>
-
-                <div class="campo-grupo">
-                    <label for="input-funcao">Função:</label>
-                    <input type="text" id="input-funcao" placeholder="Ex.: Garçom">
-                </div>
-
-                <div class="campo-grupo">
-                    <label for="input-funcao2">Outra função (opcional):</label>
-                    <input type="text" id="input-funcao2" placeholder="Ex.: Caixa">
-                </div>
-
-                <div class="campo-grupo">
-                    <label for="input-funcao2">Outra função (opcional):</label>
-                    <input type="text" id="input-funcao2" placeholder="Ex.: Cozinheiro">
-                </div>
-
-                <div class="campo-grupo largo campo-radio">
-                    <label>Atividade:</label>
-                    <input type="radio" id="radio-ativo" name="atividade" value="ativos" checked>
-                    <label for="radio-ativo">Ativo</label>
-                    <input type="radio" id="radio-inativo" name="atividade" value="inativos">
-                    <label for="radio-inativo">Inativo</label>
-                </div>
-
-                <p id="msg-erro" style="color: red; display: none;"></p>
-            </div>
-
-            <div class="modal-botoes">
-                <button class="btn-cancelar" onclick="fecharModal()">Cancelar</button>
-                <button class="btn-salvar" onclick="salvarFuncionario()">Salvar</button>
-                <button class="btn-excluir" onclick="excluirFuncionario()" id="btn-excluir">Excluir</button>
-            </div>
+            </form>
         </div>
     </div>
 
