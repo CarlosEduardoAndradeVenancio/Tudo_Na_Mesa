@@ -8,28 +8,58 @@
     <link rel="stylesheet" href="../../assets/css/global.css">
     <link rel="stylesheet" href="../../assets/css/cardapio.css">
     <script src="../../assets/js/cardapio.js" defer></script>
+
     <style>
-        /* Botão "+ Novo item" */
-        .acoes {
-            display: flex;
-            justify-content: flex-end;
-            padding: 0.5rem 1rem;
-        }
+        /* Container que junta tudo na mesma linha */
+            .linha-controles {
+                display: flex;
+                align-items: center;            /* Alinha os filtros e o botão verticalmente ao centro */
+                justify-content: center;        /* Por padrão, centraliza o conteúdo (os filtros) */
+                position: relative;             /* Permite que o botão se baseie nesta linha */
+                width: 100%;
+                padding: 1rem 2rem;
+                box-sizing: border-box;
+            }
 
-        .btn-novo {
-            padding: 0.6rem 1.1rem;
-            border: none;
-            border-radius: 8px;
-            background: #f98000;
-            color: #000;
-            font-size: 0.95rem;
-            font-weight: 600;
-            cursor: pointer;
-        }
+            /* O bloco onde os filtros estão inseridos */
+            .filtros {
+                display: flex;
+                gap: 15px;                      /* Espaçamento entre os botões de filtro se precisar */
+            }
 
-        .btn-novo:hover {
-            filter: brightness(1.1);
-        }
+            /* O segredo para jogar o botão para o canto direito sem mover os filtros do centro */
+            .acoes {
+                position: absolute;
+                left: 245px;
+                right: auto;
+            }
+
+            @media (max-width: 600px) {
+                .linha-controles {
+                    flex-direction: column;
+                    gap: 0.75rem;
+                }
+
+                .acoes {
+                    position: static;
+                }
+            }
+
+            .btn-novo {
+                padding: 0.6rem 1.1rem;
+                border: none;
+                border-radius: 8px;
+                background: #f98000;
+                color: #000;
+                font-size: 0.95rem;
+                font-weight: 600;
+                cursor: pointer;
+                white-space: nowrap;
+            }
+
+            .btn-novo:hover {
+                filter: brightness(1.1);
+            }
 
         /* ===== Itens ativados x desativados ===== */
         .card {
@@ -211,16 +241,19 @@
         <h1 class="header-title">Cardápio</h1>
     </header>
 
-    <div class="filtros">
-        <button onclick="mudarFiltro('pizzas', this)" class="ativo">Pizzas</button>
-        <button onclick="mudarFiltro('esfirras', this)">Esfirras</button>
-        <button onclick="mudarFiltro('bebidas', this)">Bebidas</button>
-        <button onclick="mudarFiltro('alcolicas', this)">Alcóolicas</button>
-        <button onclick="mudarFiltro('adicionais', this)">Adicionais</button>
-    </div>
+    <div class="linha-controles">
 
-    <div class="acoes">
-        <button type="button" class="btn-novo" onclick="abrirModalNovo()">+ Novo item</button>
+        <div class="filtros">
+            <button onclick="mudarFiltro('pizzas', this)" class="ativo">Pizzas</button>
+            <button onclick="mudarFiltro('esfirras', this)">Esfirras</button>
+            <button onclick="mudarFiltro('bebidas', this)">Bebidas</button>
+            <button onclick="mudarFiltro('alcolicas', this)">Alcóolicas</button>
+            <button onclick="mudarFiltro('adicionais', this)">Adicionais</button>
+        </div>
+
+        <div class="acoes">
+            <button type="button" class="btn-novo" onclick="abrirModalNovo()">+ Novo item</button>
+        </div>
     </div>
 
     <div id="lista-itens" class="grid"></div>

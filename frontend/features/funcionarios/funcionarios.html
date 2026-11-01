@@ -21,13 +21,42 @@
         </a>
 
         <style>
-             /* Botão "+ Novo funcionário" */
-            .acoes {
+            /* Container que junta tudo na mesma linha */
+            .linha-controles {
                 display: flex;
-                justify-content: flex-end;
-                padding: 0.5rem 1rem;
+                align-items: center;            /* Alinha os filtros e o botão verticalmente ao centro */
+                justify-content: center;        /* Por padrão, centraliza o conteúdo (os filtros) */
+                position: relative;             /* Permite que o botão se baseie nesta linha */
+                width: 100%;
+                padding: 1rem 2rem;
+                box-sizing: border-box;
             }
 
+            /* O bloco onde os filtros estão inseridos */
+            .filtros {
+                display: flex;
+                gap: 15px;                      /* Espaçamento entre os botões de filtro se precisar */
+            }
+
+            /* O segredo para jogar o botão para o canto direito sem mover os filtros do centro */
+            .acoes {
+                position: absolute;
+                left: 250px;
+                right: auto;
+            }
+
+            @media (max-width: 600px) {
+                .linha-controles {
+                    flex-direction: column;
+                    gap: 0.75rem;
+                }
+
+                .acoes {
+                    position: static;
+                }
+            }
+
+        
             .btn-novo {
                 padding: 0.6rem 1.1rem;
                 border: none;
@@ -37,11 +66,13 @@
                 font-size: 0.95rem;
                 font-weight: 600;
                 cursor: pointer;
+                white-space: nowrap;
             }
 
             .btn-novo:hover {
                 filter: brightness(1.1);
             }
+
 
             /* Caixa do modal: limita a altura e organiza em coluna */
             #modal-editar .modal-conteudo {
@@ -156,14 +187,17 @@
         <h1 class="header-title">Funcionários</h1>
     </header>
 
-    <div class="filtros">
-        <button onclick="mudarFiltro('ativos', this)" class="ativo">Funcionários ativos</button>
-        <button onclick="mudarFiltro('inativos', this)">Funcionários inativos</button>
-    </div>
+    <div class="linha-controles">
+        <div class="filtros">
+            <button onclick="mudarFiltro('ativos', this)" class="ativo">Funcionários ativos</button>
+            <button onclick="mudarFiltro('inativos', this)">Funcionários inativos</button>
+        </div>
 
-    <div class="acoes">
-        <button type="button" class="btn-novo" onclick="abrirModalNovo()">+ Novo funcionário</button>
+        <div class="acoes">
+            <button type="button" class="btn-novo" onclick="abrirModalNovo()">+ Novo funcionário</button>
+        </div>
     </div>
+        
 
     <div id="lista-funcionarios" class="grid"></div>
 
