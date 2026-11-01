@@ -1,31 +1,37 @@
 // Lista de dados fictícios do cardápio
-// categoria: "pizzas" | "esfirras" | "bebidas" | "alcolicas"
+// categoria: "pizzas" | "esfirras" | "bebidas" | "alcolicas" | "adicionais"
+// status: "ativado" | "desativado"
 const itens = [
-    { id: 1, nome: "Calabresa", descricao: "Molho, mussarela, calabresa e cebola", preco: 45.0, categoria: "pizzas" },
-    { id: 2, nome: "Margherita", descricao: "Molho, mussarela, tomate e manjericão", preco: 42.0, categoria: "pizzas" },
-    { id: 3, nome: "Esfirra de carne", descricao: "Carne temperada com tomate", preco: 6.5, categoria: "esfirras" },
-    { id: 4, nome: "Esfirra de queijo", descricao: "Queijo mussarela derretido", preco: 6.0, categoria: "esfirras" },
-    { id: 5, nome: "Refrigerante 2L", descricao: "Coca-Cola, Guaraná ou Fanta", preco: 12.0, categoria: "bebidas" },
-    { id: 6, nome: "Suco de laranja", descricao: "Copo de 400 ml", preco: 8.0, categoria: "bebidas" },
-    { id: 7, nome: "Cerveja long neck", descricao: "355 ml", preco: 10.0, categoria: "alcolicas" },
-    {id: 8, nome: "pizza calabreza", descricao: "pizza com calabresa", preco: 25.00, categoria: "pizzas"},
-    {id: 9, nome: "esfirra de carne", descricao: "esfirra com recheio de carne", preco: 10.00, categoria: "esfirras"},
-    {id: 10, nome: "coca-cola", descricao: "refrigerante de cola", preco: 5.00, categoria: "bebidas"},
-    {id: 11, nome: "cerveja", descricao: "cerveja gelada", preco: 8.00, categoria: "alcolicas"},
-    {id: 12, nome: "pizza marguerita", descricao: "pizza com molho de tomate e queijo", preco: 20.00, categoria: "pizzas"},
-    {id: 13, nome: "esfirra de queijo", descricao: "esfirra com recheio de queijo", preco: 12.00, categoria: "esfirras"},
-    {id: 14, nome: "suco de laranja", descricao: "suco natural de laranja", preco: 6.00, categoria: "bebidas"},
-    {id: 15, nome: "vinho tinto", descricao: "vinho de uva tinto", preco: 15.00, categoria: "alcolicas"},
-    {id: 16, nome: "pizza quatro queijos", descricao: "pizza com quatro tipos de queijo", preco: 30.00, categoria: "pizzas"},
-    {id: 17, nome: "esfirra de frango", descricao: "esfirra com recheio de frango", preco: 11.00, categoria: "esfirras"},
-    {id: 18, nome: "água mineral", descricao: "água sem gás", preco: 3.00, categoria: "bebidas"},
-    {id: 19, nome: "whisky", descricao: "bebida alcoólica destilada", preco: 20.00, categoria: "alcolicas"}
+    { id: 1, nome: "Calabresa", descricao: "Molho, mussarela, calabresa e cebola", preco: 45.0, categoria: "pizzas", status: "ativado" },
+    { id: 2, nome: "Margherita", descricao: "Molho, mussarela, tomate e manjericão", preco: 42.0, categoria: "pizzas", status: "ativado" },
+    { id: 3, nome: "Esfirra de carne", descricao: "Carne temperada com tomate", preco: 6.5, categoria: "esfirras", status: "ativado" },
+    { id: 4, nome: "Esfirra de queijo", descricao: "Queijo mussarela derretido", preco: 6.0, categoria: "esfirras", status: "ativado" },
+    { id: 5, nome: "Refrigerante 2L", descricao: "Coca-Cola, Guaraná ou Fanta", preco: 12.0, categoria: "bebidas", status: "ativado" },
+    { id: 6, nome: "Suco de laranja", descricao: "Copo de 400 ml", preco: 8.0, categoria: "bebidas", status: "ativado" },
+    { id: 7, nome: "Cerveja long neck", descricao: "355 ml", preco: 10.0, categoria: "alcolicas", status: "ativado" },
+    { id: 8, nome: "pizza calabreza", descricao: "pizza com calabresa", preco: 25.00, categoria: "pizzas", status: "ativado" },
+    { id: 9, nome: "esfirra de carne", descricao: "esfirra com recheio de carne", preco: 10.00, categoria: "esfirras", status: "ativado" },
+    { id: 10, nome: "coca-cola", descricao: "refrigerante de cola", preco: 5.00, categoria: "bebidas", status: "ativado" },
+    { id: 11, nome: "cerveja", descricao: "cerveja gelada", preco: 8.00, categoria: "alcolicas", status: "ativado" },
+    { id: 12, nome: "pizza marguerita", descricao: "pizza com molho de tomate e queijo", preco: 20.00, categoria: "pizzas", status: "ativado" },
+    { id: 13, nome: "esfirra de queijo", descricao: "esfirra com recheio de queijo", preco: 12.00, categoria: "esfirras", status: "ativado" },
+    { id: 14, nome: "suco de laranja", descricao: "suco natural de laranja", preco: 6.00, categoria: "bebidas", status: "ativado" },
+    { id: 15, nome: "vinho tinto", descricao: "vinho de uva tinto", preco: 15.00, categoria: "alcolicas", status: "ativado" },
+    { id: 16, nome: "pizza quatro queijos", descricao: "pizza com quatro tipos de queijo", preco: 30.00, categoria: "pizzas", status: "desativado" }, // desativado só para testar o visual
+    { id: 17, nome: "esfirra de frango", descricao: "esfirra com recheio de frango", preco: 11.00, categoria: "esfirras", status: "ativado" },
+    { id: 18, nome: "água mineral", descricao: "água sem gás", preco: 3.00, categoria: "bebidas", status: "ativado" },
+    { id: 19, nome: "whisky", descricao: "bebida alcoólica destilada", preco: 20.00, categoria: "alcolicas", status: "desativado" }, // desativado só para testar o visual
+    { id: 20, nome: "Borda de catupiry", descricao: "Adicional de borda recheada com catupiry", preco: 5.00, categoria: "adicionais", status: "ativado" },
+    { id: 21, nome: "Borda de cheddar", descricao: "Adicional de borda recheada com cheddar", preco: 5.00, categoria: "adicionais", status: "ativado" },
+    { id: 22, nome: "Borda de chocolate", descricao: "Adicional de borda recheada com chocolate", preco: 5.00, categoria: "adicionais", status: "ativado" },
+    { id: 23, nome: "Borda de doce de leite", descricao: "Adicional de borda recheada com doce de leite", preco: 5.00, categoria: "adicionais", status: "ativado" },
+    { id: 24, nome: "Borda de Nutella", descricao: "Adicional de borda recheada com Nutella", preco: 5.00, categoria: "adicionais", status: "desativado" } // desativado só para testar o visual
 ];
 
 // Variáveis globais de controle
 let filtroAtual = "pizzas";
 let itemSendoEditado = null; // null = cadastrando um novo item
-let proximoId = 19;
+let proximoId = 25;
 
 // Formata número como moeda brasileira
 function formatarPreco(valor) {
@@ -37,7 +43,10 @@ function mostrarItens(categoria) {
     const container = document.getElementById("lista-itens");
     container.innerHTML = "";
 
-    const filtrados = itens.filter(item => item.categoria === categoria);
+    const filtrados = itens
+        .filter(item => item.categoria === categoria)
+        // ativados primeiro, desativados no final da lista
+        .sort((a, b) => Number(a.status === "desativado") - Number(b.status === "desativado"));
 
     if (filtrados.length === 0) {
         const vazio = document.createElement("p");
@@ -47,8 +56,12 @@ function mostrarItens(categoria) {
     }
 
     filtrados.forEach(item => {
+        // item sem status é tratado como ativado
+        const desativado = item.status === "desativado";
+
         const card = document.createElement("div");
         card.classList.add("card");
+        if (desativado) card.classList.add("item-desativado");
         card.onclick = function () {
             abrirModalEditar(item);
         };
@@ -63,7 +76,12 @@ function mostrarItens(categoria) {
         const preco = document.createElement("p");
         preco.textContent = formatarPreco(item.preco);
 
-        card.append(titulo, descricao, preco);
+        // Selo de status (se não quiser o selo "Ativado", mostre só quando desativado)
+        const selo = document.createElement("span");
+        selo.classList.add("selo-status", desativado ? "selo-desativado" : "selo-ativado");
+        selo.textContent = desativado ? "Desativado" : "Ativado";
+
+        card.append(titulo, descricao, preco, selo);
         container.appendChild(card);
     });
 }
@@ -93,6 +111,8 @@ function limparFormulario() {
     // Já deixa marcada a categoria do filtro que está aberto
     const radio = document.querySelector(`input[name="categoria"][value="${filtroAtual}"]`);
     if (radio) radio.checked = true;
+    // Todo item novo começa ativado
+    document.getElementById("radio-ativado").checked = true;
     mostrarErro("");
 }
 
@@ -102,7 +122,7 @@ function abrirModalNovo() {
     limparFormulario();
 
     document.getElementById("modal-titulo").innerText = "Novo Item";
-    document.getElementById("btn-excluir").style.display = "none"; // não existe ainda, então esconde
+    document.getElementById("btn-excluir").style.display = "none"; // só aparece ao editar
     document.getElementById("modal-editar").classList.add("aberto");
 }
 
@@ -116,6 +136,7 @@ function abrirModalEditar(item) {
     document.getElementById("input-descricao").value = item.descricao;
     document.getElementById("input-preco").value = item.preco;
     document.querySelector(`input[name="categoria"][value="${item.categoria}"]`).checked = true;
+    document.getElementById(item.status === "desativado" ? "radio-desativado" : "radio-ativado").checked = true;
 
     document.getElementById("btn-excluir").style.display = "inline-block";
     document.getElementById("modal-editar").classList.add("aberto");
@@ -132,6 +153,7 @@ function salvarItem() {
     const descricao = document.getElementById("input-descricao").value.trim();
     const preco = parseFloat(document.getElementById("input-preco").value);
     const categoria = document.querySelector('input[name="categoria"]:checked').value;
+    const status = document.querySelector('input[name="status"]:checked').value;
 
     // Validações básicas (podem ser melhoradas depois)
     if (!nome) {
@@ -145,7 +167,7 @@ function salvarItem() {
 
     if (itemSendoEditado === null) {
         // Novo item
-        itens.push({ id: proximoId++, nome, descricao, preco, categoria });
+        itens.push({ id: proximoId++, nome, descricao, preco, categoria, status });
     } else {
         // Edição
         const item = itens.find(i => i.id === itemSendoEditado);
@@ -154,6 +176,7 @@ function salvarItem() {
             item.descricao = descricao;
             item.preco = preco;
             item.categoria = categoria;
+            item.status = status;
         }
     }
 
