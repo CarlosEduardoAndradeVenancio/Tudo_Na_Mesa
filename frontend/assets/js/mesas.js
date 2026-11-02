@@ -107,5 +107,68 @@ function salvarEdicao() {
     mostrarMesas(filtroAtual);
 }
 
+// ---------- Modal: nova mesa ----------
+
+function mostrarErroNovo(texto) {
+    const p = document.getElementById("msg-erro-novo");
+    p.innerText = texto;
+    p.style.display = texto ? "block" : "none";
+}
+
+// Botão "+ Nova Mesa"
+function abrirModalNovo() {
+    document.getElementById("input-numero").value = "";
+    document.getElementById("input-status-nova").value = "livres";
+    mostrarErroNovo("");
+
+    document.getElementById("modal-novo").classList.add("aberto");
+}
+
+function fecharModalNovo() {
+    document.getElementById("modal-novo").classList.remove("aberto");
+}
+
+// Salva a nova mesa
+function salvarNovaMesa() {
+    const numeroDigitado = parseInt(document.getElementById("input-numero").value, 10);
+    const status = document.getElementById("input-status-nova").value;
+
+    if (isNaN(numeroDigitado) || numeroDigitado < 1) {
+        mostrarErroNovo("Informe um número de mesa válido, maior que zero.");
+        return;
+    }
+
+    // Mantém o mesmo formato das mesas existentes ("001", "012"...)
+    const numero = String(numeroDigitado).padStart(3, "0");
+
+    if (mesas.some(m => m.numero === numero)) {
+        mostrarErroNovo(`A mesa ${numero} já está cadastrada.`);
+        return;
+    }
+
+    mesas.push({ numero, status, cliente: "" });
+    mesas.sort((a, b) => a.numero.localeCompare(b.numero));
+
+    fecharModalNovo();
+
+    // Se a mesa nova não aparece no filtro atual, troca para o filtro dela
+    if (status !== filtroAtual) {
+        document.querySelectorAll(".filtros button").forEach(btn => {
+            btn.classList.remove("ativo");
+            if (btn.getAttribute("onclick").includes(`'${status}'`)) {
+                btn.classList.add("ativo");
+            }
+        });
+        filtroAtual = status;
+    }
+
+    mostrarMesas(filtroAtual);
+}
+
+// Fecha o modal ao clicar no fundo escuro
+document.getElementById("modal-novo").addEventListener("click", evento => {
+    if (evento.target === evento.currentTarget) fecharModalNovo();
+});
+
 // Inicializa a tela mostrando "reservas" por padrão ao carregar a página
 mostrarMesas(filtroAtual);

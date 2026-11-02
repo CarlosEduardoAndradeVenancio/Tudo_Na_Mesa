@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Funcionários</title>
+    <link rel="stylesheet" href="../../assets/css/global.css">
+    <link rel="stylesheet" href="../../assets/css/funcionarios.css">
+    <script src="../../assets/js/funcionarios.js" defer></script>
+    <style>
+        /* Ajustes específicos para corrigir o fluxo da página */
+        body {
+            display: block !important;
+            /* Anula o flex centralizado do global.css no body */
+            padding-top: 9rem;
+            /* Espaço para o header fixo */
+            background: black;
+        }
+
+        .main-content {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+
+        .btn-novo {
+            gap: 1rem;
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 2rem;
+            background: #f98000;
+            color: #000;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-novo:hover {
+            filter: brightness(1.1);
+        }
+
+        /* Grid da listagem */
+        .grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            padding: 1rem 0;
+        }
+
+        /* Ajustes do Modal */
+        #modal-editar .modal-conteudo {
+            box-sizing: border-box;
+            width: min(92vw, 520px);
+            max-height: 90vh;
+            padding: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        #modal-editar .modal-conteudo h2 {
+            margin: 0 0 1rem 0;
+            font-size: 2rem;
+            color: #f98000;
+            text-align: center;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.6rem 0.8rem;
+            overflow-y: auto;
+            padding-right: 0.25rem;
+            max-height: 50vh;
+        }
+
+        .form-grid .campo-grupo {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .form-grid .campo-grupo.largo {
+            grid-column: 1 / -1;
+        }
+
+        .form-grid label {
+            font-size: 0.85rem;
+            color: #ccc;
+        }
+
+        .form-grid input[type="text"],
+        .form-grid input[type="password"] {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 0.7rem;
+            font-size: 0.95rem;
+            border-radius: 1.5rem;
+            border: none;
+            background-color: white;
+            color: #121214;
+        }
+
+        .campo-radio {
+            display: flex;
+            flex-direction: row !important;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem 0.75rem !important;
+            margin-top: 0.5rem;
+        }
+
+        .campo-radio>label:first-child {
+            flex-basis: 100%;
+            margin: 0;
+        }
+
+        .campo-radio>input[type="radio"] {
+            width: auto;
+            padding: 0;
+            margin: 0;
+        }
+
+        .campo-radio>label:not(:first-child) {
+            display: inline;
+            margin: 0;
+        }
+
+        #modal-editar .modal-botoes {
+            flex-shrink: 0;
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.6rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(128, 128, 128, 0.3);
+            margin-top: 1rem;
+        }
+
+        .btn-excluir {
+            background-color: #a71005;
+            border: none;
+            color: #fff;
+            font-weight: bold;
+            padding: 0.7rem 1.2rem;
+            border-radius: 1.5rem;
+            cursor: pointer;
+        }
+
+        @media (max-width: 480px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .card {
+            height: 10rem;
+            display: flex;
+            justify-content: center;
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .card h2 {
+            font-size: 1.5rem;
+        }
+
+        .card:hover p {
+            color: black;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="app-header">
+        <a href="../telaprincipal/inicio.html" class="botao-voltar" title="Voltar">
+            <!-- Ícone de seta em SVG -->
+            <svg width="1.2rem" height="1.2rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 18l-6-6 6-6" />
+            </svg>
+        </a>
+
+        <h1 class="header-title">Funcionários</h1>
+    </header>
+
+    <!-- Conteúdo principal com espaçamento adequado para não ficar debaixo do header fixo -->
+    <main class="main-content">
+        <div class="linha-controles">
+            <div class="filtros">
+                <button onclick="mudarFiltro('ativos', this)" class="ativo">Funcionários ativos</button>
+                <button onclick="mudarFiltro('inativos', this)">Funcionários inativos</button>
+            </div>
+
+            <div class="acoes">
+                <button type="button" class="btn-novo" onclick="abrirModalNovo()">+ Novo funcionário</button>
+            </div>
+        </div>
+
+        <div id="lista-funcionarios" class="grid"></div>
+    </main>
+
+    <!-- Modal usado tanto para CADASTRAR quanto para EDITAR -->
+    <div id="modal-editar" class="modal-overlay">
+        <div class="modal-conteudo">
+            <form name="form-editar" method="post" action="" onsubmit="salvarFuncionario(); return false;">
+                <h2 id="modal-titulo">Novo Funcionário</h2>
+
+                <div class="form-grid">
+                    <div class="campo-grupo largo">
+                        <label for="input-nome">Nome do Funcionário:</label>
+                        <input type="text" id="input-nome" placeholder="Digite o nome completo">
+                    </div>
+
+                    <div class="campo-grupo">
+                        <label for="input-cpf">CPF:</label>
+                        <input type="text" id="input-cpf" placeholder="000.000.000-00" maxlength="14"
+                            inputmode="numeric">
+                    </div>
+
+                    <div class="campo-grupo">
+                        <label for="input-senha">Senha:</label>
+                        <input type="password" id="input-senha" placeholder="Digite a senha">
+                    </div>
+
+                    <div class="campo-grupo">
+                        <label for="input-funcao">Função:</label>
+                        <input type="text" id="input-funcao" placeholder="Ex.: Garçom">
+                    </div>
+
+                    <div class="campo-grupo">
+                        <label for="input-funcao2">Outra função (opcional):</label>
+                        <input type="text" id="input-funcao2" placeholder="Ex.: Caixa">
+                    </div>
+
+                    <div class="campo-grupo largo campo-radio">
+                        <label>Atividade:</label>
+                        <input type="radio" id="radio-ativo" name="atividade" value="ativos" checked>
+                        <label for="radio-ativo">Ativo</label>
+                        <input type="radio" id="radio-inativo" name="atividade" value="inativos">
+                        <label for="radio-inativo">Inativo</label>
+                    </div>
+
+                    <p id="msg-erro" style="color: red; display: none;"></p>
+                </div>
+
+                <div class="modal-botoes">
+                    <button type="button" class="btn-cancelar" onclick="fecharModal()">Cancelar</button>
+                    <button type="submit" class="btn-salvar">Salvar</button>
+                    <button type="button" class="btn-excluir" onclick="excluirFuncionario()"
+                        id="btn-excluir">Excluir</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+</body>
+
+</html>

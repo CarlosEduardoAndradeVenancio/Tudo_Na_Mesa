@@ -8,6 +8,63 @@
     <link rel="stylesheet" href="../../assets/css/global.css">
     <style>
     </style>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            /* Centraliza a grid verticalmente */
+            align-items: center;
+            /* Centraliza a grid horizontalmente */
+        }
+
+        
+
+        .header-title {
+            margin: 0;
+        }
+
+        .grid {
+            display: flex;
+            justify-content: center;
+            flex-direction: row;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            max-width: 75rem;
+            width: 100%;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .card {
+            padding-top: 3rem;
+            padding-bottom: 3rem;
+        }
+        .card:hover{
+            padding-top: 3rem;
+            padding-bottom: 3rem;
+        }
+
+        .card h2 {
+            padding-top: 1rem;
+        }
+
+        .card img {
+            width: 50%;
+            /* Filtro CSS para transformar preto em laranja */
+            filter: brightness(0) saturate(100%) invert(54%) sepia(91%) saturate(1437%) hue-rotate(1deg) brightness(102%) contrast(102%);
+        }
+        .card:hover img{
+            width: 50%;
+            filter: brightness(0);
+        }
+    </style>
 </head>
 
 <body>
@@ -17,27 +74,34 @@
     </header>
     <div class="grid">
         <a href="../mesas/mesas.html" class="card">
+            <img src="../../img/dining-table.png">
+
             <h2>Mesas</h2>
         </a>
 
         <a href="../comandas/comandas.html" class="card">
+            <img src="../../img/order.png">
             <h2>Comandas</h2>
         </a>
 
-        <a href="" class="card">
+        <a href="../funcionarios/funcionarios.html" class="card">
+            <img src="../../img/funcionario.png">
             <h2>Funcionários</h2>
         </a>
 
-        <a href="" class="card">
-            <h2>Funcionários</h2>
+        <a href="../cozinha/status_cozinha.html" class="card">
+            <img src="../../img/chef.png">
+            <h2>Cozinha</h2>
         </a>
 
         <a href="" class="card">
+            <img src="../../img/funcionario.png">
             <h2>Funcionários</h2>
         </a>
 
-        <a href="" class="card">
-            <h2>Funcionários</h2>
+        <a href="../cardapio/cardapio.html" class="card">
+            <img src="../../img/menu.png">
+            <h2>Cardápio</h2>
         </a>
     </div>
 

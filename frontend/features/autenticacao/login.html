@@ -7,8 +7,13 @@
   <title>Login | TudoNaMesa</title>
   <link rel="stylesheet" href="../../assets/css/global.css">
   <style>
-    body {
+    body, main {
       background-color: black;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
     }
 
     h1 {
@@ -20,6 +25,9 @@
       margin-top: 0;
       margin-bottom: 0;
     }
+    img{
+      width: 25%;
+    }
 
     form {
       margin-top: 2rem;
@@ -29,7 +37,19 @@
       gap: 0.3rem;
     }
     input{
-      width: 10rem;
+      width: 40rem;
+      height: 3rem;
+      border: none;
+      padding-left: 4%;
+      border-radius: 1.5rem;
+      background-color: white;
+      color:black;
+    }
+    .botao{
+      width: 20rem;
+      height: 3rem;
+      border: none;
+      border-radius: 1.5rem;
     }
   </style>
 </head>
@@ -44,7 +64,7 @@
     <form name="login" action="" method="post">
         <input type="text" id="cpf" name="cpf" placeholder="CPF" required><br>
         <input type="password" id="senha" name="senha" placeholder="Senha" required><br>
-        <a class="botao" href="../telaprincipal/inicio.html"><input type="submit" value="Enviar"></a>
+        <button class="botao" type="submit">Enviar</button>
     </form>
 
   </main>
