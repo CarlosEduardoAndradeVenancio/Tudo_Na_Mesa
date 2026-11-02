@@ -17,7 +17,7 @@ Everything runs in Docker; there is no local PHP/Node toolchain requirement.
 ```bash
 cp .env.example .env               # first time; compose refuses to start without DB_* vars
 docker compose up --build          # app on http://localhost:${WEB_PORT:-8090}
-docker compose --profile dev up    # also Adminer on ${ADMINER_PORT:-8091}
+docker compose --profile dev up    # also Adminer on ${ADMINER_PORT:-8091} and phpMyAdmin on ${PHPMYADMIN_PORT:-8082}
 docker compose --profile docs up   # docs site on http://localhost:${DOCS_PORT:-8092}
 docker compose run --rm docs build --strict   # validate docs links
 docker compose logs -f app         # PHP errors/stack traces go ONLY here, never to the response

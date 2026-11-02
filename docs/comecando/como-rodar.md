@@ -34,8 +34,9 @@ docker compose up --build
 | Aplicação | <http://localhost:8090> |
 | Verificar a API | <http://localhost:8090/api/saude> → `{"sistema":"TudoNaMesa","status":"ok"}` |
 | Painel do banco (Adminer) | <http://localhost:8091>, só com `docker compose --profile dev up` (servidor `db`, usuário e senha do `.env`) |
+| Painel do banco (phpMyAdmin) | <http://localhost:8082>, só com `docker compose --profile dev up` (servidor `db`, usuário e senha do `.env`) |
 
-Porta ocupada? Troque `WEB_PORT`, `ADMINER_PORT` ou `DOCS_PORT` no `.env` e suba de novo.
+Porta ocupada? Troque `WEB_PORT`, `ADMINER_PORT`, `PHPMYADMIN_PORT` ou `DOCS_PORT` no `.env` e suba de novo.
 
 ### Usuários de teste
 

@@ -1,0 +1,175 @@
+# Requisições da API do TudoNaMesa para a extensão REST Client do VS Code.
+#
+# Execute de cima para baixo: o REST Client guarda o cookie de sessão (tudonamesa)
+# entre as requisições. A porta padrão é 8090; ajuste @base se mudou WEB_PORT.
+#
+# Funcionários do seed:
+#   administrador  00000000000  admin123   (troca obrigatória no primeiro acesso)
+#   caixa          22222222222  senha123
+#
+# As rotas /funcionarios ainda não estão implementadas na base. Os exemplos
+# documentam o contrato de docs/guia/plano-funcionarios.md e responderão 404
+# até a HU09 entrar.
+
+@base = http://localhost:8090/api
+@cpfAdmin = 00000000000
+@senhaAdmin = admin123
+@senhaAdminNova = adminNova123
+@cpfCaixa = 22222222222
+@senhaCaixa = senha123
+
+### 1. Login: caixa (200)
+# Devolve id, nome, sobrenome, funcoes e deve_trocar_senha.
+POST {{base}}/autenticacao/login
+Content-Type: application/json
+
+{
+  "cpf": "222.222.222-22",
+  "senha": "senha123"
+}
+
+### 1.1 Sessão atual (200)
+GET {{base}}/autenticacao/me
+
+### 1.2 Login com senha errada (401)
+# {"erro": "CPF ou senha inválidos."} — a sessão anterior continua valendo.
+POST {{base}}/autenticacao/login
+Content-Type: application/json
+
+{
+  "cpf": "{{cpfCaixa}}",
+  "senha": "senha-errada"
+}
+
+### 1.3 Logout (200)
+# {"ok": true}
+POST {{base}}/autenticacao/logout
+
+### 1.4 Rota protegida sem sessão (401)
+# {"erro": "É necessário fazer login."}
+GET {{base}}/cardapio
+
+### 2. Troca de senha: primeiro acesso do administrador
+# No banco recém-criado o administrador está com deve_trocar_senha = TRUE e só
+# pode acessar login/logout/me/trocar-senha; as demais rotas respondem 403 com
+# codigo TROCA_SENHA_OBRIGATORIA.
+POST {{base}}/autenticacao/login
+Content-Type: application/json
+
+{
+  "cpf": "{{cpfAdmin}}",
+  "senha": "{{senhaAdmin}}"
+}
+
+### 2.1 Senha atual incorreta (422)
+# {"erro": "Senha atual incorreta."} — continua logado; só a senha foi errada.
+POST {{base}}/autenticacao/trocar-senha
+Content-Type: application/json
+
+{
+  "senha_atual": "senha-errada",
+  "senha_nova": "{{senhaAdminNova}}"
+}
+
+### 2.2 Troca válida (200)
+# {"ok": true} — deve_trocar_senha passa a FALSE.
+POST {{base}}/autenticacao/trocar-senha
+Content-Type: application/json
+
+{
+  "senha_atual": "{{senhaAdmin}}",
+  "senha_nova": "{{senhaAdminNova}}"
+}
+
+### 2.3 Volta à senha do seed (200)
+# Mantém o arquivo repetível: o próximo login do administrador usa admin123 de novo.
+POST {{base}}/autenticacao/trocar-senha
+Content-Type: application/json
+
+{
+  "senha_atual": "{{senhaAdminNova}}",
+  "senha_nova": "{{senhaAdmin}}"
+}
+
+### 3. Cardápio (200)
+# {"itens": [...]} — itens ativos de categorias ativas; preço como número.
+GET {{base}}/cardapio
+
+### 4. Funcionários (somente administrador)
+# ATENÇÃO: rotas ainda não implementadas na base (ver cabeçalho).
+
+### 4.1 Listar (200)
+# {"funcionarios": [...]} — não devolve senha nem hash.
+GET {{base}}/funcionarios
+
+### 4.2 Cadastrar (201)
+# Devolve {"id_funcionario": ..., "senha_temporaria": "..."} uma única vez.
+# O CPF abaixo é 9 + timestamp (11 dígitos) para não colidir entre execuções.
+POST {{base}}/funcionarios
+Content-Type: application/json
+
+{
+  "nome": "Fulano",
+  "sobrenome": "Teste",
+  "cpf": "9{{$timestamp}}",
+  "funcoes": ["garcom", "caixa"]
+}
+
+### 4.3 CPF já cadastrado (409)
+# {"erro": "CPF já cadastrado no sistema."} — usa o CPF do caixa do seed.
+POST {{base}}/funcionarios
+Content-Type: application/json
+
+{
+  "nome": "Outro",
+  "sobrenome": "Teste",
+  "cpf": "{{cpfCaixa}}",
+  "funcoes": ["caixa"]
+}
+
+### 4.4 CPF inválido (422)
+# {"erro": "O CPF deve ter 11 dígitos."}
+POST {{base}}/funcionarios
+Content-Type: application/json
+
+{
+  "nome": "Fulano",
+  "sobrenome": "Teste",
+  "cpf": "123",
+  "funcoes": ["garcom"]
+}
+
+### 4.5 Sem funções (422)
+# {"erro": "Selecione pelo menos uma função."}
+POST {{base}}/funcionarios
+Content-Type: application/json
+
+{
+  "nome": "Fulano",
+  "sobrenome": "Teste",
+  "cpf": "98765432100",
+  "funcoes": []
+}
+
+### 4.6 Logout para testar sem sessão (200)
+POST {{base}}/autenticacao/logout
+
+### 4.6.1 Sem sessão (401)
+# {"erro": "É necessário fazer login."}
+GET {{base}}/funcionarios
+
+### 4.7 Login como caixa (200)
+POST {{base}}/autenticacao/login
+Content-Type: application/json
+
+{
+  "cpf": "{{cpfCaixa}}",
+  "senha": "{{senhaCaixa}}"
+}
+
+### 4.7.1 Caixa sem permissão (403)
+# {"erro": "Você não tem permissão para esta ação."}
+GET {{base}}/funcionarios
+
+### 4.8 Logout final (200)
+POST {{base}}/autenticacao/logout
