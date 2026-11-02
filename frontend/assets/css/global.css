@@ -1,6 +1,9 @@
 /* Estilos base do TudoNaMesa — mobile-first, sem bibliotecas.
    Cores dos protótipos (seção 5.3 da documentação): fundo escuro e laranja de destaque.
    Use sempre as variáveis abaixo em vez de cores soltas. */
+@import url('/assets/fa/css/all.min.css');
+@import url('/assets/css/toast.css');
+
 :root {
   color-scheme: dark;
   --cor-fundo: #17120f;
@@ -10,11 +13,11 @@
   --cor-texto: #fff8f0;
   --cor-texto-suave: #d7c4b5;
   --cor-destaque: #ffb74d;        /* marca e títulos */
-  --cor-primaria: #c4501c;        /* botões: contraste 4,6:1 com texto branco */
-  --cor-primaria-escura: #a64317;
-  --cor-erro: #ff8a80;
-  --cor-sucesso: #81c784;
-  --cor-alerta: #ffd54f;
+  --cor-primaria: #ff7a18;        /* botões: contraste 4,6:1 com texto branco */
+  --cor-primaria-escura: #e55d00;
+  --cor-erro: #ff3b30;
+  --cor-sucesso: #43a047;
+  --cor-alerta: #ffb300;
   --raio: 8px;
   --espaco: 1rem;
 }
@@ -64,15 +67,26 @@ input, select, textarea {
   border: 1px solid var(--cor-borda); border-radius: var(--raio); font: inherit;
 }
 
+/* Botões */
 .btn {
-  display: inline-block; padding: 0.6rem 1.1rem; border: 0; border-radius: var(--raio);
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  padding: 0.6rem 1.1rem; border: 0; border-radius: var(--raio);
   background: var(--cor-primaria); color: #fff; font: inherit; font-weight: 600;
-  text-decoration: none; cursor: pointer;
+  text-decoration: none; cursor: pointer; transition: background 0.15s ease;
 }
 .btn:hover { background: var(--cor-primaria-escura); }
 .btn:disabled { opacity: 0.6; cursor: wait; }
-.btn-secundario { background: transparent; color: inherit; border: 1px solid currentColor; }
+.btn-secundario {
+  background: transparent; color: var(--cor-texto);
+  border: 1px solid var(--cor-borda);
+}
 .btn-secundario:hover { background: var(--cor-superficie-2); }
+.btn-sucesso { background: #43a047; color: #1b1b1b; }
+.btn-sucesso:hover { background: #2e7d32; }
+.btn-perigo { background: #e53935; }
+.btn-perigo:hover { background: #b71c1c; }
+.btn-alerta { background: #ffb300; color: #1b1b1b; }
+.btn-alerta:hover { background: #ff8f00; }
 
 .erro { color: var(--cor-erro); min-height: 1.5em; margin: 0 0 0.75rem; }
 
@@ -93,6 +107,44 @@ th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--cor-b
 /* Grade de cartões (menu inicial, mapa de mesas) */
 .grade { display: grid; gap: var(--espaco); grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
 
+/* Mobile-first: ajustes para telas pequenas */
+@media (max-width: 480px) {
+  main { padding: 0.5rem; max-width: 100%; }
+  .card { padding: 0.75rem; }
+  .btn { width: 100%; margin-bottom: 0.5rem; }
+  .btn-secundario { width: 100%; }
+  table { font-size: 0.85rem; }
+  th, td { padding: 0.35rem; white-space: nowrap; }
+  table { display: block; overflow-x: auto; }
+  .cabecalho h1 { font-size: 1rem; }
+  label { font-weight: 500; }
+}
+
 @media (min-width: 768px) {
   main { padding: 2rem; }
+}
+
+/* Scrollbar do navegador (barra lateral direita) — alinhada ao tema escuro/laranja. */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--cor-primaria) var(--cor-fundo);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--cor-fundo);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--cor-primaria);
+  border-radius: 999px;
+  transition: background 0.15s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--cor-primaria-escura);
 }

@@ -1,8 +1,11 @@
 // Montagem comum das telas: proteção + título + cabeçalho (marca, título, funcionário e Sair).
+// O import de toast.js garante que o container de toasts (injetado no body) fique disponível
+// em toda tela que chamar abrirTela(). O container é criado sob demanda pelo primeiro toast.
 
 import { api } from '/assets/js/api.js';
 import { exigirLogin } from '/assets/js/guard.js';
 import { PAGINAS, TELAS } from '/assets/js/navegacao.js';
+import '/assets/js/toast.js';
 
 /**
  * Primeira linha de toda tela em /features/<chave>/index.js:
