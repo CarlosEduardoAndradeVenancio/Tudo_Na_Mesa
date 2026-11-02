@@ -7,6 +7,85 @@
     <title>Comandas</title>
     <link rel="stylesheet" href="../../assets/css/global.css">
     <script src="../../assets/js/comandas.js" defer></script>
+    <style>
+        .conteudo-comandas {
+            width: 100%;
+            max-width: 900px;
+        }
+
+        .acoes-comandas {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .busca-comandas {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .botao-comanda {
+            display: inline-block;
+            padding: .75rem 1rem;
+            border-radius: .5rem;
+            background: #f98000;
+            color: #000;
+            text-decoration: none;
+        }
+
+        #btn-buscar {
+            background-color: #f98000;
+            border: none;
+            color: #000;
+            font-weight: bold;
+            padding: 0.7rem 1.2rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+        }
+
+        #busca-comanda {
+            padding: 0.7rem;
+            border: 1px solid #444;
+            border-radius: 0.5rem;
+            background-color: #1f1f23;
+            color: white;
+        }
+
+        .form-nova-comanda {
+            width: 100%;
+            max-width: 32rem;
+            margin: 0 auto;
+        }
+
+        .nova-comanda-header {
+            justify-content: flex-start;
+        }
+
+        .nova-comanda-header .header-title {
+            margin-left: 5rem;
+            text-align: left;
+        }
+
+        .aviso-prototipo,
+        .mensagem-form-comanda {
+            color: #ccc;
+            line-height: 1.5;
+        }
+
+        .form-nova-comanda .campo-grupo input {
+            width: 100%;
+        }
+
+        @media (max-width: 600px) {
+            .nova-comanda-header .header-title {
+                margin-left: 4.5rem;
+                font-size: 1.8rem;
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -21,7 +100,7 @@
         <h1 class="header-title">Comandas</h1>
     </header>
 
-     <main class="conteudo-comandas">
+    <main class="conteudo-comandas">
 
         <div class="acoes-comandas">
             <a href="nova-comanda.html" class="botao-comanda" title="Adicionar comanda">
@@ -33,12 +112,7 @@
                     Procurar comanda
                 </label>
 
-                <input
-                    type="number"
-                    id="busca-comanda"
-                    placeholder="Número da comanda"
-                    min="1"
-                >
+                <input type="number" id="busca-comanda" placeholder="Número da comanda" min="1">
 
                 <button type="button" id="btn-buscar">
                     Buscar
@@ -49,7 +123,40 @@
         <div id="lista-comandas" class="grid">
             <!-- Os cards das comandas serão inseridos aqui -->
         </div>
+        <div id="modal-editar" class="modal-overlay">
+
+
+            <div class="modal-conteudo">
+                <h2 id="modal-titulo">Criar comanda</h2>
+                <div class="campo-grupo">
+                    <label for="input-cliente">Número da comanda:</label>
+                    <input type="text" id="input-numero" placeholder="Digite o número da comanda">
+                </div>
+
+
+
+                <div class="campo-grupo">
+                    <label for="select-type">Tipo de atendimento:</label>
+                    <select id="select-type" onchange="verificarType()">
+                        <option value="mesa">Mesa</option>
+                        <option value="balcao">Balcão</option>
+                        <option value="retirada">Retirada</option>
+                    </select>
+                </div>
+
+                <div class="campo-grupo" id="grupo-mesa" style="display: none;">
+                    <label for="input-mesa">Número da mesa:</label>
+                    <input type="text" id="input-mesa" placeholder="Digite o número da mesa">
+                </div>
+
+                <div class="modal-botoes">
+                    <button class="btn-cancelar" onclick="fecharModal()">Cancelar</button>
+                    <button class="btn-salvar" onclick="salvarEdicao()">Salvar</button>
+                </div>
+            </div>
+        </div>
 
     </main>
 </body>
+
 </html>

@@ -29,29 +29,65 @@ function carregarComandas() {
     return comandasSalvas;
 }
 
-function criarCartao(comanda) {
-    const cartao = document.createElement("article");
-    cartao.classList.add("card");
+// POPUP NOVA COMANDA
+function abrirModal(comanda) {
+    mesaSendoEditada = mesa.numero;
 
-    const titulo = document.createElement("h2");
-    titulo.textContent = `Comanda ${String(comanda.numero).padStart(3, "0")}`;
+    document.getElementById("modal-titulo").innerText = `Comanda ${mesa.numero}`;
+    document.getElementById("select-status").value = mesa.status;
+    document.getElementById("input-cliente").value = mesa.cliente || "";
 
-    const atendimento = document.createElement("p");
-    if (comanda.tipo === "MESA") {
-        atendimento.textContent = `Mesa ${comanda.mesa}`;
+    verificarStatusReserva(); // Exibe ou esconde o campo de cliente
+    
+    // Adiciona a classe que torna o modal visível
+    const modal = document.getElementById("modal-editar");
+    modal.classList.add("aberto");
+}
+
+function fecharModal() {
+    document.getElementById("modal-editar").classList.remove("aberto");
+    mesaSendoEditada = null;
+}
+
+// Exibe o campo de cliente APENAS se o status selecionado for 'reservas'
+function verificarStatusReserva() {
+    const status = document.getElementById("select-status").value;
+    const grupoCliente = document.getElementById("grupo-cliente");
+
+    if (status === "reservas") {
+        grupoCliente.style.display = "block";
     } else {
-        atendimento.textContent = comanda.tipo === "BALCAO" ? "Balcão" : "Retirada";
+        grupoCliente.style.display = "none";
+    }
+}
+
+// Salva as alterações feitas no modal
+function salvarEdicao() {
+    if (!mesaSendoEditada) return;
+
+    const novoStatus = document.getElementById("select-status").value;
+    const novoCliente = document.getElementById("input-cliente").value;
+
+    // Encontra a mesa na lista original e atualiza
+    const mesa = mesas.find(m => m.numero === mesaSendoEditada);
+    if (mesa) {
+        mesa.status = novoStatus;
+        mesa.cliente = (novoStatus === "reservas") ? novoCliente : "";
     }
 
-    const cliente = document.createElement("p");
-    cliente.textContent = comanda.cliente;
-
-    const situacao = document.createElement("p");
-    situacao.textContent = comanda.situacao === "ABERTA" ? "Aberta" : comanda.situacao;
-
-    cartao.append(titulo, atendimento, cliente, situacao);
-    return cartao;
+    fecharModal();
+    // Atualiza a visualização mantendo o filtro atual
+    mostrarMesas(filtroAtual);
 }
+
+//FIM POPUP
+
+
+
+
+
+
+
 
 function mostrarComandas(comandasParaMostrar) {
     listaComandas.replaceChildren();
@@ -65,6 +101,13 @@ function mostrarComandas(comandasParaMostrar) {
         listaComandas.textContent = "Nenhuma comanda encontrada.";
         return;
     }
+
+
+
+
+
+
+
 
     // O planejamento define ordenação por mesa e, depois, pelo nome do cliente.
     const comandasOrdenadas = [...comandasParaMostrar].sort((a, b) => {
@@ -82,6 +125,13 @@ function mostrarComandas(comandasParaMostrar) {
         listaComandas.appendChild(criarCartao(comanda));
     });
 }
+
+
+
+
+
+
+
 
 function buscarComanda() {
     const valorBusca = campoBusca.value.trim();
