@@ -2,6 +2,7 @@
 import { api } from '/assets/js/api.js';
 import { exigirLogin } from '/assets/js/guard.js';
 import { PAGINAS } from '/assets/js/navegacao.js';
+import { toast_erro } from '/assets/js/toast.js';
 
 await exigirLogin();
 
@@ -20,11 +21,11 @@ form.addEventListener('submit', async (evento) => {
   try {
     await api('/autenticacao/trocar-senha', {
       metodo: 'POST',
-      corpo: { senha_atual: dados.get('atual'), senha_nova: dados.get('nova') },
+      corpo: { senhaNova: dados.get('nova') },
     });
     location.replace(PAGINAS.inicio);
   } catch (e) {
-    erro.textContent = e.message;
+    toast_erro(e.message);
   }
 });
 

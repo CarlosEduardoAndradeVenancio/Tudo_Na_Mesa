@@ -14,6 +14,10 @@ function autenticacao_login(array $params): void
         erro(400, 'Informe CPF e senha.');
     }
 
+    $problema = autenticacao_validar_cpf($cpf);
+    if ($problema !== null) {
+        erro(400, $problema);
+    }
     $func = autenticacao_buscar_por_cpf($cpf);
     if (!autenticacao_senha_confere($senha, $func['senha_hash'] ?? null)) {
         erro(401, 'CPF ou senha inválidos.'); // mesma mensagem nos dois casos, de propósito (UC01 FA01)
@@ -37,15 +41,23 @@ function autenticacao_me(array $params): void
 function autenticacao_trocar_senha(array $params): void
 {
     $dados = entrada_json();
-    $atual = campo_texto($dados, 'senha_atual');
-    $nova  = campo_texto($dados, 'senha_nova');
+    $nova  = campo_texto($dados, 'senhaNova');
     $id    = usuario_logado()['id'];
+    $temp  = (bool) usuario_logado()['deve_trocar_senha'];
 
-    // 422, e não 401: o funcionário continua logado, só errou a senha atual.
-    if (!autenticacao_senha_confere($atual, autenticacao_buscar_hash_senha($id))) {
-        erro(422, 'Senha atual incorreta.');
+    if ($temp) {
+        // Senha temporária: troca obrigatória, não se pede a senha atual.
+        if ($nova === '') {
+            erro(400, 'Informe a nova senha.');
+        }
+    } else {
+        $atual = campo_texto($dados, 'senhaAtual');
+        if (!autenticacao_senha_confere($atual, autenticacao_buscar_hash_senha($id))) {
+            erro(422, 'Senha atual incorreta.');
+        }
     }
-    $problema = autenticacao_validar_nova_senha($nova, $atual);
+
+    $problema = autenticacao_validar_nova_senha($nova, $temp ? '' : ($atual ?? ''));
     if ($problema !== null) {
         erro(422, $problema);
     }
