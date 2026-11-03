@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pagamentos</title>
+    <link rel="stylesheet" href="../../assets/css/global.css">
+    <style>
+        body {
+            min-height: 100vh;
+            padding: 9rem 0 2rem;
+        }
+
+        .pagamentos-pagina {
+            width: min(94vw, 900px);
+            margin: 0 auto;
+        }
+
+        .pagamentos-header .header-title {
+            font-size: clamp(1.5rem, 3vw, 2.5rem);
+        }
+
+        .pagamentos-acoes {
+            display: flex;
+            justify-content: flex-start;
+            margin: 0 0 1rem;
+        }
+
+        .btn-adicionar-pagamento {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.5rem 0;
+            border: 0;
+            background: transparent;
+            color: #dedede;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .btn-adicionar-pagamento svg {
+            color: #f98000;
+        }
+
+        .btn-adicionar-pagamento:hover,
+        .btn-adicionar-pagamento:focus-visible {
+            color: #f98000;
+        }
+
+        .tabela-pagamentos-container {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .tabela-pagamentos {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            text-align: left;
+        }
+
+        .tabela-pagamentos th {
+            padding: 0.75rem clamp(0.35rem, 1.5vw, 1rem);
+            color: #f98000;
+            font-size: clamp(0.85rem, 1.2vw, 1rem);
+            font-weight: bold;
+        }
+
+        .tabela-pagamentos th:nth-child(1),
+        .tabela-pagamentos td:nth-child(1) {
+            width: 20%;
+        }
+
+        .tabela-pagamentos th:nth-child(2),
+        .tabela-pagamentos td:nth-child(2) {
+            width: 27%;
+        }
+
+        .tabela-pagamentos th:nth-child(3),
+        .tabela-pagamentos td:nth-child(3) {
+            width: 16%;
+        }
+
+        .tabela-pagamentos th:nth-child(4),
+        .tabela-pagamentos td:nth-child(4) {
+            width: 29%;
+        }
+
+        .tabela-pagamentos th:nth-child(5),
+        .tabela-pagamentos td:nth-child(5) {
+            width: 8%;
+            text-align: center;
+        }
+
+        .tabela-pagamentos td {
+            padding: 0.6rem clamp(0.35rem, 1.5vw, 1rem);
+            color: #dedede;
+            font-size: clamp(0.8rem, 1.1vw, 0.95rem);
+            border-bottom: 1px solid #252525;
+        }
+
+        .pagamento-visualizar {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 2rem;
+            height: 2rem;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: #f98000;
+            cursor: pointer;
+        }
+
+        .pagamento-visualizar:hover,
+        .pagamento-visualizar:focus-visible {
+            color: #ffad42;
+        }
+
+        .btn-adicionar-pagamento:focus-visible,
+        .pagamento-visualizar:focus-visible,
+        .pagamentos-header .botao-voltar:focus-visible {
+            outline: 2px solid #fff;
+            outline-offset: 3px;
+        }
+
+        .pagamentos-vazios {
+            padding: 1.5rem;
+            color: #ccc;
+            text-align: center;
+        }
+
+        .detalhes-pagamento p {
+            color: #dedede;
+            line-height: 1.5;
+        }
+
+        .detalhes-pagamento strong {
+            color: #f98000;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding-top: 7rem;
+            }
+
+            .pagamentos-pagina {
+                width: calc(100% - 1.5rem);
+            }
+
+            .pagamentos-header {
+                height: 5.5rem;
+                padding: 1rem 3rem;
+            }
+
+            .pagamentos-header .header-title {
+                font-size: clamp(1.3rem, 5vw, 1.8rem);
+            }
+
+            .pagamentos-header .botao-voltar {
+                left: 0;
+                width: 2.5rem;
+                height: 2.5rem;
+            }
+
+            .tabela-pagamentos th,
+            .tabela-pagamentos td {
+                padding-right: 0.25rem;
+                padding-left: 0.25rem;
+            }
+        }
+    </style>
+    <script src="../../assets/js/pagamento.js" defer></script>
+</head>
+
+<body>
+    <main class="pagamentos-pagina">
+        <header class="app-header pagamentos-header">
+            <a href="../telaprincipal/inicio.html" class="botao-voltar" title="Voltar">
+                <svg width="1.2rem" height="1.2rem" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M15 18l-6-6 6-6" />
+                </svg>
+            </a>
+            <h1 class="header-title">Pagamentos</h1>
+        </header>
+
+        <div class="pagamentos-acoes">
+            <button class="btn-adicionar-pagamento" type="button" id="btn-adicionar-pagamento">
+                <svg width="1rem" height="1rem" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <circle cx="12" cy="12" r="11" />
+                    <path d="M11 7h2v10h-2zM7 11h10v2H7z" fill="#000" />
+                </svg>
+                Adicionar novo pagamento
+            </button>
+        </div>
+
+        <section class="tabela-pagamentos-container" aria-label="Lista de pagamentos">
+            <table class="tabela-pagamentos">
+                <thead>
+                    <tr>
+                        <th scope="col">Nome</th>
+                        <th scope="col">Descrição</th>
+                        <th scope="col">Preço</th>
+                        <th scope="col"><span class="sr-only">Forma de pagamento</span></th>
+                        <th scope="col"><span class="sr-only">Ações</span></th>
+                    </tr>
+                </thead>
+                <tbody id="lista-pagamentos" aria-live="polite"></tbody>
+            </table>
+        </section>
+    </main>
+
+    <div class="modal-overlay" id="modal-pagamento" aria-hidden="true">
+        <section class="modal-conteudo" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+            <h2 id="modal-titulo"></h2>
+            <div id="detalhes-pagamento" class="detalhes-pagamento" hidden></div>
+            <form id="form-pagamento" hidden>
+                <div class="campo-grupo">
+                    <label for="data-pagamento">Data</label>
+                    <input type="date" id="data-pagamento" name="data" required>
+                </div>
+                <div class="campo-grupo">
+                    <label for="valor-pagamento">Valor</label>
+                    <input type="number" id="valor-pagamento" name="valor" min="0.01" step="0.01" required>
+                </div>
+                <div class="campo-grupo">
+                    <label for="forma-pagamento">Forma de pagamento</label>
+                    <select id="forma-pagamento" name="forma" required>
+                        <option value="">Selecione</option>
+                        <option>Pix</option>
+                        <option>Cartão de crédito</option>
+                        <option>Dinheiro</option>
+                        <option>Cartão de débito</option>
+                    </select>
+                </div>
+                <p id="mensagem-pagamento" role="status" aria-live="polite"></p>
+            </form>
+            <div class="modal-botoes">
+                <button class="btn-cancelar" type="button" id="btn-fechar-pagamento">Fechar</button>
+                <button class="btn-salvar" type="submit" form="form-pagamento" id="btn-salvar-pagamento" hidden>
+                    Adicionar
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <template id="modelo-linha-pagamento">
+        <tr>
+            <td class="pagamento-id"></td>
+            <td class="pagamento-data"></td>
+            <td class="pagamento-valor"></td>
+            <td class="pagamento-forma"></td>
+            <td>
+                <button class="pagamento-visualizar" type="button" aria-label="Ver detalhes do pagamento">
+                    <svg width="1.1rem" height="1.1rem" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+                        <circle cx="12" cy="12" r="3" />
+                    </svg>
+                </button>
+            </td>
+        </tr>
+    </template>
+</body>
+
+</html>
