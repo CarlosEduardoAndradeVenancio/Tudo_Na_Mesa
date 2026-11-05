@@ -1,0 +1,14 @@
+- main [ref=f1e2]:
+  - paragraph [ref=f1e3]: TudoNaMesa
+  - heading "Entre com seu CPF e senha" [level=1] [ref=f1e4]
+  - generic [ref=f1e5]:
+    - generic [ref=f1e6]:
+      - text: CPF
+      - textbox "CPF" [active] [ref=f1e7]:
+        - /placeholder: 000.000.000-00
+        - text: "00000000000"
+    - generic [ref=f1e8]:
+      - text: Senha
+      - textbox "Senha" [ref=f1e9]: admin123
+    - alert [ref=f1e10]
+    - button "Entrar" [ref=f1e11] [cursor=pointer]

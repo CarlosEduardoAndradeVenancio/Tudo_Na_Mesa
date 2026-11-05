@@ -1,0 +1,75 @@
+- generic:
+  - banner:
+    - link:
+      - /url: /features/inicio/
+    - heading [level=1]: Comandas
+    - generic:
+      - button
+  - main:
+    - generic:
+      - search:
+        - generic: Procurar comanda pelo número
+        - spinbutton
+        - button: Buscar
+      - button: + Nova comanda
+    - generic:
+      - article:
+        - heading [level=2]: Comanda 101
+        - paragraph: Mesa 2
+        - paragraph: Alice Santos
+        - generic: Aberta
+        - generic:
+          - button: Ver pedidos
+      - article:
+        - heading [level=2]: Comanda 102
+        - paragraph: Mesa 2
+        - paragraph: Bruno Lima
+        - generic: Aberta
+        - generic:
+          - button: Ver pedidos
+      - article:
+        - heading [level=2]: Comanda 104
+        - paragraph: Mesa 3
+        - paragraph: Ana Souza
+        - generic: Aberta
+        - generic:
+          - button: Ver pedidos
+      - article:
+        - heading [level=2]: Comanda 103
+        - paragraph: Mesa 3
+        - paragraph: Beatriz Costa
+        - generic: Aberta
+        - generic:
+          - button: Ver pedidos
+      - article:
+        - heading [level=2]: Comanda 105
+        - paragraph: Balcão
+        - paragraph: Carlos Oliveira
+        - generic: Aberta
+        - generic:
+          - button: Ver pedidos
+  - dialog [ref=f13e51]:
+    - heading "Nova comanda" [level=2] [ref=f13e52]
+    - generic [ref=f13e53]:
+      - paragraph [ref=f13e54]: A comanda receberá o número 106 automaticamente.
+      - generic [ref=f13e55]:
+        - generic [ref=f13e56]: Tipo de atendimento
+        - combobox "Tipo de atendimento" [ref=f13e57]:
+          - option "Mesa" [selected]
+          - option "Balcão"
+      - generic [ref=f13e58]:
+        - generic [ref=f13e59]: Mesa
+        - combobox "Mesa" [ref=f13e60]:
+          - option "Mesa 1" [selected]
+          - option "Mesa 2"
+          - option "Mesa 3"
+          - option "Mesa 4"
+          - option "Mesa 5"
+          - option "Mesa 6"
+      - generic [ref=f13e61]:
+        - generic [ref=f13e62]: Nome do cliente
+        - textbox "Nome do cliente" [active] [ref=f13e63]
+      - alert [ref=f13e64]
+      - generic [ref=f13e65]:
+        - button "Cancelar" [ref=f13e66] [cursor=pointer]
+        - button "Criar comanda" [ref=f13e67] [cursor=pointer]

@@ -1,0 +1,21 @@
+- banner:
+  - link "Voltar para o início":
+    - /url: /features/inicio/
+  - heading "Cardápio" [level=1]
+  - text: Administrador
+  - button "Sair do sistema"
+- main:
+  - group "Filtrar por categoria":
+    - button "Bebidas"
+    - button "Outros"
+    - button "Pizzas"
+    - button "Adicionais"
+  - button "+ Novo item"
+  - article:
+    - heading "Refrigerante 2 L" [level=2]
+    - paragraph: Garrafa de 2 litros
+    - paragraph: R$ 12,00
+  - article:
+    - heading "Suco natural 500 ml" [level=2]
+    - paragraph: Laranja ou limão
+    - paragraph: R$ 9,00

@@ -6,10 +6,60 @@
   <title>Comandas — TudoNaMesa</title>
   <link rel="icon" href="/assets/img/icone.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/global.css">
+  <link rel="stylesheet" href="/features/comandas/index.css">
 </head>
 <body>
   <header id="cabecalho"></header>
-  <main id="conteudo"></main>
+
+  <main id="conteudo">
+    <div class="linha-controles">
+      <form id="form-busca" class="busca-comandas" role="search">
+        <label class="sr-only" for="busca-comanda">Procurar comanda pelo número</label>
+        <input id="busca-comanda" name="busca" type="number" min="1" step="1"
+               inputmode="numeric" placeholder="Número da comanda">
+        <button class="btn btn-secundario" type="submit">Buscar</button>
+      </form>
+
+      <button type="button" class="btn btn-novo" id="btn-nova-comanda">+ Nova comanda</button>
+    </div>
+
+    <div id="lista-comandas" class="grade grade-comandas"></div>
+  </main>
+
+  <!-- Nova comanda: o número é gerado pelo sistema, não é digitado (decisão 7 da especificação). -->
+  <dialog id="dialog-nova" aria-labelledby="dialog-nova-titulo">
+    <h2 id="dialog-nova-titulo">Nova comanda</h2>
+
+    <form id="form-nova-comanda">
+      <p id="numero-gerado" class="numero-gerado"></p>
+
+      <div class="campo-grupo">
+        <label for="tipo-comanda">Tipo de atendimento</label>
+        <select id="tipo-comanda" name="tipo" required>
+          <option value="mesa">Mesa</option>
+          <option value="balcao">Balcão</option>
+        </select>
+      </div>
+
+      <div class="campo-grupo" id="grupo-mesa" hidden>
+        <label for="mesa-comanda">Mesa</label>
+        <select id="mesa-comanda" name="mesa"></select>
+      </div>
+
+      <div class="campo-grupo">
+        <label for="cliente-comanda">Nome do cliente</label>
+        <input id="cliente-comanda" name="cliente" maxlength="100" required autocomplete="off">
+      </div>
+
+      <p id="mensagem-form-comanda" class="erro" role="alert"></p>
+
+      <div class="modal-botoes">
+        <button type="button" class="btn btn-secundario" id="btn-cancelar-nova">Cancelar</button>
+        <button class="btn" type="submit">Criar comanda</button>
+      </div>
+    </form>
+  </dialog>
+
   <script type="module" src="/features/comandas/index.js"></script>
 </body>
 </html>

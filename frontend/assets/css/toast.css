@@ -1,7 +1,5 @@
 /* Toasts de feedback (notificações flutuantes, canto superior direito).
-   Mantém o padrão visual do TudoNaMesa: superfície escura, borda fina,
-   raio de 8px e cores vindas das variáveis do global.css.
-   Sem inline <script> ou style="" (CSP: default-src 'self'). */
+   Tema simples, nítido e sem bordas laterais grossas (zero slop). */
 
 #toasts {
   position: fixed;
@@ -16,32 +14,50 @@
 }
 
 .toast {
-  background: var(--cor-primaria);
-  border: none;
+  background-color: var(--cor-superficie);
+  border: 1px solid var(--cor-borda-forte);
   border-radius: var(--raio);
-  padding: 0.75rem 1rem;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-  color: #fff;
+  padding: 0.75rem 1.1rem;
+  color: var(--cor-texto);
   font-size: 0.95rem;
+  font-weight: 500;
   line-height: 1.4;
   pointer-events: auto;
   max-width: 360px;
-  animation: toast-entrar 0.2s ease-out;
 }
 
-/* Toast inteiro leva a cor do seu significado — vibrante, sólida, sem borda.
-   Texta fica em branco (ou escuro no caso do alerta, por contraste). */
-.toast--erro    { background: var(--cor-erro); }
-.toast--sucesso { background: var(--cor-sucesso); }
-.toast--alerta  { background: var(--cor-alerta); color: #1b1b1b; }
-.toast--info    { background: var(--cor-primaria); }
+.toast--erro {
+  border-color: var(--cor-erro);
+  background-color: #fdf5f4;
+  color: var(--cor-erro);
+}
 
-@keyframes toast-entrar {
-  from { opacity: 0; transform: translateX(1rem); }
-  to   { opacity: 1; transform: translateX(0); }
+.toast--sucesso {
+  border-color: var(--cor-sucesso);
+  background-color: #f4f9f6;
+  color: var(--cor-sucesso);
+}
+
+.toast--alerta {
+  border-color: var(--cor-alerta);
+  background-color: #fdf8f0;
+  color: var(--cor-alerta);
+}
+
+.toast--info {
+  border-color: var(--cor-destaque);
+  background-color: #fdf6f5;
+  color: var(--cor-destaque);
 }
 
 @media (max-width: 480px) {
-  #toasts { top: 0.25rem; right: 0.25rem; max-width: calc(100% - 0.5rem); }
-  .toast { font-size: 0.85rem; padding: 0.6rem 0.75rem; }
+  #toasts {
+    top: 0.5rem;
+    right: 0.5rem;
+    max-width: calc(100% - 1rem);
+  }
+  .toast {
+    font-size: 0.85rem;
+    padding: 0.6rem 0.75rem;
+  }
 }

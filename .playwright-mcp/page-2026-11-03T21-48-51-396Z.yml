@@ -1,0 +1,74 @@
+- generic:
+  - banner:
+    - link:
+      - /url: /features/inicio/
+    - heading [level=1]: Funcionários
+    - generic:
+      - generic: Administrador
+      - button
+  - main:
+    - generic:
+      - group:
+        - button: Funcionários ativos
+        - button: Funcionários inativos
+      - button: + Novo funcionário
+    - generic:
+      - article:
+        - heading [level=2]: Administrador Inicial
+        - paragraph: Administrador
+        - paragraph: 000.000.000-00
+        - generic: Ativo
+        - generic:
+          - button
+          - button
+      - article:
+        - heading [level=2]: Jorge Teste
+        - paragraph: Garçom
+        - paragraph: 111.111.111-11
+        - generic: Ativo
+        - generic:
+          - button
+          - button
+      - article:
+        - heading [level=2]: Maria Teste
+        - paragraph: Caixa
+        - paragraph: 222.222.222-22
+        - generic: Ativo
+        - generic:
+          - button
+          - button
+  - dialog [ref=f3e46]:
+    - heading "Editar funcionário" [level=2] [ref=f3e47]
+    - generic [ref=f3e48]:
+      - generic [ref=f3e49]:
+        - generic [ref=f3e50]:
+          - generic [ref=f3e51]: Nome
+          - textbox "Nome" [active] [ref=f3e52]: Jorge
+        - generic [ref=f3e53]:
+          - generic [ref=f3e54]: Sobrenome
+          - textbox "Sobrenome" [ref=f3e55]: Teste
+        - generic [ref=f3e56]:
+          - generic [ref=f3e57]: CPF
+          - textbox "CPF" [ref=f3e58]:
+            - /placeholder: 000.000.000-00
+            - text: 111.111.111-11
+        - group "Funções" [ref=f3e59]:
+          - generic [ref=f3e61]:
+            - checkbox "Garçom" [checked] [ref=f3e62]
+            - text: Garçom
+          - generic [ref=f3e63]:
+            - checkbox "Caixa" [ref=f3e64]
+            - text: Caixa
+          - generic [ref=f3e65]:
+            - checkbox "Cozinha" [ref=f3e66]
+            - text: Cozinha
+          - generic [ref=f3e67]:
+            - checkbox "Administrador" [ref=f3e68]
+            - text: Administrador
+      - generic [ref=f3e69]:
+        - checkbox "Ativo" [checked] [ref=f3e70]
+        - text: Ativo
+      - alert [ref=f3e71]
+      - generic [ref=f3e72]:
+        - button "Salvar alterações" [ref=f3e73] [cursor=pointer]
+        - button "Cancelar" [ref=f3e74] [cursor=pointer]

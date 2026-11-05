@@ -15,6 +15,19 @@ function autenticacao_normalizar_cpf(string $cpf): string
 }
 
 /**
+ * Valida o formato do CPF já normalizado (só dígitos).
+ * Devolve a mensagem de erro, ou null se estiver com 11 dígitos.
+ * O handler normaliza a máscara antes de chamar; aqui só checamos o tamanho.
+ */
+function autenticacao_validar_cpf(string $cpf): ?string
+{
+    if (strlen($cpf) !== 11 || !preg_match('/^[0-9]{11}$/', $cpf)) {
+        return 'O CPF deve ter 11 dígitos.';
+    }
+    return null;
+}
+
+/**
  * Confere a senha digitada contra o hash gravado.
  * Quando o funcionário não existe ($hash null) confere contra um hash falso mesmo assim:
  * o tempo de resposta fica igual e não denuncia quais CPFs estão cadastrados.

@@ -1,3 +1,11 @@
+// Tela: funcionários — cadastro (HU09), edição, ativação e senha temporária (HU12).
+// Lista em cards com filtro de ativos/inativos, no visual dos protótipos.
+
+import { api } from '/assets/js/api.js';
+import { abrirTela } from '/assets/js/layout.js';
+import { toast_sucesso, toast_erro } from '/assets/js/toast.js';
+
+const usuario = await abrirTela('funcionarios');
 
 function formatarCpfProgressivo(evento) {
   const input = evento.target;
@@ -12,33 +20,30 @@ function formatarCpfProgressivo(evento) {
 }
 
 function bloquearNaoDigito(evento) {
-  if (evento.key.length === 1 && !/[0-9]/.test(evento.key) &&
+  if (evento.key && evento.key.length === 1 && !/[0-9]/.test(evento.key) &&
       !evento.ctrlKey && !evento.metaKey && !evento.altKey) {
     evento.preventDefault();
   }
 }
 
-// Tela: funcionarios.
-// Modelo de tela completa: /features/cardapio/index.js.
+const form         = document.getElementById('form-funcionario');
+const erroEdicao   = document.getElementById('erro-edicao');
+const erro         = document.getElementById('erro');
+const aviso        = document.getElementById('aviso');
+const blocoSenha   = document.getElementById('senha-gerada');
+const valorSenha   = document.getElementById('valor-senha');
+const botaoCopiar  = document.getElementById('copiar-senha');
+const lista        = document.getElementById('lista-funcionarios');
+const botao        = form.querySelector('button[type="submit"]');
+const dialogNovo   = document.getElementById('dialog-novo');
+const btnNovo      = document.getElementById('btn-novo-funcionario');
+const btnCancelarNovo = document.getElementById('btn-cancelar-novo');
+const dialogEditar = document.getElementById('dialog-editar');
+const formEditar   = document.getElementById('form-editar');
 
-import { api } from '/assets/js/api.js';
-import { abrirTela } from '/assets/js/layout.js';
-import { toast_sucesso, toast_erro } from '/assets/js/toast.js';
-
-const usuario = await abrirTela('funcionarios');
-
-const form        = document.getElementById('form-funcionario');
-const erroEdicao  = document.getElementById('erro-edicao');
-const erro        = document.getElementById('erro');
-const aviso       = document.getElementById('aviso');
-const blocoSenha  = document.getElementById('senha-gerada');
-const valorSenha  = document.getElementById('valor-senha');
-const botaoCopiar = document.getElementById('copiar-senha');
-const lista       = document.getElementById('lista-funcionarios');
-const botao       = form.querySelector('button[type="submit"]');
-    const campoCpfCadastro = form.querySelector('input[name="cpf"]');
-    campoCpfCadastro.addEventListener('input', formatarCpfProgressivo);
-    campoCpfCadastro.addEventListener('keydown', bloquearNaoDigito);
+const campoCpfCadastro = form.querySelector('input[name="cpf"]');
+campoCpfCadastro.addEventListener('input', formatarCpfProgressivo);
+campoCpfCadastro.addEventListener('keydown', bloquearNaoDigito);
 
 const ROTULOS_FUNCAO = {
   garcom: 'Garçom',
@@ -48,65 +53,58 @@ const ROTULOS_FUNCAO = {
   administrador_master: 'Administrador Master'
 };
 
+let funcionariosCarregados = [];
+let filtroAtual = 'ativos';
+
 function formatarCpf(cpf) {
   return cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
 }
 
-function criarCelula(texto, classe = '') {
-  const celula = document.createElement('td');
-  if (classe) celula.className = classe;
-  celula.textContent = texto;
-  return celula;
-}
-
-function mostrarLista(funcionarios, usuario) {
+function mostrarLista(funcionarios, usuarioLogado) {
   lista.replaceChildren();
 
-  if (funcionarios.length === 0) {
+  const filtrados = funcionarios.filter((funcionario) =>
+    filtroAtual === 'ativos' ? funcionario.ativo : !funcionario.ativo
+  );
+
+  if (filtrados.length === 0) {
     const vazio = document.createElement('p');
-    vazio.textContent = 'Nenhum funcionário cadastrado.';
+    vazio.className = 'lista-vazia';
+    vazio.textContent = filtroAtual === 'ativos'
+      ? 'Nenhum funcionário ativo cadastrado.'
+      : 'Nenhum funcionário inativo cadastrado.';
     lista.append(vazio);
     return;
   }
 
-  const tabela = document.createElement('table');
-  const cabecalho = tabela.createTHead().insertRow();
-  for (const titulo of ['Nome', 'CPF', 'Funções', 'Situação', 'Ações']) {
-    const th = document.createElement('th');
-    th.textContent = titulo;
-    cabecalho.append(th);
-  }
-
-  const corpo = tabela.createTBody();
-  const funcoesLogado = usuario ? (usuario.funcoes || []) : [];
+  const funcoesLogado = usuarioLogado ? (usuarioLogado.funcoes || []) : [];
   const ehMaster = funcoesLogado.includes('administrador_master');
-  const proprioId = usuario ? usuario.id : null;
+  const proprioId = usuarioLogado ? usuarioLogado.id : null;
 
-  for (const funcionario of funcionarios) {
-    const linha = corpo.insertRow();
-    linha.append(criarCelula(`${funcionario.nome} ${funcionario.sobrenome}`, 'celula-nome'));
-    linha.append(criarCelula(formatarCpf(funcionario.cpf), 'celula-cpf'));
+  for (const funcionario of filtrados) {
+    const cartao = document.createElement('article');
+    cartao.className = 'card card-funcionario';
 
-    const funcoes = funcionario.funcoes
+    const nome = document.createElement('h2');
+    nome.textContent = `${funcionario.nome} ${funcionario.sobrenome}`;
+
+    const funcoes = document.createElement('p');
+    funcoes.className = 'card-funcoes';
+    funcoes.textContent = funcionario.funcoes
       .map((funcao) => ROTULOS_FUNCAO[funcao] ?? funcao)
-      .join(', ');
-    linha.append(criarCelula(funcoes, 'celula-funcoes'));
+      .join(' · ');
 
-    const situacao = document.createElement('td');
-    situacao.className = 'celula-situacao';
     const selo = document.createElement('span');
     selo.className = `selo ${funcionario.ativo ? 'selo-sucesso' : 'selo-neutro'}`;
     selo.textContent = funcionario.ativo ? 'Ativo' : 'Inativo';
-    situacao.append(selo);
-    linha.append(situacao);
 
-    const celulaAcoes = document.createElement('td');
-    celulaAcoes.className = 'celula-acoes';
     const acoes = document.createElement('div');
-    acoes.className = 'grupo-acoes';
+    acoes.className = 'card-acoes';
+
     const btnEditar = document.createElement('button');
     btnEditar.innerHTML = '<i class="fas fa-edit" aria-hidden="true"></i>';
     btnEditar.className = 'btn btn-secundario btn-redondo btn-alerta';
+    btnEditar.type = 'button';
     btnEditar.title = 'Editar dados do funcionário';
     btnEditar.setAttribute('aria-label', `Editar ${funcionario.nome} ${funcionario.sobrenome}`);
     btnEditar.addEventListener('click', () => { carregarEdicao(funcionario); });
@@ -114,10 +112,13 @@ function mostrarLista(funcionarios, usuario) {
 
     if (ehMaster && (funcionario.id_funcionario !== proprioId)) {
       const btnToggle = document.createElement('button');
-      btnToggle.innerHTML = funcionario.ativo ? '<i class="fas fa-ban" aria-hidden="true"></i>' : '<i class="fas fa-check" aria-hidden="true"></i>';
+      btnToggle.innerHTML = funcionario.ativo
+        ? '<i class="fas fa-ban" aria-hidden="true"></i>'
+        : '<i class="fas fa-check" aria-hidden="true"></i>';
       btnToggle.className = 'btn btn-secundario btn-redondo ' + (funcionario.ativo ? 'btn-perigo' : 'btn-sucesso');
+      btnToggle.type = 'button';
       btnToggle.title = funcionario.ativo ? 'Inativar o acesso ao sistema' : 'Reativar o acesso ao sistema';
-      btnToggle.setAttribute('aria-label', `${btnToggle.textContent} ${funcionario.nome} ${funcionario.sobrenome}`);
+      btnToggle.setAttribute('aria-label', `${funcionario.ativo ? 'Inativar' : 'Reativar'} ${funcionario.nome} ${funcionario.sobrenome}`);
       btnToggle.addEventListener('click', async () => {
         const acao = funcionario.ativo ? 'inativar' : 'ativar';
         const nomeCompleto = `${funcionario.nome} ${funcionario.sobrenome}`;
@@ -138,6 +139,7 @@ function mostrarLista(funcionarios, usuario) {
     const btnRedefinir = document.createElement('button');
     btnRedefinir.innerHTML = '<i class="fas fa-key" aria-hidden="true"></i>';
     btnRedefinir.className = 'btn btn-secundario btn-redondo btn-alerta';
+    btnRedefinir.type = 'button';
     btnRedefinir.title = 'Gerar uma nova senha temporária';
     btnRedefinir.setAttribute('aria-label', `Redefinir senha de ${funcionario.nome} ${funcionario.sobrenome}`);
     btnRedefinir.addEventListener('click', async () => {
@@ -160,11 +162,13 @@ function mostrarLista(funcionarios, usuario) {
     });
     acoes.append(btnRedefinir);
 
-    celulaAcoes.append(acoes);
-    linha.append(celulaAcoes);
-  }
+    const dados = document.createElement('p');
+    dados.className = 'card-dados';
+    dados.textContent = formatarCpf(funcionario.cpf);
 
-  lista.append(tabela);
+    cartao.append(nome, funcoes, dados, selo, acoes);
+    lista.append(cartao);
+  }
 }
 
 function mostrarConfirmacao(titulo, mensagem) {
@@ -198,8 +202,37 @@ function mostrarConfirmacao(titulo, mensagem) {
 
 async function carregarFuncionarios() {
   const { funcionarios } = await api('/funcionarios');
-  mostrarLista(funcionarios, usuario);
+  funcionariosCarregados = funcionarios;
+  mostrarLista(funcionariosCarregados, usuario);
 }
+
+// Filtros ativos/inativos
+for (const botaoFiltro of document.querySelectorAll('.filtros [data-filtro]')) {
+  botaoFiltro.addEventListener('click', () => {
+    filtroAtual = botaoFiltro.dataset.filtro;
+    for (const outro of document.querySelectorAll('.filtros [data-filtro]')) {
+      outro.classList.toggle('ativo', outro === botaoFiltro);
+    }
+    mostrarLista(funcionariosCarregados, usuario);
+  });
+}
+
+// Abrir/fechar o cadastro
+btnNovo.addEventListener('click', () => {
+  form.reset();
+  erro.textContent = '';
+  aviso.textContent = '';
+  blocoSenha.hidden = true;
+  botao.disabled = false;
+  dialogNovo.showModal();
+});
+
+btnCancelarNovo.addEventListener('click', () => {
+  dialogNovo.close();
+  form.reset();
+  erro.textContent = '';
+  aviso.textContent = '';
+});
 
 form.addEventListener('submit', async (evento) => {
   evento.preventDefault();
@@ -212,7 +245,7 @@ form.addEventListener('submit', async (evento) => {
   const funcoes = dados.getAll('funcoes');
 
   if (funcoes.length === 0) {
-    if (erroEdicao) erroEdicao.textContent = 'Selecione pelo menos uma função.';
+    erro.textContent = 'Selecione pelo menos uma função.';
     botao.disabled = false;
     return;
   }
@@ -231,12 +264,14 @@ form.addEventListener('submit', async (evento) => {
     });
 
     form.reset();
+    dialogNovo.close();
     valorSenha.textContent = criado.senha_temporaria;
     blocoSenha.hidden = false;
     toast_sucesso(`Funcionário ${nome} cadastrado. Entregue a senha temporária.`);
     await carregarFuncionarios();
   } catch (e) {
     toast_erro(e.message);
+    erro.textContent = e.message;
   } finally {
     botao.disabled = false;
   }
@@ -279,15 +314,13 @@ btnConfirmarAdmin.addEventListener('click', () => {
   dialogAdmin.close();
 });
 
-const dialogEditar = document.getElementById('dialog-editar');
-const formEditar = document.getElementById('form-editar');
 const btnCancelarEdicao = document.getElementById('btn-cancelar-edicao');
 
 const campoCpfEdicao = document.getElementById('edit-cpf');
-    if (campoCpfEdicao) {
-      campoCpfEdicao.addEventListener('input', formatarCpfProgressivo);
-      campoCpfEdicao.addEventListener('keydown', bloquearNaoDigito);
-    }
+if (campoCpfEdicao) {
+  campoCpfEdicao.addEventListener('input', formatarCpfProgressivo);
+  campoCpfEdicao.addEventListener('keydown', bloquearNaoDigito);
+}
 
 function carregarEdicao(funcionario) {
   if (erroEdicao) erroEdicao.textContent = '';
@@ -308,7 +341,7 @@ function carregarEdicao(funcionario) {
 btnCancelarEdicao.addEventListener('click', () => {
   dialogEditar.close();
   formEditar.reset();
-  erro.textContent = '';
+  if (erroEdicao) erroEdicao.textContent = '';
 });
 
 formEditar.addEventListener('submit', async (evento) => {
@@ -333,7 +366,6 @@ formEditar.addEventListener('submit', async (evento) => {
     });
     dialogEditar.close();
     formEditar.reset();
-    erro.textContent = '';
     await carregarFuncionarios();
   } catch (e) {
     if (erroEdicao) erroEdicao.textContent = e.message;

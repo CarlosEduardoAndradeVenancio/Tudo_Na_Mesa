@@ -1,0 +1,22 @@
+- generic [active] [ref=f5e1]:
+  - banner [ref=f5e2]:
+    - link "Voltar para o início" [ref=f5e3] [cursor=pointer]:
+      - /url: /features/inicio/
+    - heading "Mesas" [level=1]
+    - generic [ref=f5e5]:
+      - generic [ref=f5e6]: Maria
+      - button "Sair do sistema" [ref=f5e7] [cursor=pointer]
+  - main [ref=f5e9]:
+    - generic [ref=f5e10]:
+      - group "Filtrar mesas" [ref=f5e11]:
+        - button "Mesas livres" [ref=f5e12] [cursor=pointer]
+        - button "Reservadas" [ref=f5e13] [cursor=pointer]
+        - button "Mesas ocupadas" [ref=f5e14] [cursor=pointer]
+      - button "+ Nova mesa" [ref=f5e15] [cursor=pointer]
+    - generic [ref=f5e16]:
+      - article [ref=f5e17]:
+        - heading "002" [level=2] [ref=f5e18]
+        - paragraph [ref=f5e19]: Fulano de Tal
+      - article [ref=f5e20]:
+        - heading "005" [level=2] [ref=f5e21]
+        - paragraph [ref=f5e22]: Ciclana da Silva

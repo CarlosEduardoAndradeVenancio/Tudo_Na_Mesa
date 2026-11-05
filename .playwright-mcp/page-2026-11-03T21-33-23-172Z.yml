@@ -1,0 +1,67 @@
+- generic:
+  - banner:
+    - link:
+      - /url: /features/inicio/
+    - heading [level=1]: Comandas
+    - generic:
+      - generic: Maria
+      - button
+  - main:
+    - generic:
+      - search:
+        - generic: Procurar comanda pelo número
+        - spinbutton
+        - button: Buscar
+      - button: + Nova comanda
+    - generic:
+      - article:
+        - heading [level=2]: Comanda 101
+        - paragraph: Mesa 2
+        - paragraph: Alice Santos
+        - generic: Aberta
+        - generic:
+          - button: Ver pedidos
+      - article:
+        - heading [level=2]: Comanda 102
+        - paragraph: Mesa 2
+        - paragraph: Bruno Lima
+        - generic: Aberta
+        - generic:
+          - button: Ver pedidos
+      - article:
+        - heading [level=2]: Comanda 104
+        - paragraph: Mesa 3
+        - paragraph: Ana Souza
+        - generic: Aberta
+        - generic:
+          - button: Ver pedidos
+      - article:
+        - heading [level=2]: Comanda 103
+        - paragraph: Mesa 3
+        - paragraph: Beatriz Costa
+        - generic: Aberta
+        - generic:
+          - button: Ver pedidos
+      - article:
+        - heading [level=2]: Comanda 105
+        - paragraph: Balcão
+        - paragraph: Carlos Oliveira
+        - generic: Aberta
+        - generic:
+          - button: Ver pedidos
+  - dialog [ref=f4e52]:
+    - heading "Nova comanda" [level=2] [ref=f4e53]
+    - generic [ref=f4e54]:
+      - paragraph [ref=f4e55]: A comanda receberá o número 106 automaticamente.
+      - generic [ref=f4e56]:
+        - generic [ref=f4e57]: Tipo de atendimento
+        - combobox "Tipo de atendimento" [ref=f4e58]:
+          - option "Mesa"
+          - option "Balcão" [selected]
+      - generic [ref=f4e62]:
+        - generic [ref=f4e63]: Nome do cliente
+        - textbox "Nome do cliente" [active] [ref=f4e64]
+      - alert [ref=f4e65]
+      - generic [ref=f4e66]:
+        - button "Cancelar" [ref=f4e67] [cursor=pointer]
+        - button "Criar comanda" [ref=f4e68] [cursor=pointer]

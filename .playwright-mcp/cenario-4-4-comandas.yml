@@ -1,0 +1,42 @@
+- banner:
+  - link "Voltar para o início":
+    - /url: /features/inicio/
+  - heading "Comandas" [level=1]
+  - text: Administrador
+  - button "Sair do sistema"
+- main:
+  - search:
+    - text: Procurar comanda pelo número
+    - spinbutton "Procurar comanda pelo número"
+    - button "Buscar"
+  - button "+ Nova comanda"
+  - article:
+    - heading "Comanda 101" [level=2]
+    - paragraph: Mesa 2
+    - paragraph: Alice Santos
+    - text: Aberta
+    - button "Ver pedidos"
+  - article:
+    - heading "Comanda 102" [level=2]
+    - paragraph: Mesa 2
+    - paragraph: Bruno Lima
+    - text: Aberta
+    - button "Ver pedidos"
+  - article:
+    - heading "Comanda 104" [level=2]
+    - paragraph: Mesa 3
+    - paragraph: Ana Souza
+    - text: Aberta
+    - button "Ver pedidos"
+  - article:
+    - heading "Comanda 103" [level=2]
+    - paragraph: Mesa 3
+    - paragraph: Beatriz Costa
+    - text: Aberta
+    - button "Ver pedidos"
+  - article:
+    - heading "Comanda 105" [level=2]
+    - paragraph: Balcão
+    - paragraph: Carlos Oliveira
+    - text: Aberta
+    - button "Ver pedidos"

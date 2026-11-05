@@ -92,6 +92,11 @@ $funcionarioAtual = funcionarios_buscar_por_id($id);
         erro(404, 'Funcionário não encontrado.');
     }
 
+    // Só o administrador_master pode desativar um funcionário (HU09).
+    if ($ativo === false && !in_array('administrador_master', usuario_logado()['funcoes'] ?? [], true)) {
+        erro(403, 'Você não tem permissão para desativar funcionário.');
+    }
+
     $nomeAtual = $nome !== '' ? $nome : $funcionarioAtual['nome'];
     $sobrenomeAtual = $sobrenome !== '' ? $sobrenome : $funcionarioAtual['sobrenome'];
     $funcoesAtual = !empty($funcoes) ? $funcoes : $funcionarioAtual['funcoes'];

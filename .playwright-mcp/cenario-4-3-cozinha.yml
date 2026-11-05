@@ -1,0 +1,47 @@
+- banner:
+  - link "Voltar para o início":
+    - /url: /features/inicio/
+  - heading "Cozinha" [level=1]
+  - text: Administrador
+  - button "Sair do sistema"
+- main:
+  - group "Filtrar pedidos por status":
+    - button "Pendentes (2)"
+    - button "Em preparo (1)"
+    - button "Prontos (1)"
+    - button "Entregues (1)"
+  - paragraph: "Dados de exemplo: a fila real e a gravação dos status chegam com a HU06."
+  - region "Pedidos da cozinha":
+    - table:
+      - rowgroup:
+        - row "Pedido Atendimento Itens Status Ação":
+          - columnheader "Pedido"
+          - columnheader "Atendimento"
+          - columnheader "Itens"
+          - columnheader "Status"
+          - columnheader "Ação"
+      - rowgroup:
+        - row "Pedido 02 Bruno Lima Mesa 2 2 esfirras de carne 1 suco de laranja Pendente Iniciar preparo":
+          - cell "Pedido 02 Bruno Lima":
+            - heading "Pedido 02" [level=2]
+            - paragraph: Bruno Lima
+          - cell "Mesa 2"
+          - cell "2 esfirras de carne 1 suco de laranja":
+            - list:
+              - listitem: 2 esfirras de carne
+              - listitem: 1 suco de laranja
+          - cell "Pendente"
+          - cell "Iniciar preparo":
+            - button "Iniciar preparo"
+        - row "Pedido 03 Carlos Oliveira Balcão 1 pizza de mussarela 1 refrigerante 600 ml Pendente Iniciar preparo":
+          - cell "Pedido 03 Carlos Oliveira":
+            - heading "Pedido 03" [level=2]
+            - paragraph: Carlos Oliveira
+          - cell "Balcão"
+          - cell "1 pizza de mussarela 1 refrigerante 600 ml":
+            - list:
+              - listitem: 1 pizza de mussarela
+              - listitem: 1 refrigerante 600 ml
+          - cell "Pendente"
+          - cell "Iniciar preparo":
+            - button "Iniciar preparo"

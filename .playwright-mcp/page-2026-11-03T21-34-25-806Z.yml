@@ -1,0 +1,11 @@
+- main [ref=f11e2]:
+  - img "TudoNaMesa" [ref=f11e3]
+  - heading "Bem-vindo ao Tudo Na Mesa!" [level=1] [ref=f11e4]
+  - paragraph [ref=f11e5]: Insira seus dados de acesso para entrar no sistema e gerenciar suas operações com mais praticidade e organização.
+  - generic [ref=f11e6]:
+    - generic [ref=f11e7]: CPF
+    - textbox "CPF" [active] [ref=f11e8]: 333.333.333-33
+    - generic [ref=f11e9]: Senha
+    - textbox "Senha" [ref=f11e10]: senha123
+    - alert [ref=f11e11]
+    - button "Entrar" [ref=f11e12] [cursor=pointer]

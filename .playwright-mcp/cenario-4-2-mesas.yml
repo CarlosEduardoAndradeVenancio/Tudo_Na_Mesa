@@ -1,0 +1,18 @@
+- banner:
+  - link "Voltar para o início":
+    - /url: /features/inicio/
+  - heading "Mesas" [level=1]
+  - text: Administrador
+  - button "Sair do sistema"
+- main:
+  - group "Filtrar mesas":
+    - button "Mesas livres"
+    - button "Reservadas"
+    - button "Mesas ocupadas"
+  - button "+ Nova mesa"
+  - article:
+    - heading "002" [level=2]
+    - paragraph: Fulano de Tal
+  - article:
+    - heading "005" [level=2]
+    - paragraph: Ciclana da Silva

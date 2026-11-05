@@ -1,0 +1,53 @@
+- generic [ref=f4e1]:
+  - banner [ref=f4e2]:
+    - link "Voltar para o início" [ref=f4e3] [cursor=pointer]:
+      - /url: /features/inicio/
+    - heading "Comandas" [level=1]
+    - generic [ref=f4e5]:
+      - generic [ref=f4e6]: Maria
+      - button "Sair do sistema" [ref=f4e7] [cursor=pointer]
+  - main [ref=f4e9]:
+    - generic [ref=f4e10]:
+      - search [ref=f4e11]:
+        - generic [ref=f4e12]: Procurar comanda pelo número
+        - spinbutton "Procurar comanda pelo número" [ref=f4e13]
+        - button "Buscar" [ref=f4e14] [cursor=pointer]
+      - button "+ Nova comanda" [active] [ref=f4e15] [cursor=pointer]
+    - generic [ref=f4e16]:
+      - article [ref=f4e69]:
+        - heading "Comanda 101" [level=2] [ref=f4e70]
+        - paragraph [ref=f4e71]: Mesa 2
+        - paragraph [ref=f4e72]: Alice Santos
+        - generic [ref=f4e73]: Aberta
+        - button "Ver pedidos" [ref=f4e75] [cursor=pointer]
+      - article [ref=f4e76]:
+        - heading "Comanda 102" [level=2] [ref=f4e77]
+        - paragraph [ref=f4e78]: Mesa 2
+        - paragraph [ref=f4e79]: Bruno Lima
+        - generic [ref=f4e80]: Aberta
+        - button "Ver pedidos" [ref=f4e82] [cursor=pointer]
+      - article [ref=f4e83]:
+        - heading "Comanda 104" [level=2] [ref=f4e84]
+        - paragraph [ref=f4e85]: Mesa 3
+        - paragraph [ref=f4e86]: Ana Souza
+        - generic [ref=f4e87]: Aberta
+        - button "Ver pedidos" [ref=f4e89] [cursor=pointer]
+      - article [ref=f4e90]:
+        - heading "Comanda 103" [level=2] [ref=f4e91]
+        - paragraph [ref=f4e92]: Mesa 3
+        - paragraph [ref=f4e93]: Beatriz Costa
+        - generic [ref=f4e94]: Aberta
+        - button "Ver pedidos" [ref=f4e96] [cursor=pointer]
+      - article [ref=f4e97]:
+        - heading "Comanda 105" [level=2] [ref=f4e98]
+        - paragraph [ref=f4e99]: Balcão
+        - paragraph [ref=f4e100]: Carlos Oliveira
+        - generic [ref=f4e101]: Aberta
+        - button "Ver pedidos" [ref=f4e103] [cursor=pointer]
+      - article [ref=f4e104]:
+        - heading "Comanda 106" [level=2] [ref=f4e105]
+        - paragraph [ref=f4e106]: Balcão
+        - paragraph [ref=f4e107]: Teste Balcão
+        - generic [ref=f4e108]: Aberta
+        - button "Ver pedidos" [ref=f4e110] [cursor=pointer]
+  - status [ref=f4e111]: Comanda 106 criada com dados de exemplo — a gravação real entra com a HU04.

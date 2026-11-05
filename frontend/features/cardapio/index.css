@@ -1,3 +1,47 @@
-.categoria h2 { margin: 0 0 0.5rem; color: var(--cor-destaque); font-size: 1.1rem; }
-.descricao { color: var(--cor-texto-suave); }
-.preco { white-space: nowrap; text-align: right; }
+/* Cardápio: cards de item com nome, descrição, preço e selo de adicional. */
+
+#lista-itens {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.card-item {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 14rem;
+  max-width: 18rem;
+}
+
+.card-item h2 {
+  font-size: 1.15rem;
+  line-height: 1.3;
+}
+
+.card-item .descricao {
+  font-size: 0.85rem;
+  color: var(--cor-texto-suave);
+}
+
+.card-item .preco {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  color: var(--cor-texto);
+  font-size: 1.1rem;
+}
+
+.card-item .selo {
+  align-self: flex-start;
+  margin-top: 0.5rem;
+}
+
+.lista-vazia {
+  width: 100%;
+  margin: 1rem 0;
+  color: var(--cor-texto-suave);
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  #lista-itens { justify-content: center; }
+  .card-item { max-width: none; }
+}

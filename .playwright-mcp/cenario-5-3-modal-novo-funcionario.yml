@@ -1,0 +1,89 @@
+- banner:
+  - link "Voltar para o início":
+    - /url: /features/inicio/
+  - heading "Funcionários" [level=1]
+  - text: Administrador
+  - button "Sair do sistema"
+- main:
+  - group "Filtrar funcionários":
+    - button "Funcionários ativos"
+    - button "Funcionários inativos"
+  - button "+ Novo funcionário"
+  - article:
+    - heading "Administrador Inicial" [level=2]
+    - paragraph: Administrador Master
+    - paragraph: 000.000.000-00
+    - text: Ativo
+    - button "Editar Administrador Inicial"
+    - button "Redefinir senha de Administrador Inicial"
+  - article:
+    - heading "Fernando Teste" [level=2]
+    - paragraph: Cozinha
+    - paragraph: 333.333.333-33
+    - text: Ativo
+    - button "Editar Fernando Teste"
+    - button "Inativar Fernando Teste"
+    - button "Redefinir senha de Fernando Teste"
+  - article:
+    - heading "Jorge Teste" [level=2]
+    - paragraph: Garçom
+    - paragraph: 111.111.111-11
+    - text: Ativo
+    - button "Editar Jorge Teste"
+    - button "Inativar Jorge Teste"
+    - button "Redefinir senha de Jorge Teste"
+  - article:
+    - heading "Maria Teste" [level=2]
+    - paragraph: Caixa
+    - paragraph: 222.222.222-22
+    - text: Ativo
+    - button "Editar Maria Teste"
+    - button "Inativar Maria Teste"
+    - button "Redefinir senha de Maria Teste"
+  - article:
+    - heading "Teste teste" [level=2]
+    - paragraph: Administrador
+    - paragraph: 500.373.398-42
+    - text: Ativo
+    - button "Editar Teste teste"
+    - button "Inativar Teste teste"
+    - button "Redefinir senha de Teste teste"
+  - article:
+    - heading "TesteMaster Master" [level=2]
+    - paragraph: Administrador Master
+    - paragraph: 888.888.888-88
+    - text: Ativo
+    - button "Editar TesteMaster Master"
+    - button "Inativar TesteMaster Master"
+    - button "Redefinir senha de TesteMaster Master"
+  - article:
+    - heading "TesteToast NovaSenha" [level=2]
+    - paragraph: Garçom
+    - paragraph: 999.999.999-99
+    - text: Ativo
+    - button "Editar TesteToast NovaSenha"
+    - button "Inativar TesteToast NovaSenha"
+    - button "Redefinir senha de TesteToast NovaSenha"
+- dialog "Novo funcionário":
+  - heading "Novo funcionário" [level=2]
+  - text: Nome
+  - textbox "Nome"
+  - text: Sobrenome
+  - textbox "Sobrenome"
+  - text: CPF
+  - textbox "CPF":
+    - /placeholder: 000.000.000-00
+  - group "Funções":
+    - text: Funções
+    - checkbox "Garçom"
+    - text: Garçom
+    - checkbox "Caixa"
+    - text: Caixa
+    - checkbox "Cozinha"
+    - text: Cozinha
+    - checkbox "Administrador"
+    - text: Administrador
+  - alert
+  - status
+  - button "Cancelar"
+  - button "Cadastrar funcionário"

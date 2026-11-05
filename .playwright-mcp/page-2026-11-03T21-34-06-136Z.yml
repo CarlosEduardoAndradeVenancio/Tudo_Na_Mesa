@@ -1,0 +1,38 @@
+- generic [active] [ref=f8e1]:
+  - banner [ref=f8e2]:
+    - link "Voltar para o início" [ref=f8e3] [cursor=pointer]:
+      - /url: /features/inicio/
+    - heading "Cozinha" [level=1]
+    - generic [ref=f8e5]:
+      - generic [ref=f8e6]: Fernando
+      - button "Sair do sistema" [ref=f8e7] [cursor=pointer]
+  - main [ref=f8e9]:
+    - group "Filtrar pedidos por status" [ref=f8e11]:
+      - button "Pendentes (1)" [ref=f8e53] [cursor=pointer]
+      - button "Em preparo (2)" [ref=f8e54] [cursor=pointer]
+      - button "Prontos (1)" [ref=f8e55] [cursor=pointer]
+      - button "Entregues (1)" [ref=f8e56] [cursor=pointer]
+    - paragraph [ref=f8e16]: "Dados de exemplo: a fila real e a gravação dos status chegam com a HU06."
+    - region "Pedidos da cozinha" [ref=f8e17]:
+      - table [ref=f8e18]:
+        - rowgroup [ref=f8e19]:
+          - row [ref=f8e20]:
+            - columnheader "Pedido" [ref=f8e21]
+            - columnheader "Atendimento" [ref=f8e22]
+            - columnheader "Itens" [ref=f8e23]
+            - columnheader "Status" [ref=f8e24]
+            - columnheader "Ação" [ref=f8e25]
+        - rowgroup [ref=f8e26]:
+          - row [ref=f8e57]:
+            - cell [ref=f8e58]:
+              - heading "Pedido 03" [level=2] [ref=f8e59]
+              - paragraph [ref=f8e60]: Carlos Oliveira
+            - cell "Balcão" [ref=f8e61]
+            - cell [ref=f8e62]:
+              - list [ref=f8e63]:
+                - listitem [ref=f8e64]: 1 pizza de mussarela
+                - listitem [ref=f8e65]: 1 refrigerante 600 ml
+            - cell "Pendente" [ref=f8e66]
+            - cell [ref=f8e68]:
+              - button "Iniciar preparo" [ref=f8e69] [cursor=pointer]
+  - status [ref=f8e70]: Pedido 02 agora está em preparo (dados de exemplo).

@@ -1,0 +1,11 @@
+- main:
+  - img "TudoNaMesa"
+  - heading "Bem-vindo ao Tudo Na Mesa!" [level=1]
+  - paragraph: Insira seus dados de acesso para entrar no sistema e gerenciar suas operações com mais praticidade e organização.
+  - text: CPF
+  - textbox "CPF": 000.000.000-00
+  - text: Senha
+  - textbox "Senha": senha_errada_123
+  - alert
+  - button "Entrar"
+- status: CPF ou senha inválidos.

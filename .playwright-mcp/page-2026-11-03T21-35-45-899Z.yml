@@ -1,0 +1,14 @@
+- generic [active] [ref=f18e1]:
+  - banner [ref=f18e2]:
+    - link "Voltar para o início" [ref=f18e3] [cursor=pointer]:
+      - /url: /features/inicio/
+    - heading "Funcionários" [level=1]
+    - generic [ref=f18e5]:
+      - generic [ref=f18e6]: Administrador
+      - button "Sair do sistema" [ref=f18e7] [cursor=pointer]
+  - main [ref=f18e9]:
+    - generic [ref=f18e10]:
+      - group "Filtrar funcionários" [ref=f18e11]:
+        - button "Funcionários ativos" [ref=f18e12] [cursor=pointer]
+        - button "Funcionários inativos" [ref=f18e13] [cursor=pointer]
+      - button "+ Novo funcionário" [ref=f18e14] [cursor=pointer]

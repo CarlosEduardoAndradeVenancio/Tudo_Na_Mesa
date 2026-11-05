@@ -2,22 +2,25 @@
 SET NAMES utf8mb4;
 
 -- Funcionários de teste (o login é o CPF, só dígitos):
---   Administrador  00000000000  admin123  (troca de senha obrigatória no 1º acesso)
---   Garçom         11111111111  senha123
---   Caixa          22222222222  senha123
---   Cozinha        33333333333  senha123
+--   Administrador        00000000000  admin123  (troca de senha obrigatória no 1º acesso)
+--   Administrador Master 44444444444  admin123  (troca de senha obrigatória no 1º acesso; pode desativar)
+--   Garçom               11111111111  senha123
+--   Caixa                22222222222  senha123
+--   Cozinha              33333333333  senha123
 -- Os nomes são as personas da documentação (seção 2.3).
 INSERT INTO funcionarios (id_funcionario, nome, sobrenome, cpf, senha_hash, deve_trocar_senha) VALUES
     (1, 'Administrador', 'Inicial', '00000000000', '$2y$10$Wlouu15Er0c6wpEvDEHfbuMKdRHdxYVE9PFEWBFH9y.sNr02n/lEW', TRUE),
+    (4, 'Administrador', 'Master',  '44444444444', '$2y$10$Wlouu15Er0c6wpEvDEHfbuMKdRHdxYVE9PFEWBFH9y.sNr02n/lEW', TRUE),
     (2, 'Jorge',    'Teste', '11111111111', '$2y$10$Jt1QkzLBe1.LRnqa6u6tse9iftd0JRpXz6cyQ.9pqe0.e0.FmZbu2', FALSE),
     (3, 'Maria',    'Teste', '22222222222', '$2y$10$Jt1QkzLBe1.LRnqa6u6tse9iftd0JRpXz6cyQ.9pqe0.e0.FmZbu2', FALSE),
-    (4, 'Fernando', 'Teste', '33333333333', '$2y$10$Jt1QkzLBe1.LRnqa6u6tse9iftd0JRpXz6cyQ.9pqe0.e0.FmZbu2', FALSE);
+    (5, 'Fernando', 'Teste', '33333333333', '$2y$10$Jt1QkzLBe1.LRnqa6u6tse9iftd0JRpXz6cyQ.9pqe0.e0.FmZbu2', FALSE);
 
 INSERT INTO funcionario_funcoes (id_funcionario, funcao) VALUES
     (1, 'administrador'),
+    (4, 'administrador_master'),
     (2, 'garcom'),
     (3, 'caixa'),
-    (4, 'cozinha');
+    (5, 'cozinha');
 
 INSERT INTO categorias (id_categoria, nome) VALUES
     (1, 'Pizzas'),

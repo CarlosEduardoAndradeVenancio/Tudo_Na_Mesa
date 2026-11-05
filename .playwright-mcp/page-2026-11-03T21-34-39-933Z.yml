@@ -1,0 +1,44 @@
+- generic [active] [ref=f13e1]:
+  - banner [ref=f13e2]:
+    - link "Voltar para o início" [ref=f13e3] [cursor=pointer]:
+      - /url: /features/inicio/
+    - heading "Comandas" [level=1]
+    - button "Sair do sistema" [ref=f13e6] [cursor=pointer]
+  - main [ref=f13e8]:
+    - generic [ref=f13e9]:
+      - search [ref=f13e10]:
+        - generic [ref=f13e11]: Procurar comanda pelo número
+        - spinbutton "Procurar comanda pelo número" [ref=f13e12]
+        - button "Buscar" [ref=f13e13] [cursor=pointer]
+      - button "+ Nova comanda" [ref=f13e14] [cursor=pointer]
+    - generic [ref=f13e15]:
+      - article [ref=f13e16]:
+        - heading "Comanda 101" [level=2] [ref=f13e17]
+        - paragraph [ref=f13e18]: Mesa 2
+        - paragraph [ref=f13e19]: Alice Santos
+        - generic [ref=f13e20]: Aberta
+        - button "Ver pedidos" [ref=f13e22] [cursor=pointer]
+      - article [ref=f13e23]:
+        - heading "Comanda 102" [level=2] [ref=f13e24]
+        - paragraph [ref=f13e25]: Mesa 2
+        - paragraph [ref=f13e26]: Bruno Lima
+        - generic [ref=f13e27]: Aberta
+        - button "Ver pedidos" [ref=f13e29] [cursor=pointer]
+      - article [ref=f13e30]:
+        - heading "Comanda 104" [level=2] [ref=f13e31]
+        - paragraph [ref=f13e32]: Mesa 3
+        - paragraph [ref=f13e33]: Ana Souza
+        - generic [ref=f13e34]: Aberta
+        - button "Ver pedidos" [ref=f13e36] [cursor=pointer]
+      - article [ref=f13e37]:
+        - heading "Comanda 103" [level=2] [ref=f13e38]
+        - paragraph [ref=f13e39]: Mesa 3
+        - paragraph [ref=f13e40]: Beatriz Costa
+        - generic [ref=f13e41]: Aberta
+        - button "Ver pedidos" [ref=f13e43] [cursor=pointer]
+      - article [ref=f13e44]:
+        - heading "Comanda 105" [level=2] [ref=f13e45]
+        - paragraph [ref=f13e46]: Balcão
+        - paragraph [ref=f13e47]: Carlos Oliveira
+        - generic [ref=f13e48]: Aberta
+        - button "Ver pedidos" [ref=f13e50] [cursor=pointer]

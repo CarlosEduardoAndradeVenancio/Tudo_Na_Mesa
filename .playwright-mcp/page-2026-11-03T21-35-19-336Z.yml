@@ -1,0 +1,13 @@
+- generic [active] [ref=f16e1]:
+  - main [ref=f16e2]:
+    - img "TudoNaMesa" [ref=f16e3]
+    - heading "Bem-vindo ao Tudo Na Mesa!" [level=1] [ref=f16e4]
+    - paragraph [ref=f16e5]: Insira seus dados de acesso para entrar no sistema e gerenciar suas operações com mais praticidade e organização.
+    - generic [ref=f16e6]:
+      - generic [ref=f16e7]: CPF
+      - textbox "CPF" [ref=f16e8]: 000.000.000-00
+      - generic [ref=f16e9]: Senha
+      - textbox "Senha" [ref=f16e10]: admin123
+      - alert [ref=f16e11]
+      - button "Entrar" [ref=f16e12] [cursor=pointer]
+  - status [ref=f16e13]: CPF ou senha inválidos.

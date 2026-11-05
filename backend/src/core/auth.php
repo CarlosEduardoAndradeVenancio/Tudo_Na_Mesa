@@ -3,7 +3,7 @@
 
 declare(strict_types=1);
 
-const FUNCOES = ['garcom', 'caixa', 'cozinha', 'administrador'];
+const FUNCOES = ['garcom', 'caixa', 'cozinha', 'administrador', 'administrador_master'];
 
 function sessao_iniciar(): void
 {
@@ -60,7 +60,7 @@ function usuario_logado(): ?array
 /** O administrador tem acesso a tudo; os demais precisam de ao menos uma das funções pedidas. */
 function usuario_tem_funcao(array $usuario, array $funcoes): bool
 {
-    if (in_array('administrador', $usuario['funcoes'], true)) {
+    if (in_array('administrador', $usuario['funcoes'], true) || in_array('administrador_master', $usuario['funcoes'], true)) {
         return true;
     }
     return count(array_intersect($usuario['funcoes'], $funcoes)) > 0;

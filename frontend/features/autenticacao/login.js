@@ -2,6 +2,12 @@
 import { api } from '/assets/js/api.js';
 import { PAGINAS } from '/assets/js/navegacao.js';
 import { toast_erro } from '/assets/js/toast.js';
+import { criarBotaoTema } from '/assets/js/tema.js';
+
+// Adiciona botão de alternar tema no canto superior
+const botaoTema = criarBotaoTema();
+botaoTema.classList.add('botao-tema-flutuante');
+document.body.append(botaoTema);
 
 
 function formatarCpfProgressivo(evento) {
@@ -17,7 +23,7 @@ function formatarCpfProgressivo(evento) {
 }
 
 function bloquearNaoDigito(evento) {
-  if (evento.key.length === 1 && !/[0-9]/.test(evento.key) &&
+  if (evento.key && evento.key.length === 1 && !/[0-9]/.test(evento.key) &&
       !evento.ctrlKey && !evento.metaKey && !evento.altKey) {
     evento.preventDefault();
   }

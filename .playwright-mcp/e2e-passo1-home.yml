@@ -1,0 +1,6 @@
+- main:
+  - img "TudoNaMesa"
+  - heading "Sua pizzaria mais organizada. Seu atendimento mais eficiente." [level=1]
+  - paragraph: Gerencie comandas, acompanhe pedidos, controle mesas e registre pagamentos em um só lugar.
+  - link "Acessar sistema":
+    - /url: /features/autenticacao/login.html

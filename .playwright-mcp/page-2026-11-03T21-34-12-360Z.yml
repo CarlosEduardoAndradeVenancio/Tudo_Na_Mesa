@@ -1,0 +1,55 @@
+- generic [active] [ref=f8e1]:
+  - banner [ref=f8e2]:
+    - link "Voltar para o início" [ref=f8e3] [cursor=pointer]:
+      - /url: /features/inicio/
+    - heading "Cozinha" [level=1]
+    - button "Sair do sistema" [ref=f8e7] [cursor=pointer]
+  - main [ref=f8e9]:
+    - group "Filtrar pedidos por status" [ref=f8e11]:
+      - button "Pendentes (1)" [ref=f8e71] [cursor=pointer]
+      - button "Em preparo (2)" [ref=f8e72] [cursor=pointer]
+      - button "Prontos (1)" [ref=f8e73] [cursor=pointer]
+      - button "Entregues (1)" [ref=f8e74] [cursor=pointer]
+    - paragraph [ref=f8e16]: "Dados de exemplo: a fila real e a gravação dos status chegam com a HU06."
+    - region "Pedidos da cozinha" [ref=f8e17]:
+      - table [ref=f8e18]:
+        - rowgroup [ref=f8e19]:
+          - row [ref=f8e20]:
+            - columnheader "Pedido" [ref=f8e21]
+            - columnheader "Atendimento" [ref=f8e22]
+            - columnheader "Itens" [ref=f8e23]
+            - columnheader "Status" [ref=f8e24]
+            - columnheader "Ação" [ref=f8e25]
+        - rowgroup [ref=f8e26]:
+          - row [ref=f8e75]:
+            - cell [ref=f8e76]:
+              - heading "Pedido 01" [level=2] [ref=f8e77]
+              - paragraph [ref=f8e78]: Ana Souza
+            - 'cell "Atendimento: Mesa 3" [ref=f8e79]'
+            - cell [ref=f8e80]:
+              - text: "Itens:"
+              - list [ref=f8e81]:
+                - listitem [ref=f8e82]: 1 pizza meio calabresa, meio quatro queijos
+                - listitem [ref=f8e83]: 1 refrigerante 2 L
+            - 'cell "Status: Em preparo" [ref=f8e84]':
+              - text: "Status:"
+              - generic [ref=f8e85]: Em preparo
+            - cell [ref=f8e86]:
+              - text: "Ação:"
+              - button "Marcar como pronto" [ref=f8e87] [cursor=pointer]
+          - row [ref=f8e88]:
+            - cell [ref=f8e89]:
+              - heading "Pedido 02" [level=2] [ref=f8e90]
+              - paragraph [ref=f8e91]: Bruno Lima
+            - 'cell "Atendimento: Mesa 2" [ref=f8e92]'
+            - cell [ref=f8e93]:
+              - text: "Itens:"
+              - list [ref=f8e94]:
+                - listitem [ref=f8e95]: 2 esfirras de carne
+                - listitem [ref=f8e96]: 1 suco de laranja
+            - 'cell "Status: Em preparo" [ref=f8e97]':
+              - text: "Status:"
+              - generic [ref=f8e98]: Em preparo
+            - cell [ref=f8e99]:
+              - text: "Ação:"
+              - button "Marcar como pronto" [ref=f8e100] [cursor=pointer]

@@ -1,0 +1,28 @@
+- generic [active] [ref=f3e1]:
+  - banner [ref=f3e2]:
+    - heading "Olá, Maria!" [level=1]
+    - generic [ref=f3e3]:
+      - generic [ref=f3e4]: Maria
+      - button "Sair do sistema" [ref=f3e5] [cursor=pointer]
+  - main [ref=f3e7]:
+    - navigation "Telas do sistema" [ref=f3e8]:
+      - link [ref=f3e9] [cursor=pointer]:
+        - /url: /features/comandas/
+        - heading "Comandas" [level=2] [ref=f3e10]
+        - paragraph [ref=f3e11]: Abrir e acompanhar comandas
+      - link [ref=f3e12] [cursor=pointer]:
+        - /url: /features/mesas/
+        - heading "Mesas" [level=2] [ref=f3e13]
+        - paragraph [ref=f3e14]: Mesas livres, ocupadas e reservadas
+      - link [ref=f3e15] [cursor=pointer]:
+        - /url: /features/reservas/
+        - heading "Reservas" [level=2] [ref=f3e17]
+        - paragraph [ref=f3e18]: Registrar e consultar reservas
+      - link [ref=f3e19] [cursor=pointer]:
+        - /url: /features/pagamentos/
+        - heading "Pagamentos" [level=2] [ref=f3e20]
+        - paragraph [ref=f3e21]: Fechar comandas e histórico
+      - link [ref=f3e22] [cursor=pointer]:
+        - /url: /features/cardapio/
+        - heading "Cardápio" [level=2] [ref=f3e23]
+        - paragraph [ref=f3e24]: Itens, preços e categorias

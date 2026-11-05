@@ -6,10 +6,23 @@
   <title>Mesas — TudoNaMesa</title>
   <link rel="icon" href="/assets/img/icone.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/global.css">
+  <link rel="stylesheet" href="/features/mesas/index.css">
 </head>
 <body>
   <header id="cabecalho"></header>
-  <main id="conteudo"></main>
+  <main id="conteudo">
+    <div class="linha-controles">
+      <div class="filtros" id="filtros-mesas" role="group" aria-label="Filtrar mesas">
+        <button type="button" data-filtro="livre">Mesas livres</button>
+        <button type="button" data-filtro="reservada" class="ativo">Reservadas</button>
+        <button type="button" data-filtro="ocupada">Mesas ocupadas</button>
+      </div>
+
+      <button type="button" class="btn btn-novo" id="btn-nova-mesa">+ Nova mesa</button>
+    </div>
+
+    <div id="lista-mesas" class="grade-mesas"></div>
+  </main>
   <script type="module" src="/features/mesas/index.js"></script>
 </body>
 </html>

@@ -1,0 +1,23 @@
+- generic [active] [ref=f14e1]:
+  - banner [ref=f14e2]:
+    - link "Voltar para o início" [ref=f14e3] [cursor=pointer]:
+      - /url: /features/inicio/
+    - heading "Cardápio" [level=1]
+    - button "Sair do sistema" [ref=f14e6] [cursor=pointer]
+  - main [ref=f14e8]:
+    - generic [ref=f14e9]:
+      - group "Filtrar por categoria" [ref=f14e10]:
+        - button "Bebidas" [ref=f14e11] [cursor=pointer]
+        - button "Outros" [ref=f14e12] [cursor=pointer]
+        - button "Pizzas" [ref=f14e13] [cursor=pointer]
+        - button "Adicionais" [ref=f14e14] [cursor=pointer]
+      - button "+ Novo item" [ref=f14e15] [cursor=pointer]
+    - generic [ref=f14e16]:
+      - article [ref=f14e17]:
+        - heading "Refrigerante 2 L" [level=2] [ref=f14e18]
+        - paragraph [ref=f14e19]: Garrafa de 2 litros
+        - paragraph [ref=f14e20]: R$ 12,00
+      - article [ref=f14e21]:
+        - heading "Suco natural 500 ml" [level=2] [ref=f14e22]
+        - paragraph [ref=f14e23]: Laranja ou limão
+        - paragraph [ref=f14e24]: R$ 9,00

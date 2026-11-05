@@ -1,0 +1,12 @@
+- banner:
+  - link "Voltar para o início":
+    - /url: /features/inicio/
+  - heading "Funcionários" [level=1]
+  - text: Administrador
+  - button "Sair do sistema"
+- main:
+  - group "Filtrar funcionários":
+    - button "Funcionários ativos"
+    - button "Funcionários inativos"
+  - button "+ Novo funcionário"
+  - paragraph: Nenhum funcionário inativo cadastrado.

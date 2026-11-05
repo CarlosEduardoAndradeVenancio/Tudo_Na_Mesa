@@ -1,0 +1,34 @@
+- banner:
+  - heading "Olá, Administrador!" [level=1]
+  - text: Administrador
+  - button "Sair do sistema"
+- main:
+  - navigation "Telas do sistema":
+    - link "Comandas Abrir e acompanhar comandas":
+      - /url: /features/comandas/
+      - heading "Comandas" [level=2]
+      - paragraph: Abrir e acompanhar comandas
+    - link "Mesas Mesas livres, ocupadas e reservadas":
+      - /url: /features/mesas/
+      - heading "Mesas" [level=2]
+      - paragraph: Mesas livres, ocupadas e reservadas
+    - link "Reservas Registrar e consultar reservas":
+      - /url: /features/reservas/
+      - heading "Reservas" [level=2]
+      - paragraph: Registrar e consultar reservas
+    - link "Cozinha Fila de pedidos e status":
+      - /url: /features/cozinha/
+      - heading "Cozinha" [level=2]
+      - paragraph: Fila de pedidos e status
+    - link "Pagamentos Fechar comandas e histórico":
+      - /url: /features/pagamentos/
+      - heading "Pagamentos" [level=2]
+      - paragraph: Fechar comandas e histórico
+    - link "Cardápio Itens, preços e categorias":
+      - /url: /features/cardapio/
+      - heading "Cardápio" [level=2]
+      - paragraph: Itens, preços e categorias
+    - link "Funcionários Cadastro, funções e senhas":
+      - /url: /features/funcionarios/
+      - heading "Funcionários" [level=2]
+      - paragraph: Cadastro, funções e senhas

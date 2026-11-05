@@ -1,0 +1,14 @@
+- generic [active] [ref=f10e1]:
+  - banner [ref=f10e2]:
+    - heading "Olá, Fernando!" [level=1]
+    - button "Sair do sistema" [ref=f10e4] [cursor=pointer]
+  - main [ref=f10e6]:
+    - navigation "Telas do sistema" [ref=f10e7]:
+      - link [ref=f10e8] [cursor=pointer]:
+        - /url: /features/cozinha/
+        - heading "Cozinha" [level=2] [ref=f10e9]
+        - paragraph [ref=f10e10]: Fila de pedidos e status
+      - link [ref=f10e11] [cursor=pointer]:
+        - /url: /features/cardapio/
+        - heading "Cardápio" [level=2] [ref=f10e12]
+        - paragraph [ref=f10e13]: Itens, preços e categorias

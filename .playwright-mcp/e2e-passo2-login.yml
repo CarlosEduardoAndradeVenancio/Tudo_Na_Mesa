@@ -1,0 +1,10 @@
+- main:
+  - img "TudoNaMesa"
+  - heading "Bem-vindo ao Tudo Na Mesa!" [level=1]
+  - paragraph: Insira seus dados de acesso para entrar no sistema e gerenciar suas operações com mais praticidade e organização.
+  - text: CPF
+  - textbox "CPF"
+  - text: Senha
+  - textbox "Senha"
+  - alert
+  - button "Entrar"
