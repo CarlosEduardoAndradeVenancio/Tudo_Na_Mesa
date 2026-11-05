@@ -8,17 +8,21 @@
   <link rel="stylesheet" href="/assets/css/global.css">
   <link rel="stylesheet" href="/features/autenticacao/autenticacao.css">
 </head>
-<body>
+<body class="tela-cheia">
   <main class="autenticacao">
-    <p class="marca">TudoNaMesa</p>
-    <h1>Entre com seu CPF e senha</h1>
-    <form id="form-login" class="card">
-      <label>CPF
-        <input name="cpf" inputmode="numeric" autocomplete="username" placeholder="000.000.000-00" maxlength="14" required autofocus>
-      </label>
-      <label>Senha
-        <input name="senha" type="password" autocomplete="current-password" required>
-      </label>
+    <img class="logo" src="/assets/img/logo.png" alt="TudoNaMesa">
+    <h1>Bem-vindo ao Tudo Na Mesa!</h1>
+    <p class="subtitulo">Insira seus dados de acesso para entrar no sistema e gerenciar suas operações com mais praticidade e organização.</p>
+
+    <form id="form-login">
+      <label class="sr-only" for="cpf">CPF</label>
+      <input id="cpf" name="cpf" inputmode="numeric" autocomplete="username"
+             placeholder="CPF" maxlength="14" required autofocus>
+
+      <label class="sr-only" for="senha">Senha</label>
+      <input id="senha" name="senha" type="password" autocomplete="current-password"
+             placeholder="Senha" required>
+
       <p id="erro" class="erro" role="alert"></p>
       <button class="btn" type="submit">Entrar</button>
     </form>

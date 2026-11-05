@@ -1,201 +1,127 @@
-.funcoes {
-  border: 1px solid var(--cor-borda);
-  border-radius: var(--raio);
-  padding: var(--espaco);
-  margin-bottom: 0.75rem;
+/* Tela de funcionários: cards da grade, formulários e senha temporária. */
+
+#senha-gerada h2 {
+  margin: 0 0 0.5rem;
+  color: var(--cor-destaque);
+  font-size: 1.4rem;
 }
 
-.funcoes legend {
-  font-weight: 600;
-  padding: 0 0.35rem;
+#senha-gerada p { color: var(--cor-texto-suave); margin: 0; }
+
+.senha-temporaria {
+  display: block;
+  margin: 0.75rem 0;
+  padding: 0.75rem 1rem;
+  border: 1px dashed var(--cor-destaque);
+  border-radius: var(--raio);
+  background: var(--cor-fundo);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 2rem;
+  letter-spacing: 0.35rem;
+  user-select: all;
 }
+
+/* Cards da listagem */
+
+/* Ver quem está desativado é papel do administrador master (HU09); o atributo
+   hidden precisa vencer o display:flex de .filtros (global.css). */
+.filtros[hidden] { display: none; }
+.grade-funcionarios {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.card-funcionario {
+  flex: 1 1 16rem;
+  max-width: 18rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.card-funcionario h2 {
+  font-size: 1.15rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.card-funcoes { color: var(--cor-destaque); }
+.card-dados {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--cor-texto-suave);
+  font-size: 0.85rem;
+}
+
+/* Botão de olho ao lado do CPF mascarado. */
+.card-dados button {
+  padding: 0.1rem 0.3rem;
+  border: none;
+  border-radius: var(--raio);
+  background: transparent;
+  color: var(--cor-texto-suave);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.card-dados button:hover { color: var(--cor-destaque); }
+
+.card-funcionario .selo { align-self: flex-start; margin-top: 0.35rem; }
+
+.card-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: auto;
+  padding-top: 0.9rem;
+}
+
+.lista-vazia {
+  width: 100%;
+  margin: 1rem 0;
+  color: var(--cor-texto-suave);
+  text-align: center;
+}
+
+/* Fieldset de funções */
+.funcoes {
+  margin: 0 0 0.5rem;
+  padding: 1rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+}
+
+.funcoes legend { padding: 0 0.35rem; font-weight: 600; }
 
 .funcoes label {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-weight: 400;
   margin-bottom: 0.35rem;
+  font-weight: 400;
 }
 
-.funcoes input {
-  width: auto;
-  margin: 0;
-}
-
-#sec-editar {
-  display: none;
-}
-
-.aviso {
-  color: var(--cor-sucesso);
-  min-height: 1.5em;
-  margin: 0 0 0.75rem;
-}
-
-dialog {
-  background: var(--cor-superficie);
-  color: var(--cor-texto);
-  border: 1px solid var(--cor-borda);
-  border-radius: var(--raio);
-  padding: var(--espaco);
-  max-width: 90%;
-  width: 100%;
-}
-
-dialog::backdrop {
-  background: rgba(0, 0, 0, 0.6);
-}
-
-/* Modal de edição: ocupa a tela no mobile, centro no desktop */
-#dialog-editar {
-  max-width: 520px;
-  width: calc(100% - 2 * var(--espaco));
-}
-
-@media (max-width: 480px) {
-  #dialog-editar {
-    margin: 0;
-    max-width: calc(100vw - 0.5rem);
-    width: calc(100vw - 0.5rem);
-    padding: 0.75rem;
-  }
-  #dialog-editar input { font-size: 0.9rem; }
-  #dialog-editar .funcoes label { font-size: 0.9rem; }
-}
-
-.dialog-form {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-  margin-top: 1rem;
-}
-
-#lista-funcionarios {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
-  scrollbar-color: var(--cor-primaria) var(--cor-superficie);
-}
-
-#lista-funcionarios::-webkit-scrollbar {
-  height: 8px;
-}
-
-#lista-funcionarios::-webkit-scrollbar-track {
-  background: var(--cor-superficie);
-  border-radius: 999px;
-}
-
-#lista-funcionarios::-webkit-scrollbar-thumb {
-  background: var(--cor-primaria);
-  border-radius: 999px;
-  transition: background 0.15s ease;
-}
-
-#lista-funcionarios::-webkit-scrollbar-thumb:hover {
-  background: var(--cor-primaria-escura);
-}
-
-@media (max-width: 1023px) {
-  #lista-funcionarios table {
-    display: table;
-    width: max-content;
-    min-width: 100%;
-  }
-  #lista-funcionarios th, #lista-funcionarios td { white-space: nowrap; }
-  #lista-funcionarios .btn-redondo { width: 2.5rem; height: 2.5rem; }
-  #lista-funcionarios tbody td:last-child { padding-left: 0.75rem; }
-  #lista-funcionarios .grupo-acoes {
-    display: flex;
-    gap: 0.35rem;
-    flex-wrap: wrap;
-    align-items: center;
-  }
-}
-
-@media (min-width: 1024px) {
-  #lista-funcionarios table {
-    width: 100%;
-    table-layout: fixed;
-  }
-  #lista-funcionarios th:nth-child(1), #lista-funcionarios .celula-nome { width: 24%; }
-  #lista-funcionarios th:nth-child(2), #lista-funcionarios .celula-cpf { width: 16%; }
-  #lista-funcionarios th:nth-child(3), #lista-funcionarios .celula-funcoes { width: 16%; }
-  #lista-funcionarios th:nth-child(4), #lista-funcionarios .celula-situacao { width: 12%; }
-  #lista-funcionarios th:nth-child(5), #lista-funcionarios .celula-acoes { width: 32%; }
-  #lista-funcionarios .celula-cpf { white-space: nowrap; }
-  #lista-funcionarios .celula-acoes { white-space: nowrap; }
-  #lista-funcionarios .grupo-acoes {
-    display: flex;
-    gap: 0.4rem;
-    flex-wrap: nowrap;
-    align-items: center;
-  }
-  #lista-funcionarios .grupo-acoes .btn {
-    padding: 0.4rem 0.7rem;
-    font-size: 0.85rem;
-  }
-}
-
-@media (max-width: 480px) {
-  .dialog-form .btn { width: 100%; }
-  #lista-funcionarios table { font-size: 0.85rem; }
-  #lista-funcionarios .grupo-acoes .btn-redondo {
-    width: 2rem;
-    height: 2rem;
-    font-size: 0.85rem;
-  }
-  .btn {
-    width: auto;
-    min-width: 2.5rem;
-    padding: 0.4rem 0.6rem;
-    font-size: 0.85rem;
-  }
-}
+.funcoes input { margin: 0; }
 
 .campo-checkbox {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  margin: 0.5rem 0 0;
   font-weight: 600;
 }
 
-.campo-checkbox input {
-  width: auto;
-  margin: 0;
-  padding: 0.2rem;
-}
+.campo-checkbox input { margin: 0; }
 
-.btn-redondo {
-  border-radius: 9999px;
-  width: 2.5rem;
-  height: 2.5rem;
-  padding: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1rem;
-}
+/* Diálogos */
+#dialog-novo,
+#dialog-editar { max-width: 560px; }
 
-/* Garante que os botões de ação da lista fiquem redondos e sem padding,
-   vencendo as regras de largura/padding das media queries acima. */
-#lista-funcionarios .grupo-acoes .btn-redondo {
-  width: 2.5rem;
-  height: 2.5rem;
-  padding: 0;
-  flex: 0 0 2.5rem;
-}
+#dialog-editar .modal-botoes { margin-top: 1rem; }
 
-.senha-temporaria {
-  display: block;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 2rem;
-  letter-spacing: 0.35rem;
-  padding: 0.75rem 1rem;
-  margin: 0.75rem 0;
-  background: var(--cor-fundo);
-  border: 1px dashed var(--cor-destaque);
-  border-radius: var(--raio);
-  user-select: all;
+@media (max-width: 600px) {
+  .grade-funcionarios { justify-content: center; }
+  .card-funcionario { max-width: none; }
 }

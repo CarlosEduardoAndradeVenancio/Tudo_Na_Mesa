@@ -3,11 +3,14 @@ import { api } from '/assets/js/api.js';
 import { exigirLogin } from '/assets/js/guard.js';
 import { PAGINAS } from '/assets/js/navegacao.js';
 import { toast_erro } from '/assets/js/toast.js';
+import { adicionarOlhoSenha } from '/features/autenticacao/campo-senha.js';
 
 await exigirLogin();
 
 const form = document.getElementById('form-senha');
 const erro = document.getElementById('erro');
+adicionarOlhoSenha(form.querySelector('input[name="nova"]'));
+adicionarOlhoSenha(form.querySelector('input[name="confirmacao"]'));
 
 form.addEventListener('submit', async (evento) => {
   evento.preventDefault();

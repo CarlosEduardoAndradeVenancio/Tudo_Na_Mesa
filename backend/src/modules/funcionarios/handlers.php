@@ -1,6 +1,6 @@
 <?php
 // Módulo funcionarios — handlers HTTP: leem a requisição, chamam regras e queries, devolvem JSON.
-// A fazer: HU09 (cadastro com CPF único e funções em funcionario_funcoes; inativar em vez de apagar), HU12 (administrador redefine senha temporária: deve_trocar_senha = TRUE).
+// HU09 (cadastro com CPF único e funções em funcionario_funcoes; inativar em vez de apagar), HU12 (administrador redefine senha temporária: deve_trocar_senha = TRUE).
 // Prefixo das funções: funcionarios_ (ex.: funcionarios_listar).
 
 declare(strict_types=1);
@@ -87,9 +87,14 @@ function funcionarios_atualizar(array $params): void
         }
     }
 
-$funcionarioAtual = funcionarios_buscar_por_id($id);
+    $funcionarioAtual = funcionarios_buscar_por_id($id);
     if ($funcionarioAtual === null) {
         erro(404, 'Funcionário não encontrado.');
+    }
+
+    // Só o administrador_master pode desativar um funcionário (HU09).
+    if ($ativo === false && !in_array('administrador_master', usuario_logado()['funcoes'] ?? [], true)) {
+        erro(403, 'Você não tem permissão para desativar funcionário.');
     }
 
     $nomeAtual = $nome !== '' ? $nome : $funcionarioAtual['nome'];
@@ -142,7 +147,7 @@ function funcionarios_redefinir_senha(array $params): void
     $senhaTemporaria = funcionarios_gerar_senha_temporaria();
     $hash = autenticacao_gerar_hash($senhaTemporaria);
 
-    funcionarios_salvar_senha($id, $hash);
+    funcionarios_marcar_senha_temporaria($id, $hash);
 
     resposta_json([
         'id_funcionario' => $id,

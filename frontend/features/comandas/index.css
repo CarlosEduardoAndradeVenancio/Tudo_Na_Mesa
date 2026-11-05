@@ -1,0 +1,71 @@
+/* Comandas: busca por número e cards na ordem mesa + cliente (RN01/CA04). */
+
+.busca-comandas {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.busca-comandas input {
+  width: 16rem;
+  margin-top: 0;
+}
+
+.grade-comandas {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.card-comanda {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  flex: 1 1 15rem;
+  max-width: 18rem;
+}
+
+.card-comanda h2 {
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+.card-atendimento {
+  color: var(--cor-destaque);
+  font-size: 0.95rem;
+}
+
+.card-cliente {
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.card-comanda .selo {
+  align-self: flex-start;
+  margin-top: 0.35rem;
+}
+
+.card-comanda .card-acoes {
+  margin-top: auto;
+  padding-top: 0.9rem;
+}
+
+.numero-gerado {
+  margin: 0 0 1.25rem;
+  color: var(--cor-texto-suave);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+#dialog-nova { max-width: 480px; }
+
+@media (max-width: 600px) {
+  .busca-comandas,
+  .busca-comandas input,
+  .busca-comandas .btn {
+    width: 100%;
+  }
+
+  .grade-comandas { justify-content: center; }
+  .card-comanda { max-width: none; }
+}

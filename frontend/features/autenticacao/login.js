@@ -2,6 +2,7 @@
 import { api } from '/assets/js/api.js';
 import { PAGINAS } from '/assets/js/navegacao.js';
 import { toast_erro } from '/assets/js/toast.js';
+import { adicionarOlhoSenha } from '/features/autenticacao/campo-senha.js';
 
 
 function formatarCpfProgressivo(evento) {
@@ -17,7 +18,7 @@ function formatarCpfProgressivo(evento) {
 }
 
 function bloquearNaoDigito(evento) {
-  if (evento.key.length === 1 && !/[0-9]/.test(evento.key) &&
+  if (evento.key && evento.key.length === 1 && !/[0-9]/.test(evento.key) &&
       !evento.ctrlKey && !evento.metaKey && !evento.altKey) {
     evento.preventDefault();
   }
@@ -28,6 +29,7 @@ const erro = document.getElementById('erro');
     campoCpf.addEventListener('input', formatarCpfProgressivo);
     campoCpf.addEventListener('keydown', bloquearNaoDigito);
 const botao = form.querySelector('button');
+adicionarOlhoSenha(form.querySelector('input[name="senha"]'));
 
 form.addEventListener('submit', async (evento) => {
   evento.preventDefault();

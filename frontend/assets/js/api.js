@@ -12,7 +12,7 @@ export class ErroApi extends Error {
   }
 }
 
-export async function api(caminho, { metodo = 'GET', corpo } = {}) {
+export async function api(caminho, { metodo = 'GET', corpo, naoRedirecionar = false } = {}) {
   const resposta = await fetch('/api' + caminho, {
     method: metodo,
     headers: corpo ? { 'Content-Type': 'application/json' } : {},
@@ -23,7 +23,8 @@ export async function api(caminho, { metodo = 'GET', corpo } = {}) {
   const dados = await resposta.json().catch(() => null);
 
   // Sem login ou sessão expirada: vai para o login (menos quando já está nele).
-  if (resposta.status === 401 && location.pathname !== PAGINAS.login) {
+  // naoRedirecionar: a tela de abertura quer saber se há sessão sem sair da página.
+  if (resposta.status === 401 && !naoRedirecionar && location.pathname !== PAGINAS.login) {
     return redirecionar(PAGINAS.login);
   }
   // Senha temporária: a API só libera a troca de senha.

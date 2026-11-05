@@ -6,10 +6,36 @@
   <title>Cozinha — TudoNaMesa</title>
   <link rel="icon" href="/assets/img/icone.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/global.css">
+  <link rel="stylesheet" href="/features/cozinha/index.css">
 </head>
 <body>
   <header id="cabecalho"></header>
-  <main id="conteudo"></main>
+
+  <main id="conteudo">
+    <div class="linha-controles">
+      <div class="filtros" id="filtros-cozinha" role="group" aria-label="Filtrar pedidos por status"></div>
+    </div>
+
+    <p class="aviso-dados">
+      Dados de exemplo: a fila real e a gravação dos status chegam com a HU06.
+    </p>
+
+    <section class="tabela-cozinha-container" aria-label="Pedidos da cozinha">
+      <table class="tabela-cozinha">
+        <thead>
+          <tr>
+            <th scope="col">Pedido</th>
+            <th scope="col">Atendimento</th>
+            <th scope="col">Itens</th>
+            <th scope="col">Status</th>
+            <th scope="col">Ação</th>
+          </tr>
+        </thead>
+        <tbody id="lista-pedidos" aria-live="polite"></tbody>
+      </table>
+    </section>
+  </main>
+
   <script type="module" src="/features/cozinha/index.js"></script>
 </body>
 </html>

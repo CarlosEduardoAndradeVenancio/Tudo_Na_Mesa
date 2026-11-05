@@ -40,6 +40,24 @@ function campo_texto(array $dados, string $campo): string
     return (string) $valor;
 }
 
+/**
+ * Lê uma lista de valores escalares do corpo JSON ([] se não veio).
+ * Responde 400 se o campo não for uma lista ou tiver objeto/lista dentro.
+ */
+function campo_lista(array $dados, string $campo): array
+{
+    $valor = $dados[$campo] ?? [];
+    if (!is_array($valor) || !array_is_list($valor)) {
+        erro(400, "O campo \"{$campo}\" deve ser uma lista.");
+    }
+    foreach ($valor as $item) {
+        if (!is_scalar($item)) {
+            erro(400, "O campo \"{$campo}\" deve conter apenas textos.");
+        }
+    }
+    return array_map(static fn ($item) => (string) $item, $valor);
+}
+
 /** Responde em JSON e encerra a execução. */
 function resposta_json(mixed $dados, int $status = 200): never
 {

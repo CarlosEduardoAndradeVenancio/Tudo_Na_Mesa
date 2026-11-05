@@ -10,7 +10,14 @@
 </head>
 <body>
   <header id="cabecalho"></header>
-  <main id="conteudo"></main>
+  <main id="conteudo">
+    <div class="linha-controles">
+      <div class="filtros" id="filtros-cardapio" role="group" aria-label="Filtrar por categoria"></div>
+      <button type="button" class="btn btn-novo" id="btn-novo-item">+ Novo item</button>
+    </div>
+
+    <div id="lista-itens" class="grade"></div>
+  </main>
   <script type="module" src="/features/cardapio/index.js"></script>
 </body>
 </html>
