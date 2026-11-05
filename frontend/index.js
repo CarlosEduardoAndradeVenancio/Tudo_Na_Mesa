@@ -2,6 +2,12 @@
 // Sem sessão, mostra a página de abertura com o botão "Acessar sistema".
 import { api } from '/assets/js/api.js';
 import { PAGINAS } from '/assets/js/navegacao.js';
+import { criarBotaoTema } from '/assets/js/tema.js';
+
+// Botão de tema no canto superior
+const botaoTema = criarBotaoTema();
+botaoTema.classList.add('botao-tema-flutuante');
+document.body.append(botaoTema);
 
 try {
   const usuario = await api('/autenticacao/me', { naoRedirecionar: true });

@@ -5,6 +5,7 @@
 import { api } from '/assets/js/api.js';
 import { exigirLogin } from '/assets/js/guard.js';
 import { PAGINAS, TELAS } from '/assets/js/navegacao.js';
+import { criarBotaoTema } from '/assets/js/tema.js';
 import '/assets/js/toast.js';
 
 /**
@@ -57,6 +58,8 @@ export function montarCabecalho(usuario, tela, chave = '') {
   nome.className = 'cabecalho-usuario';
   nome.textContent = usuario.nome;
 
+  const botaoTema = criarBotaoTema();
+
   const sair = document.createElement('button');
   sair.type = 'button';
   sair.className = 'btn btn-secundario btn-redondo';
@@ -73,7 +76,7 @@ export function montarCabecalho(usuario, tela, chave = '') {
     location.replace(PAGINAS.login);
   });
 
-  acoes.append(nome, sair);
+  acoes.append(nome, botaoTema, sair);
   elementos.push(acoes);
 
   cabecalho.replaceChildren(...elementos);

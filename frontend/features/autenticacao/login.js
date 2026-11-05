@@ -3,6 +3,12 @@ import { api } from '/assets/js/api.js';
 import { PAGINAS } from '/assets/js/navegacao.js';
 import { toast_erro } from '/assets/js/toast.js';
 import { adicionarOlhoSenha } from '/features/autenticacao/campo-senha.js';
+import { criarBotaoTema } from '/assets/js/tema.js';
+
+// Adiciona botão de alternar tema no canto superior
+const botaoTema = criarBotaoTema();
+botaoTema.classList.add('botao-tema-flutuante');
+document.body.append(botaoTema);
 
 
 function formatarCpfProgressivo(evento) {

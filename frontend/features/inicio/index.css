@@ -17,19 +17,26 @@
   text-align: center;
 }
 
-/* Os PNGs do protótipo são pretos; o filtro os deixa laranja.
-   No hover voltam a preto, como no protótipo. */
-.atalho-icone {
+/* Os PNGs do protótipo são pretos; o filtro os pinta de terracota (#b33927).
+   Vale só para as imagens PNG: os ícones de fonte (FA) usam `color`. */
+img.atalho-icone {
   width: 50%;
   max-width: 5rem;
   height: auto;
   margin-bottom: 0.75rem;
   filter: brightness(0) saturate(100%) invert(54%) sepia(91%)
-          saturate(1437%) hue-rotate(1deg) brightness(102%) contrast(102%);
+          saturate(1437%) hue-rotate(-23deg) brightness(63%) contrast(102%);
+}
+
+/* No modo escuro, a cor de referência é o terracota suave (#e05d43). */
+[data-theme="dark"] img.atalho-icone {
+  filter: brightness(0) saturate(100%) invert(54%) sepia(91%)
+          saturate(1437%) hue-rotate(-21deg) brightness(75%) contrast(102%);
 }
 
 i.atalho-icone {
   width: auto;
+  margin-bottom: 0.75rem;
   font-size: 3rem;
   color: var(--cor-primaria);
   filter: none;
@@ -42,11 +49,26 @@ i.atalho-icone {
 
 .atalho p { margin-top: 0.35rem; }
 
-a.atalho:hover .atalho-icone,
-a.atalho:focus-visible .atalho-icone { filter: brightness(0); }
+/* No hover, o PNG aprofunda para o terracota escuro (mesma cadeia,
+   menos brilho); os ícones FA aprofundam pela cor --cor-primaria-escura. */
+a.atalho:hover img.atalho-icone,
+a.atalho:focus-visible img.atalho-icone {
+  filter: brightness(0) saturate(100%) invert(54%) sepia(91%)
+          saturate(1437%) hue-rotate(-23deg) brightness(48%) contrast(102%);
+}
+
+[data-theme="dark"] a.atalho:hover img.atalho-icone,
+[data-theme="dark"] a.atalho:focus-visible img.atalho-icone {
+  filter: brightness(0) saturate(100%) invert(54%) sepia(91%)
+          saturate(1437%) hue-rotate(-21deg) brightness(59%) contrast(102%);
+}
 
 a.atalho:hover i.atalho-icone,
-a.atalho:focus-visible i.atalho-icone { color: #000; }
+a.atalho:focus-visible i.atalho-icone { color: var(--cor-primaria-escura); }
+
+/* O calendário das Reservas é o ícone de traço mais fino da grade;
+   um tamanho um pouco maior equilibra a rectângulo visual dos demais. */
+i.fa-calendar-days.atalho-icone { font-size: 5rem; }
 
 @media (max-width: 600px) {
   .inicio { align-items: flex-start; }

@@ -1,7 +1,7 @@
 /* Telas de login e troca de senha — visual do protótipo: fundo preto,
    logo centralizada, textos de boas-vindas e campos em pílula. */
 
-body.tela-cheia { background: #000000; }
+body.tela-cheia { background: var(--cor-fundo); }
 
 .autenticacao {
   display: flex;
