@@ -1,8 +1,7 @@
 /* Estilos base do TudoNaMesa — identidade visual dos protótipos (telas-front).
-   Tema Pizzaria Artesanal / Forno à Lenha: paleta clara e aconchegante
-   (farinha rústica, terracota, manjericão) com modo escuro opcional
-   (carvão & forno à lenha) via [data-theme="dark"] em <html>, controlado
-   por assets/js/tema.js — veja variáveis abaixo em vez de cores soltas.
+   Dois temas: claro (vermelho + branco suave) e escuro (laranja + preto suave),
+   via [data-theme="dark"] em <html>, controlado por assets/js/tema.js.
+   Use as variáveis abaixo em vez de cores soltas.
    A CSP do Apache bloqueia <style> e style="" — todo estilo mora em arquivo. */
 @import url('/assets/fa/css/all.min.css');
 @import url('/assets/css/toast.css');
@@ -18,33 +17,59 @@
 :root {
   color-scheme: light;
 
-  /* Cores Temáticas de Pizzaria Tradicional (tema claro) */
-  --cor-fundo: #fbf7ee;            /* Farinha / massa crua aconchegante */
-  --cor-superficie: #ffffff;       /* Branco puro para cartões e áreas de foco */
-  --cor-superficie-2: #f2ece0;     /* Bege suave para cabeçalhos e painéis secundários */
-  --cor-borda: #e4d8c6;            /* Borda nítida em tom de trigo/areia */
-  --cor-borda-forte: #cfbfa7;      /* Borda de contraste */
+  /* Tema claro: branco suave (nunca #fff) com vermelho vivo nas ações */
+  --cor-fundo: #f5f2ee;            /* Fundo da página */
+  --cor-superficie: #fbf9f6;       /* Cartões, campos e cabeçalho */
+  --cor-superficie-2: #eee9e3;     /* Painéis secundários */
+  --cor-borda: #e0d9d1;            /* Borda sutil */
+  --cor-borda-forte: #c7bdb2;      /* Borda de contraste */
 
-  --cor-texto: #2a201a;            /* Marrom café expresso muito escuro (legibilidade alta) */
-  --cor-texto-suave: #6f5f52;      /* Tom amadeirado médio para descrições e legendas */
+  --cor-texto: #231917;            /* Texto principal */
+  --cor-texto-suave: #655852;      /* Descrições e legendas */
 
-  /* Cores de Acento (Molho de Tomate Rústico / Terracota / Forno à Lenha) */
-  --cor-destaque: #b33927;         /* Vermelho pomodoro artesanal profundo */
-  --cor-primaria: #b33927;         /* Botões e seleções principais */
-  --cor-primaria-clara: #c94632;   /* Estado hover simples */
-  --cor-primaria-escura: #942b1c;  /* Pressionado / ênfase */
+  /* Acento */
+  --cor-destaque: #cf1322;         /* Títulos e links */
+  --cor-primaria: #cf1322;         /* Botões e seleções principais */
+  --cor-primaria-clara: #b80f1d;   /* Hover (no claro escurece, para o texto manter contraste) */
+  --cor-primaria-escura: #9c0c18;  /* Pressionado / ênfase */
+  --cor-sobre-cor: #fbf9f6;        /* Texto sobre botões, toasts e demais fundos saturados */
 
-  /* Estados semafóricos de restaurante */
-  --cor-sucesso: #2d6a4f;          /* Verde manjericão fresco */
-  --cor-alerta: #b56717;           /* Caramelo / borda assada */
-  --cor-perigo: #a8201a;           /* Vermelho pimenta */
-  --cor-perigo-clara: #8c1b16;     /* Pressionado */
-  --cor-erro: #a8201a;
+  --cor-icone: #cf1322;            /* Ícones de atalho (PNG e fonte) */
+  --cor-icone-escura: #9c0c18;
+
+  /* Estados */
+  --cor-sucesso: #077a3b;
+  --cor-sucesso-escura: #066a33;   /* Hover */
+  --cor-alerta: #f59f00;           /* Âmbar vivo: como fundo, pede texto escuro */
+  --cor-alerta-escura: #e08e00;    /* Hover */
+  --cor-sobre-alerta: #231917;     /* Texto sobre o âmbar */
+  --cor-alerta-texto: #a84800;     /* Âmbar como texto: precisa ser mais escuro para ler */
+  --cor-perigo: #c70039;           /* Carmim vivo: não se confunde com o vermelho das ações */
+  --cor-perigo-clara: #a3002f;     /* Hover */
+  --cor-perigo-texto: #c70039;
+  --cor-sobre-perigo: #fbf9f6;     /* Texto sobre o carmim */
+  --cor-erro: #c70039;
+
+  /* Selos do tema claro (no escuro o fundo é transparente) */
+  --cor-selo-sucesso-fundo: #e3f3e9;
+  --cor-selo-sucesso-borda: #a9d9bc;
+  --cor-selo-alerta-fundo: #fbecd9;
+  --cor-selo-alerta-borda: #eccb9f;
+  --cor-selo-info-fundo: #fde5e6;
+  --cor-selo-info-borda: #f3b6ba;
+  --cor-selo-perigo-fundo: #f8e0e7;
+  --cor-selo-perigo-borda: #e5b1c0;
+
+  --cor-veu: rgba(35, 25, 23, 0.6);   /* Fundo atrás dos diálogos */
+  --cor-veu-tom: rgb(35, 25, 23);     /* O mesmo véu, para a faixa da barra da página */
+  --cor-veu-forca: 60%;
+  --cor-sombra: rgba(35, 25, 23, 0.4);
 
   /* Formas e espaçamento */
   --raio: 0.8rem;
   --raio-campo: 1.5rem;
   --raio-pilula: 999px;
+  --raio-barra: 1rem; /* Border radius para barra de scroll do navegador */
   --espaco: 1rem;
   --altura-cabecalho: 8rem;
 
@@ -52,29 +77,44 @@
   --fonte: 'Questrial', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
 }
 
-/* Modo Escuro (Dark Mode Pizzaria: Carvão & Forno à Lenha) */
+/* Tema escuro: preto suave (nunca #000) com laranja vivo nas ações */
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --cor-fundo: #1c1816;            /* Tom carvão profundo, quente e fosco */
-  --cor-superficie: #26211d;       /* Superfície de cartão em madeira escura */
-  --cor-superficie-2: #302a25;     /* Superfície secundária */
-  --cor-borda: #3d352e;            /* Borda sutil */
-  --cor-borda-forte: #52473e;      /* Borda de contraste */
+  --cor-fundo: #151210;            /* Fundo da página */
+  --cor-superficie: #1f1a17;       /* Cartões e cabeçalho */
+  --cor-superficie-2: #2a2420;     /* Campos e painéis secundários */
+  --cor-borda: #3a332d;            /* Borda sutil */
+  --cor-borda-forte: #544a41;      /* Borda de contraste */
 
-  --cor-texto: #f5ede4;            /* Texto claro e aconchegante */
-  --cor-texto-suave: #baa999;      /* Texto secundário acinzentado-quente */
+  --cor-texto: #f6efe7;
+  --cor-texto-suave: #bfb2a5;
 
-  --cor-destaque: #e05d43;         /* Terracota suave e nítido no escuro */
-  --cor-primaria: #e05d43;
-  --cor-primaria-clara: #eb745d;
-  --cor-primaria-escura: #c8482f;
+  --cor-destaque: #f47216;
+  --cor-primaria: #f47216;
+  --cor-primaria-clara: #ff8a3d;
+  --cor-primaria-escura: #d95f0a;
+  --cor-sobre-cor: #171210;        /* Sobre laranja, texto escuro: o claro ficaria em cerca de 3:1 */
 
-  --cor-sucesso: #40916c;
-  --cor-alerta: #d48b38;
-  --cor-perigo: #d94f47;
-  --cor-perigo-clara: #c4413b;
-  --cor-erro: #d94f47;
+  --cor-icone: #f47216;
+  --cor-icone-escura: #d95f0a;
+
+  --cor-sucesso: #1fc463;
+  --cor-sucesso-escura: #3fd47d;   /* Hover (no escuro clareia) */
+  --cor-alerta:  #ffb300;           /* Âmbar: não se confunde com o laranja das ações */
+  --cor-alerta-escura: #ffc233;
+  --cor-sobre-alerta: #171210;
+  --cor-alerta-texto: #ffb300;
+  --cor-perigo: #f0352b;
+  --cor-perigo-clara: #f6564d;
+  --cor-perigo-texto: #ff5a50;     /* O vermelho do fundo fica abaixo de 4,5:1 como texto */
+  --cor-sobre-perigo: #171210;
+  --cor-erro: #f0352b;
+
+  --cor-veu: rgba(21, 18, 16, 0.75);
+  --cor-veu-tom: rgb(21, 18, 16);
+  --cor-veu-forca: 75%;
+  --cor-sombra: rgba(21, 18, 16, 0.6);
 }
 
 /* Ajustes pontuais do modo escuro em componentes com cor literal */
@@ -92,9 +132,9 @@
 [data-theme="dark"] input:-webkit-autofill,
 [data-theme="dark"] input:-webkit-autofill:hover,
 [data-theme="dark"] input:-webkit-autofill:focus {
-  -webkit-box-shadow: 0 0 0 1000px #302a25 inset;
-  -webkit-text-fill-color: #f5ede4;
-  caret-color: #f5ede4;
+  -webkit-box-shadow: 0 0 0 1000px var(--cor-superficie-2) inset;
+  -webkit-text-fill-color: var(--cor-texto);
+  caret-color: var(--cor-texto);
 }
 
 [data-theme="dark"] .btn-secundario {
@@ -106,45 +146,14 @@
   background-color: var(--cor-borda);
 }
 
-/* Botões de estado mantêm a cor saturada no modo escuro, mesmo combinados
-   com .btn-secundario (a regra do hover abaixo tem especificidade maior,
-   por isso cada estado ganha um par base/hover próprio). */
-[data-theme="dark"] .btn-sucesso,
-[data-theme="dark"] .btn-secundario.btn-sucesso {
-  background-color: var(--cor-sucesso);
-  color: #ffffff;
-}
-[data-theme="dark"] .btn-sucesso:hover,
-[data-theme="dark"] .btn-secundario.btn-sucesso:hover {
-  background-color: #22533d;
-  color: #ffffff;
-}
-
-[data-theme="dark"] .btn-perigo,
-[data-theme="dark"] .btn-secundario.btn-perigo {
-  background-color: var(--cor-perigo);
-  color: #ffffff;
-}
-[data-theme="dark"] .btn-perigo:hover,
-[data-theme="dark"] .btn-secundario.btn-perigo:hover {
-  background-color: var(--cor-perigo-clara);
-  color: #ffffff;
-}
-
-[data-theme="dark"] .btn-alerta,
-[data-theme="dark"] .btn-secundario.btn-alerta {
-  background-color: var(--cor-alerta);
-  color: #ffffff;
-}
-[data-theme="dark"] .btn-alerta:hover,
-[data-theme="dark"] .btn-secundario.btn-alerta:hover {
-  background-color: #96621f;
-  color: #ffffff;
-}
-
-[data-theme="dark"] dialog::backdrop {
-  background-color: rgba(0, 0, 0, 0.75);
-}
+/* No escuro, .btn-secundario tem especificidade maior que .btn-sucesso etc.;
+   quando combinados no markup, a cor do estado precisa vencer. */
+[data-theme="dark"] .btn-secundario.btn-sucesso { background-color: var(--cor-sucesso); color: var(--cor-sobre-cor); }
+[data-theme="dark"] .btn-secundario.btn-sucesso:hover { background-color: var(--cor-sucesso-escura); color: var(--cor-sobre-cor); }
+[data-theme="dark"] .btn-secundario.btn-perigo { background-color: var(--cor-perigo); color: var(--cor-sobre-perigo); }
+[data-theme="dark"] .btn-secundario.btn-perigo:hover { background-color: var(--cor-perigo-clara); color: var(--cor-sobre-perigo); }
+[data-theme="dark"] .btn-secundario.btn-alerta { background-color: var(--cor-alerta); color: var(--cor-sobre-alerta); }
+[data-theme="dark"] .btn-secundario.btn-alerta:hover { background-color: var(--cor-alerta-escura); color: var(--cor-sobre-alerta); }
 
 /* Botão de tema flutuante para telas sem cabeçalho (abertura / login) */
 .botao-tema-flutuante {
@@ -155,11 +164,6 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-
-html {
-  scrollbar-width: thin;
-  scrollbar-color: var(--cor-borda-forte) var(--cor-fundo);
-}
 
 body {
   margin: 0;
@@ -184,6 +188,8 @@ a { color: var(--cor-destaque); text-decoration: none; }
 h1, h2, h3 { font-family: var(--fonte); font-weight: 400; }
 
 :focus-visible { outline: 2px solid var(--cor-destaque); outline-offset: 3px; }
+
+::selection { background: var(--cor-primaria); color: var(--cor-sobre-cor); }
 
 /* Esconde visualmente, mantém para leitores de tela */
 .sr-only {
@@ -343,7 +349,7 @@ a.card:focus-visible { border-color: var(--cor-destaque); }
 .filtros button.ativo {
   border-color: var(--cor-primaria);
   background: var(--cor-primaria);
-  color: #ffffff;
+  color: var(--cor-sobre-cor);
   font-weight: 700;
 }
 
@@ -357,7 +363,7 @@ a.card:focus-visible { border-color: var(--cor-destaque); }
   border: 0;
   border-radius: var(--raio-pilula);
   background: var(--cor-primaria);
-  color: #ffffff;
+  color: var(--cor-sobre-cor);
   font: inherit;
   font-weight: 600;
   line-height: 1.2;
@@ -377,14 +383,19 @@ a.card:focus-visible { border-color: var(--cor-destaque); }
 }
 .btn-secundario:hover { background: var(--cor-superficie-2); color: var(--cor-texto); }
 
-.btn-sucesso { background: var(--cor-sucesso); color: #ffffff; }
-.btn-sucesso:hover { background: #22533d; color: #ffffff; }
+.btn-sucesso { background: var(--cor-sucesso); color: var(--cor-sobre-cor); }
+.btn-sucesso:hover { background: var(--cor-sucesso-escura); color: var(--cor-sobre-cor); }
 
-.btn-perigo { background: var(--cor-perigo); color: #ffffff; }
-.btn-perigo:hover { background: var(--cor-perigo-clara); color: #ffffff; }
+.btn-perigo { background: var(--cor-perigo); color: var(--cor-sobre-perigo); }
+.btn-perigo:hover { background: var(--cor-perigo-clara); color: var(--cor-sobre-perigo); }
 
-.btn-alerta { background: var(--cor-alerta); color: #ffffff; }
-.btn-alerta:hover { background: #965310; color: #ffffff; }
+.btn-alerta { background: var(--cor-alerta); color: var(--cor-sobre-alerta); }
+.btn-alerta:hover { background: var(--cor-alerta-escura); color: var(--cor-sobre-alerta); }
+
+/* Combinados com .btn-secundario, a borda bege apagaria a cor do estado. */
+.btn-secundario.btn-sucesso,
+.btn-secundario.btn-perigo,
+.btn-secundario.btn-alerta { border-color: transparent; }
 
 /* Botões de estado podem ser combinados com .btn-secundario no markup;
    nessas combinações, a cor do estado vence (inclusive no hover e no
@@ -409,7 +420,7 @@ input, select, textarea {
   padding: 0.8rem 1rem;
   border: 1px solid var(--cor-borda-forte);
   border-radius: var(--raio-campo);
-  background: #ffffff;
+  background: var(--cor-superficie);
   color: var(--cor-texto);
   font: inherit;
   font-size: 1rem;
@@ -419,11 +430,11 @@ input:focus, select:focus, textarea:focus { border-color: var(--cor-destaque); }
 
 textarea { border-radius: var(--raio); resize: vertical; }
 
-/* Autofill do navegador não pode trocar o fundo branco do campo. */
+/* Autofill do navegador não pode trocar o fundo do campo. */
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus {
-  -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
+  -webkit-box-shadow: 0 0 0 1000px var(--cor-superficie) inset;
   -webkit-text-fill-color: var(--cor-texto);
   caret-color: var(--cor-texto);
 }
@@ -459,7 +470,7 @@ dialog {
   overflow-y: auto;
 }
 
-dialog::backdrop { background: rgba(42, 32, 26, 0.6); }
+dialog::backdrop { background: var(--cor-veu); }
 
 dialog h2 {
   margin: 0 0 1.5rem;
@@ -483,7 +494,7 @@ th, td { padding: 0.5rem; text-align: left; border-bottom: 1px solid var(--cor-b
 th { color: var(--cor-destaque); font-weight: 400; }
 
 /* Mensagens e selos */
-.erro { color: var(--cor-perigo); min-height: 1.5em; margin: 0 0 0.75rem; }
+.erro { color: var(--cor-perigo-texto); min-height: 1.5em; margin: 0 0 0.75rem; }
 .aviso { color: var(--cor-sucesso); min-height: 1.5em; margin: 0 0 0.75rem; }
 
 .selo {
@@ -494,14 +505,14 @@ th { color: var(--cor-destaque); font-weight: 400; }
   font-size: 0.8rem;
   font-weight: 600;
 }
-.selo-sucesso { color: var(--cor-sucesso); background-color: #eaf4ee; border-color: #b7dfcb; }
-.selo-alerta { color: var(--cor-alerta); background-color: #fbf3e6; border-color: #e8cfa7; }
-.selo-info { color: var(--cor-destaque); background-color: #faedea; border-color: #eec5be; }
-.selo-perigo { color: var(--cor-perigo); background-color: #fbebea; border-color: #eebfbd; }
+.selo-sucesso { color: var(--cor-sucesso); background-color: var(--cor-selo-sucesso-fundo); border-color: var(--cor-selo-sucesso-borda); }
+.selo-alerta { color: var(--cor-alerta-texto); background-color: var(--cor-selo-alerta-fundo); border-color: var(--cor-selo-alerta-borda); }
+.selo-info { color: var(--cor-destaque); background-color: var(--cor-selo-info-fundo); border-color: var(--cor-selo-info-borda); }
+.selo-perigo { color: var(--cor-perigo-texto); background-color: var(--cor-selo-perigo-fundo); border-color: var(--cor-selo-perigo-borda); }
 .selo-neutro { color: var(--cor-texto-suave); background-color: var(--cor-superficie-2); border-color: var(--cor-borda); }
 
 /* No modo escuro, os selos voltam ao visual com fundo transparente
-   (os fundos pastéis acima são pensados para o tema claro). */
+   (os fundos acima são pensados para o tema claro). */
 [data-theme="dark"] .selo-sucesso,
 [data-theme="dark"] .selo-alerta,
 [data-theme="dark"] .selo-info,
@@ -511,11 +522,56 @@ th { color: var(--cor-destaque); font-weight: 400; }
   border-color: currentColor;
 }
 
-/* Scrollbar do navegador, alinhada ao tema */
-::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-track { background: var(--cor-fundo); }
-::-webkit-scrollbar-thumb { background: var(--cor-borda-forte); border-radius: var(--raio-pilula); }
-::-webkit-scrollbar-thumb:hover { background: var(--cor-texto-suave); }
+/* Barra de rolagem na cor de destaque do tema (Chrome, Edge, Brave, Safari).
+   A borda transparente deixa uma folga em volta da pílula. */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner { background: var(--cor-fundo); }
+::-webkit-scrollbar-thumb {
+  background: var(--cor-primaria) padding-box;
+  border: 1px solid transparent;
+  border-radius: var(--raio-barra);
+}
+::-webkit-scrollbar-thumb:hover { background-color: var(--cor-primaria-clara); }
+::-webkit-scrollbar-thumb:active { background-color: var(--cor-primaria-escura); }
+
+/* O ::backdrop do diálogo não cobre a barra da página, e o Chromium não a repinta se
+   só a cor mudar. Com o diálogo aberto a barra sai, e o espaço dela (reservado pelo
+   gutter, para a tela não pular) recebe o véu. Só nas telas com cabeçalho: nas de
+   entrada, o gutter viraria uma faixa ao lado da foto de fundo. */
+:root:has(#cabecalho) { scrollbar-gutter: stable; }
+:root:has(dialog[open]) {
+  overflow: hidden;
+  background: color-mix(in srgb, var(--cor-veu-tom) var(--cor-veu-forca), var(--cor-fundo));
+}
+
+/* Nos diálogos, a barra nativa sai: o CSS não limita a altura dela. O indicador de
+   altura fixa é desenhado por assets/js/barra-modal.js, com o visual da barra da
+   página: 8px de largura, 1px de folga em cada lado da pílula e trilho sem cor. */
+dialog { scrollbar-width: none; }
+
+.barra-modal {
+  position: fixed;
+  width: 8px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.barra-modal-pilula {
+  width: 6px;
+  height: 96px;
+  margin-left: 1px;
+  border-radius: var(--raio-barra);
+  background: var(--cor-primaria);
+}
+.barra-modal-pilula:hover { background: var(--cor-primaria-clara); }
+.barra-modal-pilula:active { background: var(--cor-primaria-escura); }
+
+/* Firefox não tem os seletores acima. As propriedades padrão ficam só aqui porque,
+   no Chrome, usá-las desliga os ::-webkit-scrollbar. */
+@supports not selector(::-webkit-scrollbar) {
+  html { scrollbar-width: thin; scrollbar-color: var(--cor-primaria) var(--cor-fundo); }
+}
 
 /* Telas de entrada (landing, login, troca de senha): sem cabeçalho fixo */
 body.tela-cheia { padding-top: 0; }
@@ -524,7 +580,23 @@ body.tela-cheia { padding-top: 0; }
   :root { --altura-cabecalho: 5.5rem; }
   .app-header { padding: 0 1rem; }
   .cabecalho-usuario { display: none; }
-  .header-title { font-size: 1.5rem; }
+  /* Sem espaço para centralizar: o título entra no fluxo do flex, ocupa o que
+     sobra ao lado dos botões e quebra em até duas linhas, sem sobrepô-los. */
+  .header-title {
+    position: static;
+    transform: none;
+    flex: 1;
+    min-width: 0;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    font-size: 1.25rem;
+    line-height: 1.2;
+    text-align: left;
+    white-space: normal;
+  }
+  .cabecalho-acoes { flex: none; }
   .form-grid { grid-template-columns: 1fr; }
   .grade-mesas { max-width: 100%; }
   .linha-controles { flex-direction: column; align-items: stretch; }

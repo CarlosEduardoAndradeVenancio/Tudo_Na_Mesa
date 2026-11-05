@@ -20,8 +20,8 @@
   border: none;
   border-radius: var(--raio);
   padding: 0.75rem 1rem;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-  color: #fff;
+  box-shadow: 0 4px 12px var(--cor-sombra);
+  color: var(--cor-sobre-cor);
   font-size: 0.95rem;
   line-height: 1.4;
   pointer-events: auto;
@@ -30,10 +30,10 @@
 }
 
 /* Toast inteiro leva a cor do seu significado — vibrante, sólida, sem borda.
-   Texta fica em branco (ou escuro no caso do alerta, por contraste). */
+   O texto usa --cor-sobre-cor, que acompanha o tema. */
 .toast--erro    { background: var(--cor-erro); }
 .toast--sucesso { background: var(--cor-sucesso); }
-.toast--alerta  { background: var(--cor-alerta); color: #1b1b1b; }
+.toast--alerta  { background: var(--cor-alerta); color: var(--cor-sobre-alerta); }
 .toast--info    { background: var(--cor-primaria); }
 
 @keyframes toast-entrar {

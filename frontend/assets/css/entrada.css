@@ -8,7 +8,7 @@ body.entrada {
   justify-content: center;
   min-height: 100vh;
   background-image:
-    linear-gradient(rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.80)),
+    linear-gradient(rgba(21, 18, 16, 0.75), rgba(21, 18, 16, 0.8)),
     url('/assets/img/fundo-inicio.png');
   background-position: center;
   background-repeat: no-repeat;
@@ -28,7 +28,7 @@ body.entrada {
 
 .pagina-inicial h1 {
   margin: 0 0 0.8rem;
-  color: #f5ede4; /* claro nos dois temas: fica sempre sobre a foto escura */
+  color: #f6efe7; /* claro nos dois temas: fica sempre sobre a foto escura */
   font-size: clamp(1.4rem, 3.4vw, 2.2rem);
   line-height: 1.3;
 }
@@ -44,9 +44,9 @@ body.entrada {
   margin-top: 2.5rem;
   padding: 0.9rem 1.6rem;
   border-radius: var(--raio-campo);
-  background: var(--cor-primaria-escura);
-  color: #ffffff;
+  background: var(--cor-primaria);
+  color: var(--cor-sobre-cor);
   font-size: 1.05rem;
 }
 
-.pagina-inicial .botao:hover { background: var(--cor-primaria-clara); color: #ffffff; }
+.pagina-inicial .botao:hover { background: var(--cor-primaria-clara); color: var(--cor-sobre-cor); }

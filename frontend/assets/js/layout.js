@@ -3,6 +3,7 @@
 // em toda tela que chamar abrirTela().
 
 import { api } from '/assets/js/api.js';
+import '/assets/js/barra-modal.js';
 import { exigirLogin } from '/assets/js/guard.js';
 import { PAGINAS, TELAS } from '/assets/js/navegacao.js';
 import { criarBotaoTema } from '/assets/js/tema.js';

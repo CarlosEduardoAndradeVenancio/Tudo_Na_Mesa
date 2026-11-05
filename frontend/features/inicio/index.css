@@ -17,28 +17,26 @@
   text-align: center;
 }
 
-/* Os PNGs do protótipo são pretos; o filtro os pinta de terracota (#b33927).
+/* Os PNGs do protótipo são pretos; o filtro os pinta com --cor-icone (#cf1322).
    Vale só para as imagens PNG: os ícones de fonte (FA) usam `color`. */
 img.atalho-icone {
   width: 50%;
   max-width: 5rem;
   height: auto;
   margin-bottom: 0.75rem;
-  filter: brightness(0) saturate(100%) invert(54%) sepia(91%)
-          saturate(1437%) hue-rotate(-23deg) brightness(63%) contrast(102%);
+  filter: brightness(0) saturate(100%) invert(14%) sepia(100%) saturate(3172%) hue-rotate(346deg) brightness(100%) contrast(100%);
 }
 
-/* No modo escuro, a cor de referência é o terracota suave (#e05d43). */
+/* No modo escuro, a referência é o laranja de --cor-icone (#f47216). */
 [data-theme="dark"] img.atalho-icone {
-  filter: brightness(0) saturate(100%) invert(54%) sepia(91%)
-          saturate(1437%) hue-rotate(-21deg) brightness(75%) contrast(102%);
+  filter: brightness(0) saturate(100%) invert(44%) sepia(98%) saturate(1201%) hue-rotate(353deg) brightness(100%) contrast(92%);
 }
 
 i.atalho-icone {
   width: auto;
   margin-bottom: 0.75rem;
   font-size: 3rem;
-  color: var(--cor-primaria);
+  color: var(--cor-icone);
   filter: none;
 }
 
@@ -49,22 +47,20 @@ i.atalho-icone {
 
 .atalho p { margin-top: 0.35rem; }
 
-/* No hover, o PNG aprofunda para o terracota escuro (mesma cadeia,
-   menos brilho); os ícones FA aprofundam pela cor --cor-primaria-escura. */
+/* No hover, o PNG aprofunda para --cor-icone-escura; os ícones FA usam a
+   própria variável. Filtro não lê variável: mudou a cor, recalcule aqui. */
 a.atalho:hover img.atalho-icone,
 a.atalho:focus-visible img.atalho-icone {
-  filter: brightness(0) saturate(100%) invert(54%) sepia(91%)
-          saturate(1437%) hue-rotate(-23deg) brightness(48%) contrast(102%);
+  filter: brightness(0) saturate(100%) invert(8%) sepia(96%) saturate(5101%) hue-rotate(349deg) brightness(94%) contrast(97%);
 }
 
 [data-theme="dark"] a.atalho:hover img.atalho-icone,
 [data-theme="dark"] a.atalho:focus-visible img.atalho-icone {
-  filter: brightness(0) saturate(100%) invert(54%) sepia(91%)
-          saturate(1437%) hue-rotate(-21deg) brightness(59%) contrast(102%);
+  filter: brightness(0) saturate(100%) invert(37%) sepia(86%) saturate(2314%) hue-rotate(7deg) brightness(95%) contrast(92%);
 }
 
 a.atalho:hover i.atalho-icone,
-a.atalho:focus-visible i.atalho-icone { color: var(--cor-primaria-escura); }
+a.atalho:focus-visible i.atalho-icone { color: var(--cor-icone-escura); }
 
 /* O calendário das Reservas é o ícone de traço mais fino da grade;
    um tamanho um pouco maior equilibra a rectângulo visual dos demais. */

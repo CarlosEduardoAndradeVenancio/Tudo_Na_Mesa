@@ -70,12 +70,48 @@
 
 .card-funcionario .selo { align-self: flex-start; margin-top: 0.35rem; }
 
+/* CPF na edição: bloqueado para quem não é Administrador Master. */
+input[readonly] {
+  background-color: var(--cor-superficie-2);
+  color: var(--cor-texto-suave);
+  cursor: not-allowed;
+}
+
+/* No escuro, os campos editáveis já usam --cor-superficie-2. */
+[data-theme="dark"] input[readonly] { background-color: var(--cor-superficie); }
+
+.campo-dica {
+  margin: 0.35rem 0 0 1rem;
+  color: var(--cor-texto-suave);
+  font-size: 0.85rem;
+}
+
 .card-acoes {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
   margin-top: auto;
   padding-top: 0.9rem;
+}
+
+/* Botões de ação do card: âmbar e vermelho invertidos entre os temas.
+   As variáveis valem só aqui; toasts, selos e outras telas seguem o global.css. */
+.card-acoes {
+  --cor-alerta: #ffb300;
+  --cor-alerta-escura: #ffc233;
+  --cor-sobre-alerta: #171210;
+  --cor-perigo: #f0352b;
+  --cor-perigo-clara: #f6564d;
+  --cor-sobre-perigo: #fbf9f6;
+}
+
+[data-theme="dark"] .card-acoes {
+  --cor-alerta: #f59f00;
+  --cor-alerta-escura: #e08e00;
+  --cor-sobre-alerta: #231917;
+  --cor-perigo: #c70039;
+  --cor-perigo-clara: #a3002f;
+  --cor-sobre-perigo: #fbf9f6;
 }
 
 .lista-vazia {
