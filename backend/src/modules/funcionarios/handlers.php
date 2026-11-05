@@ -1,6 +1,7 @@
 <?php
 // Módulo funcionarios — handlers HTTP: leem a requisição, chamam regras e queries, devolvem JSON.
-// HU09 (cadastro com CPF único e funções em funcionario_funcoes; inativar em vez de apagar), HU12 (administrador redefine senha temporária: deve_trocar_senha = TRUE).
+// HU09 (cadastro com CPF único e funções em funcionario_funcoes; inativar em vez de apagar), HU12 (administrador master redefine senha temporária: deve_trocar_senha = TRUE).
+// O roteador deixa passar qualquer administrador; o que é só do master é conferido aqui.
 // Prefixo das funções: funcionarios_ (ex.: funcionarios_listar).
 
 declare(strict_types=1);
@@ -28,7 +29,10 @@ function funcionarios_cadastrar(array $params): void
     $nome      = trim(campo_texto($dados, 'nome'));
     $sobrenome = trim(campo_texto($dados, 'sobrenome'));
     $cpf       = autenticacao_normalizar_cpf(campo_texto($dados, 'cpf'));
-    $funcoes   = funcionarios_normalizar_funcoes(campo_lista($dados, 'funcoes'));
+    $funcoes   = funcionarios_preservar_master(
+        funcionarios_normalizar_funcoes(campo_lista($dados, 'funcoes')),
+        []
+    );
 
     $problema = funcionarios_validar_nome($nome, $sobrenome)
         ?? funcionarios_validar_cpf($cpf)
@@ -92,41 +96,61 @@ function funcionarios_atualizar(array $params): void
         erro(404, 'Funcionário não encontrado.');
     }
 
+    $funcoesLogado = usuario_logado()['funcoes'] ?? [];
+    if (!funcionarios_pode_editar($funcoesLogado, $funcionarioAtual['funcoes'])) {
+        erro(403, 'Só o Administrador Master pode editar o cadastro de um Administrador Master.');
+    }
+
+    $ehMaster = funcionarios_eh_master($funcoesLogado);
+
     // Só o administrador_master pode desativar um funcionário (HU09).
-    if ($ativo === false && !in_array('administrador_master', usuario_logado()['funcoes'] ?? [], true)) {
+    if ($ativo === false && !$ehMaster) {
         erro(403, 'Você não tem permissão para desativar funcionário.');
+    }
+
+    // Enviar o mesmo CPF não é alteração; mudá-lo é só para o administrador_master.
+    $cpf = array_key_exists('cpf', $dados)
+        ? autenticacao_normalizar_cpf(campo_texto($dados, 'cpf'))
+        : $funcionarioAtual['cpf'];
+    if ($cpf !== $funcionarioAtual['cpf'] && !$ehMaster) {
+        erro(403, 'Só o Administrador Master pode alterar o CPF.');
     }
 
     $nomeAtual = $nome !== '' ? $nome : $funcionarioAtual['nome'];
     $sobrenomeAtual = $sobrenome !== '' ? $sobrenome : $funcionarioAtual['sobrenome'];
-    $funcoesAtual = !empty($funcoes) ? $funcoes : $funcionarioAtual['funcoes'];
+    $funcoesAtual = funcionarios_preservar_master(
+        !empty($funcoes) ? $funcoes : $funcionarioAtual['funcoes'],
+        $funcionarioAtual['funcoes']
+    );
     $ativoAtual = $ativo !== null ? $ativo : (bool) $funcionarioAtual['ativo'];
 
     $problema = funcionarios_validar_nome($nomeAtual, $sobrenomeAtual)
+        ?? funcionarios_validar_cpf($cpf)
         ?? funcionarios_validar_funcoes($funcoesAtual);
     if ($problema !== null) {
         erro(422, $problema);
     }
 
-    // Um administrador master não pode retirar a função administrador_master de si mesmo.
-    $logado = usuario_logado();
-    if ($logado !== null && $logado['id'] === $id
-        && in_array('administrador_master', $logado['funcoes'], true)
-        && !in_array('administrador_master', $funcoesAtual, true)) {
-        erro(422, 'Níveis de privilégios mais alto que Administrador para este usuário.');
+    try {
+        funcionarios_salvar_atualizacao($id, [
+            'nome' => $nomeAtual,
+            'sobrenome' => $sobrenomeAtual,
+            'cpf' => $cpf,
+            'ativo' => $ativoAtual,
+            'funcoes' => $funcoesAtual,
+        ]);
+    } catch (PDOException $e) {
+        if (violou_restricao_unica($e, 'uq_funcionarios_cpf')) {
+            erro(409, 'CPF já cadastrado no sistema.');
+        }
+        throw $e;
     }
-
-    funcionarios_salvar_atualizacao($id, [
-        'nome' => $nomeAtual,
-        'sobrenome' => $sobrenomeAtual,
-        'ativo' => $ativoAtual,
-        'funcoes' => $funcoesAtual,
-    ]);
 
     resposta_json([
         'id_funcionario' => $id,
         'nome' => $nomeAtual,
         'sobrenome' => $sobrenomeAtual,
+        'cpf' => $cpf,
         'ativo' => $ativoAtual,
         'funcoes' => $funcoesAtual,
     ]);
@@ -134,6 +158,10 @@ function funcionarios_atualizar(array $params): void
 
 function funcionarios_redefinir_senha(array $params): void
 {
+    if (!funcionarios_eh_master(usuario_logado()['funcoes'] ?? [])) {
+        erro(403, 'Só o Administrador Master pode gerar uma nova senha temporária.');
+    }
+
     $id = (int) ($params['id'] ?? 0);
     if ($id <= 0) {
         erro(400, 'Identificador do funcionário inválido.');

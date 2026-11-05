@@ -186,6 +186,55 @@ verificar(
     static fn (): ?string => funcionarios_validar_funcoes(['garcom', 'gerente'])
 );
 
+// --- Administrador Master ---------------------------------------------------
+verificar(
+    'master: quem tem a função é reconhecido',
+    true,
+    static fn (): bool => funcionarios_eh_master(['caixa', 'administrador_master'])
+);
+
+verificar(
+    'master: administrador comum não é master',
+    false,
+    static fn (): bool => funcionarios_eh_master(['administrador'])
+);
+
+verificar(
+    'master: pedir a função não a concede',
+    ['administrador'],
+    static fn (): array => funcionarios_preservar_master(['administrador', 'administrador_master'], ['administrador'])
+);
+
+verificar(
+    'master: quem já tem a função não a perde',
+    ['administrador_master', 'garcom'],
+    static fn (): array => funcionarios_preservar_master(['garcom'], ['administrador_master'])
+);
+
+verificar(
+    'master: cadastro só com a função master fica sem funções',
+    [],
+    static fn (): array => funcionarios_preservar_master(['administrador_master'], [])
+);
+
+verificar(
+    'editar: administrador comum não edita o master',
+    false,
+    static fn (): bool => funcionarios_pode_editar(['administrador'], ['administrador_master'])
+);
+
+verificar(
+    'editar: administrador comum edita os demais',
+    true,
+    static fn (): bool => funcionarios_pode_editar(['administrador'], ['garcom'])
+);
+
+verificar(
+    'editar: master edita outro master',
+    true,
+    static fn (): bool => funcionarios_pode_editar(['administrador_master'], ['administrador_master'])
+);
+
 // --- Resumo -----------------------------------------------------------------
 echo "\n";
 echo $falhas === 0

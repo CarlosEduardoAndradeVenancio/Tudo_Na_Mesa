@@ -75,11 +75,12 @@ function funcionarios_salvar_atualizacao(int $idFuncionario, array $dados): void
     transacao(function () use ($idFuncionario, $dados) {
         executar(
             'UPDATE funcionarios
-                SET nome = ?, sobrenome = ?, ativo = ?
+                SET nome = ?, sobrenome = ?, cpf = ?, ativo = ?
               WHERE id_funcionario = ?',
             [
                 $dados['nome'],
                 $dados['sobrenome'],
+                $dados['cpf'],
                 (int) $dados['ativo'], // bool vinculado como string viraria '' e o banco rejeita (BOOL)
                 $idFuncionario,
             ]

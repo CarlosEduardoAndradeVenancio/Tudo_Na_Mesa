@@ -56,6 +56,32 @@ function funcionarios_normalizar_funcoes(array $funcoes): array
     return $funcoes;
 }
 
+/** Administrador Master: o único que altera CPF, gera nova senha temporária e desativa funcionário. */
+function funcionarios_eh_master(array $funcoes): bool
+{
+    return in_array('administrador_master', $funcoes, true);
+}
+
+/** O cadastro de um Administrador Master só pode ser editado por outro Administrador Master. */
+function funcionarios_pode_editar(array $funcoesLogado, array $funcoesAlvo): bool
+{
+    return !funcionarios_eh_master($funcoesAlvo) || funcionarios_eh_master($funcoesLogado);
+}
+
+/**
+ * A função administrador_master não muda pelo cadastro nem pela edição: quem pede não
+ * ganha e quem tem não perde. Sem isso, um administrador comum se promoveria a master.
+ */
+function funcionarios_preservar_master(array $pedidas, array $atuais): array
+{
+    $funcoes = array_values(array_filter($pedidas, static fn ($f) => $f !== 'administrador_master'));
+    if (funcionarios_eh_master($atuais)) {
+        $funcoes[] = 'administrador_master';
+    }
+    sort($funcoes);
+    return $funcoes;
+}
+
 /** Devolve a mensagem de erro, ou null se as funções são válidas. */
 function funcionarios_validar_funcoes(array $funcoes): ?string
 {

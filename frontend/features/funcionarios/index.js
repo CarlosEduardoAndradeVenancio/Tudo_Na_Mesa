@@ -60,7 +60,7 @@ function formatarCpf(cpf) {
   return cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
 }
 
-/** No card, o CPF aparece mascarado; só é revelado no diálogo de edição (readonly). */
+/** No card, o CPF aparece mascarado; só é revelado pelo olho ou no diálogo de edição. */
 function ocultarCpf(cpf) {
   return `***.${cpf.slice(3, 6)}.${cpf.slice(6, 9)}-**`;
 }
@@ -106,14 +106,17 @@ function mostrarLista(funcionarios, usuarioLogado) {
     const acoes = document.createElement('div');
     acoes.className = 'card-acoes';
 
-    const btnEditar = document.createElement('button');
-    btnEditar.innerHTML = '<i class="fas fa-edit" aria-hidden="true"></i>';
-    btnEditar.className = 'btn btn-secundario btn-redondo btn-alerta';
-    btnEditar.type = 'button';
-    btnEditar.title = 'Editar dados do funcionário';
-    btnEditar.setAttribute('aria-label', `Editar ${funcionario.nome} ${funcionario.sobrenome}`);
-    btnEditar.addEventListener('click', () => { carregarEdicao(funcionario); });
-    acoes.append(btnEditar);
+    // O cadastro do Administrador Master só é editado por outro master (o backend também confere).
+    if (ehMaster || !funcionario.funcoes.includes('administrador_master')) {
+      const btnEditar = document.createElement('button');
+      btnEditar.innerHTML = '<i class="fas fa-edit" aria-hidden="true"></i>';
+      btnEditar.className = 'btn btn-secundario btn-redondo btn-alerta';
+      btnEditar.type = 'button';
+      btnEditar.title = 'Editar dados do funcionário';
+      btnEditar.setAttribute('aria-label', `Editar ${funcionario.nome} ${funcionario.sobrenome}`);
+      btnEditar.addEventListener('click', () => { carregarEdicao(funcionario); });
+      acoes.append(btnEditar);
+    }
 
     if (ehMaster && (funcionario.id_funcionario !== proprioId)) {
       const btnToggle = document.createElement('button');
@@ -145,31 +148,33 @@ function mostrarLista(funcionarios, usuarioLogado) {
       acoes.append(btnToggle);
     }
 
-    const btnRedefinir = document.createElement('button');
-    btnRedefinir.innerHTML = '<i class="fas fa-key" aria-hidden="true"></i>';
-    btnRedefinir.className = 'btn btn-secundario btn-redondo btn-alerta';
-    btnRedefinir.type = 'button';
-    btnRedefinir.title = 'Gerar uma nova senha temporária';
-    btnRedefinir.setAttribute('aria-label', `Redefinir senha de ${funcionario.nome} ${funcionario.sobrenome}`);
-    btnRedefinir.addEventListener('click', async () => {
-      const nomeCompleto = `${funcionario.nome} ${funcionario.sobrenome}`;
-      const confirmado = await mostrarConfirmacao(
-        'Confirmar redefinição',
-        `Tem certeza que deseja gerar uma nova senha temporária para ${nomeCompleto}?`
-      );
-      if (!confirmado) return;
-      try {
-        const resultado = await api(`/funcionarios/${funcionario.id_funcionario}/redefinir-senha`, {
-          metodo: 'POST',
-        });
-        valorSenha.textContent = resultado.senha_temporaria;
-        blocoSenha.hidden = false;
-        toast_sucesso(`Senha temporária redefinida para ${funcionario.nome} ${funcionario.sobrenome}. Entregue a senha.`);
-      } catch (e) {
-        toast_erro('Erro ao redefinir senha: ' + e.message);
-      }
-    });
-    acoes.append(btnRedefinir);
+    if (ehMaster) {
+      const btnRedefinir = document.createElement('button');
+      btnRedefinir.innerHTML = '<i class="fas fa-key" aria-hidden="true"></i>';
+      btnRedefinir.className = 'btn btn-secundario btn-redondo btn-alerta';
+      btnRedefinir.type = 'button';
+      btnRedefinir.title = 'Gerar uma nova senha temporária';
+      btnRedefinir.setAttribute('aria-label', `Redefinir senha de ${funcionario.nome} ${funcionario.sobrenome}`);
+      btnRedefinir.addEventListener('click', async () => {
+        const nomeCompleto = `${funcionario.nome} ${funcionario.sobrenome}`;
+        const confirmado = await mostrarConfirmacao(
+          'Confirmar redefinição',
+          `Tem certeza que deseja gerar uma nova senha temporária para ${nomeCompleto}?`
+        );
+        if (!confirmado) return;
+        try {
+          const resultado = await api(`/funcionarios/${funcionario.id_funcionario}/redefinir-senha`, {
+            metodo: 'POST',
+          });
+          valorSenha.textContent = resultado.senha_temporaria;
+          blocoSenha.hidden = false;
+          toast_sucesso(`Senha temporária redefinida para ${funcionario.nome} ${funcionario.sobrenome}. Entregue a senha.`);
+        } catch (e) {
+          toast_erro('Erro ao redefinir senha: ' + e.message);
+        }
+      });
+      acoes.append(btnRedefinir);
+    }
 
     const dados = document.createElement('p');
     dados.className = 'card-dados';
@@ -363,7 +368,19 @@ if (campoCpfEdicao) {
   campoCpfEdicao.addEventListener('keydown', bloquearNaoDigito);
 }
 
+const ehMasterLogado = (usuario.funcoes || []).includes('administrador_master');
+let funcionarioEmEdicao = null;
+
+// O HTML já vem bloqueado: só o Administrador Master libera o CPF (o backend também confere).
+if (ehMasterLogado) {
+  campoCpfEdicao.readOnly = false;
+  campoCpfEdicao.setAttribute('aria-describedby', 'edit-cpf-aviso-login');
+  document.getElementById('edit-cpf-bloqueado').hidden = true;
+  document.getElementById('edit-cpf-aviso-login').hidden = false;
+}
+
 function carregarEdicao(funcionario) {
+  funcionarioEmEdicao = funcionario;
   if (erroEdicao) erroEdicao.textContent = '';
   document.getElementById('edit-id').value = funcionario.id_funcionario;
   document.getElementById('edit-nome').value = funcionario.nome;
@@ -395,7 +412,9 @@ formEditar.addEventListener('submit', async (evento) => {
     .map(cb => cb.value);
   const ativo = document.getElementById('edit-ativo').checked;
 
-  if (funcoes.length === 0) {
+  // O Administrador Master não tem caixinha: a função dele é mantida pelo backend.
+  const alvoEhMaster = funcionarioEmEdicao.funcoes.includes('administrador_master');
+  if (funcoes.length === 0 && !alvoEhMaster) {
     if (erroEdicao) erroEdicao.textContent = 'Selecione pelo menos uma função.';
     return;
   }
@@ -403,7 +422,9 @@ formEditar.addEventListener('submit', async (evento) => {
   try {
     await api(`/funcionarios/${id}`, {
       metodo: 'PUT',
-      corpo: { nome, sobrenome, funcoes, ativo },
+      corpo: ehMasterLogado
+        ? { nome, sobrenome, cpf: campoCpfEdicao.value, funcoes, ativo }
+        : { nome, sobrenome, funcoes, ativo },
     });
     dialogEditar.close();
     formEditar.reset();

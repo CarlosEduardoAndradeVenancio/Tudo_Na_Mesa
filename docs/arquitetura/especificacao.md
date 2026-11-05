@@ -26,6 +26,8 @@ Um funcionário pode ter várias funções; as permissões são a **soma** delas
 | Fila da cozinha e mudar status do pedido | | | ✔ | ✔ |
 | Pagamento e histórico financeiro | | ✔ | | ✔ |
 
+**Só o Administrador Master** altera o CPF de um funcionário, gera nova senha temporária, desativa funcionário e edita o cadastro de outro Administrador Master. A função `administrador_master` não é concedida nem retirada pela API. Como o roteador deixa passar qualquer administrador, essas regras são conferidas nos handlers de `funcionarios`.
+
 A permissão é declarada em cada linha de `backend/src/routes.php` e checada pelo roteador. A mesma regra, para esconder telas, está em `TELAS` (`frontend/assets/js/navegacao.js`); **as duas precisam andar juntas**.
 
 ## 2. API
@@ -171,6 +173,7 @@ Segue o plano de sprints da documentação; cada etapa entrega algo que já roda
 | 7 | **Comanda de balcão** é um tipo só (online e retirada) | RF08, CA09 ("Balcão" ou "Mesa online") | Separar os dois tipos |
 | 8 | **Comanda pode ser cancelada** com motivo | — (não previsto) | Não permitir |
 | 9 | **Status do pedido** como na seção 3.1, com os nomes do RF06 | RF06, CA06 | Nomes do protótipo da cozinha ("Não iniciado", "Em andamento", "Finalizado") |
+| 10 | **Só o Administrador Master redefine senha e altera CPF** | HU12 e UC08 citam "administrador" | Qualquer administrador redefine senha (como na documentação) |
 
 ## 8. Pontos em aberto
 

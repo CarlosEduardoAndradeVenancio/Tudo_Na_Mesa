@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Funcionários — TudoNaMesa</title>
-  <link rel="icon" href="/assets/img/icone.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/assets/img/favicon.png" type="image/png" sizes="192x192">
   <link rel="stylesheet" href="/assets/css/global.css">
   <link rel="stylesheet" href="/features/funcionarios/index.css">
 </head>
@@ -91,7 +92,14 @@
         <div class="campo-grupo largo">
           <label for="edit-cpf">CPF</label>
           <input name="cpf" id="edit-cpf" inputmode="numeric" maxlength="14"
-                 placeholder="000.000.000-00" readonly autocomplete="off" title="O CPF não pode ser alterado no sistema.">
+                 placeholder="000.000.000-00" readonly autocomplete="off" aria-describedby="edit-cpf-bloqueado">
+          <p id="edit-cpf-bloqueado" class="campo-dica">
+            <i class="fas fa-lock" aria-hidden="true"></i>
+            Só o Administrador Master pode alterar o CPF.
+          </p>
+          <p id="edit-cpf-aviso-login" class="campo-dica" hidden>
+            O CPF é usado no login: ao alterar, o funcionário passa a entrar com o novo número.
+          </p>
         </div>
 
         <fieldset class="funcoes largo">
