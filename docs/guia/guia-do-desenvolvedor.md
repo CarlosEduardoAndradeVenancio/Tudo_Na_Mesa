@@ -817,7 +817,8 @@ Resultados obtidos ao testar este exemplo:
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mesas — TudoNaMesa</title>
-  <link rel="icon" href="/assets/img/icone.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/assets/img/favicon.png" type="image/png" sizes="192x192">
   <link rel="stylesheet" href="/assets/css/global.css">
   <link rel="stylesheet" href="/features/mesas/index.css">
 </head>

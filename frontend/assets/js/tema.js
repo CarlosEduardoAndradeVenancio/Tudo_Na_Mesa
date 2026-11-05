@@ -8,8 +8,8 @@ export function obterTemaAtual() {
   if (salvo === 'dark' || salvo === 'light') {
     return salvo;
   }
-  // Padrão: claro (pizzaria tradicional)
-  return 'light';
+  // Padrão: escuro
+  return 'dark';
 }
 
 export function aplicarTema(tema) {
@@ -22,7 +22,10 @@ export function aplicarTema(tema) {
   // Atualiza as imagens de logo se existirem na tela
   const logos = document.querySelectorAll('img.logo');
   for (const img of logos) {
-    img.src = tema === 'dark' ? '/assets/img/logo-escuro.png' : '/assets/img/logo-claro.png';
+    // data-logo-claro: telas cujo fundo é sempre escuro (abertura) pedem a versão de texto claro.
+    img.src = tema === 'dark'
+      ? '/assets/img/logo-escuro.png'
+      : (img.dataset.logoClaro ?? '/assets/img/logo-vermelha.png');
   }
 
   localStorage.setItem(CHAVE_TEMA, tema);

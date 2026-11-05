@@ -2,6 +2,7 @@
 import { api } from '/assets/js/api.js';
 import { exigirLogin } from '/assets/js/guard.js';
 import { PAGINAS } from '/assets/js/navegacao.js';
+import '/assets/js/tema.js'; // aplica o tema e a logo desta tela
 import { toast_erro } from '/assets/js/toast.js';
 import { adicionarOlhoSenha } from '/features/autenticacao/campo-senha.js';
 
