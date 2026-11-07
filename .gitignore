@@ -18,3 +18,8 @@ site/
 
 # Artefatos do navegador de teste (podem conter senhas e CPFs)
 .playwright-mcp/
+
+# Página local de teste visual do frontend
+teste-visual.css
+teste-visual.html
+teste-visual.js
