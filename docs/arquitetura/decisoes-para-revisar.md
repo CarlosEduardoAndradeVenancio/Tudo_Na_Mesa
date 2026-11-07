@@ -25,10 +25,10 @@ O commit `91e43cd` (`refactor(banco): simplifica o schema V2`) mudou o banco, ma
 
 | # | O que foi feito | Por quê | Alternativa | Status |
 | --- | --- | --- | --- | --- |
-| G1 | Push direto na `dev`, sem PR, da HU13 (`0f4253c`). | Pedido explícito ("commit push dev"). | PR revisado por outro membro, como diz `fluxo-de-desenvolvimento.md`. | pendente |
+| G1 | Push direto na `dev`, sem PR, da HU13 (`0f4253c`) e depois das HU02, HU04 e HU05. | Pedido explícito ("commit push dev"). | PR revisado por outro membro, como diz `fluxo-de-desenvolvimento.md`. | pendente |
 | G2 | A mudança em `layout.js` (tirar o nome do funcionário do cabeçalho) foi para um commit separado (`4f59a06`). | Não misturar com a HU13. | Ir junto. | pendente |
-| G3 | As branches estão empilhadas: `feature/cardapio-gestao` (HU02) → `feature/comandas-abertura` (HU04) → `feature/pedidos-anotacao` (HU05). Nenhuma está na `dev`. | Cada passo usa o anterior. | Um PR por branch, na ordem, ou juntar tudo na `dev` de uma vez. | pendente |
-| G4 | `docs/prototipos-telas/` continua fora do git. | Não foi pedido versionar. | Commitar as imagens (`docs(...)`). | pendente |
+| G3 | As branches empilhadas `feature/cardapio-gestao` (HU02) → `feature/comandas-abertura` (HU04) → `feature/pedidos-anotacao` (HU05) entraram na `dev` por fast-forward, sem PR. | Pedido explícito ("commit push dev"). | Um PR por branch, na ordem. | pendente |
+| G4 | `docs/prototipos-telas/` foi versionado em commit próprio (`docs(estrutura)`), a pedido. | Pedido explícito. | — | ok |
 | G5 | O navegador guarda versões antigas de `layout.js` e `navegacao.js` (o Apache não manda `Cache-Control`). Durante o desenvolvimento é preciso recarregar com Ctrl+Shift+R. | Nada foi alterado ainda. | `Header set Cache-Control "no-cache"` para `/assets` e `/features` no Apache (`docker/`). | pendente |
 
 ## HU13 — Mesas
