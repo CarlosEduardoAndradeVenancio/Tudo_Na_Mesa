@@ -12,12 +12,11 @@ $GLOBALS['rotas'] = [];
  * Registra uma rota. Usado em src/routes.php.
  *   rota('GET', '/comandas/{id}', 'comandas_buscar', ['garcom', 'caixa']);
  * O handler é o NOME de uma função e recebe os parâmetros da URL: ['id' => '12'].
- * $liberadaComSenhaTemporaria: só para as rotas que quem ainda não trocou a senha pode usar.
  */
-function rota(string $metodo, string $caminho, string $handler, ?array $funcoes, bool $liberadaComSenhaTemporaria = false): void
+function rota(string $metodo, string $caminho, string $handler, ?array $funcoes): void
 {
     $regex = '#^' . preg_replace('#\{(\w+)\}#', '(?P<$1>[^/]+)', $caminho) . '$#';
-    $GLOBALS['rotas'][] = compact('metodo', 'regex', 'handler', 'funcoes', 'liberadaComSenhaTemporaria');
+    $GLOBALS['rotas'][] = compact('metodo', 'regex', 'handler', 'funcoes');
 }
 
 function despachar(): void
@@ -34,7 +33,7 @@ function despachar(): void
         if ($r['metodo'] !== $metodo) {
             continue;
         }
-        exigir_acesso($r['funcoes'], $r['liberadaComSenhaTemporaria']);
+        exigir_acesso($r['funcoes']);
         $params = array_filter($m, 'is_string', ARRAY_FILTER_USE_KEY);
         ($r['handler'])($params);
         return;

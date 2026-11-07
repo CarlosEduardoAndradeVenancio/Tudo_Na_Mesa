@@ -610,3 +610,35 @@ body.tela-cheia { padding-top: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* Campo de senha com botão de olho (campo-senha.js): login e cadastro de funcionários. */
+.campo-senha { position: relative; }
+
+.campo-senha input {
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 3rem;
+}
+
+.campo-senha .botao-senha {
+  position: absolute;
+  top: 50%;
+  right: 0.9rem;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: none;
+  border-radius: var(--raio);
+  background: transparent;
+  color: var(--cor-texto-suave);
+  font-size: 1rem;
+  line-height: 1; /* o <i> é inline e herdaria 1.5 do body, desalinhando o glifo */
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.campo-senha .botao-senha:hover { color: var(--cor-destaque); }

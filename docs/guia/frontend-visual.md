@@ -25,7 +25,7 @@
 | Arquivo | O que faz |
 | --- | --- |
 | `frontend/index.html` | Landing com logo, frase de efeito e botão "Acessar sistema". |
-| `frontend/index.js` | Consulta `/autenticacao/me`; com sessão, vai para o início ou para a troca de senha; sem sessão, permanece na abertura. |
+| `frontend/index.js` | Consulta `/autenticacao/me`; com sessão, vai para o início; sem sessão, permanece na abertura. |
 | `frontend/assets/css/entrada.css` | Fundo com `fundo-inicio.png`, sobreposição escura e tipografia do protótipo. |
 
 A consulta de sessão usa a opção nova `naoRedirecionar` de `api()`, para não
@@ -69,9 +69,8 @@ via `::backdrop`), mantendo foco e fechamento por `Esc`.
 | Tela | Estado |
 | --- | --- |
 | `autenticacao/login.html` | Logo, boas-vindas, campos em pílula; comportamento, guard e máscara de CPF preservados. |
-| `autenticacao/trocar-senha.html` | Mesmo visual, mantendo a troca obrigatória. |
 | `inicio/` | Grade de cards com ícones e descrição, filtrada por permissão (CA01). |
-| `funcionarios/` | Tabela virou grade de cards com filtros ativos/inativos, diálogos de cadastro/edição, confirmação e bloco de senha temporária. Toda a lógica da HU09/HU12 foi mantida. |
+| `funcionarios/` | Tabela virou grade de cards com filtros ativos/inativos, diálogos de cadastro/edição, confirmação e campos de senha. Toda a lógica da HU09/HU12 foi mantida. |
 | `cardapio/` | Cards de item com categoria dinâmica, preço e selo de adicional; leitura pela API. |
 | `mesas/` | Grade de mesas com filtros livre/reservada/ocupada e dados de exemplo. |
 | `comandas/` | Cards ordenados por mesa + cliente, busca por número e criação em memória. |
@@ -132,7 +131,6 @@ protótipo não tinha imagem própria para ela.
 | Mesa com status editável | Situação somente leitura | RF10: a situação é calculada pela view `vw_situacao_mesas`. |
 | Comanda com tipo `RETIRADA` | Só `mesa` e `balcao` | Decisão 7 da especificação: um único tipo de balcão. |
 | Campo "Número da comanda" | Número gerado pelo sistema | Decisão 7: o número é o `id_comanda`; evita duplicidade. |
-| Senha digitada no cadastro de funcionário | Só senha temporária exibida uma vez | HU12/RNF03: a senha é gerada pelo servidor. |
 | Status "Não iniciado/Em andamento/Finalizado" | `pendente/em_preparo/pronto/entregue` | Decisão 9: nomes do RF06. |
 | Dados em `localStorage` | Dados em memória | Evita parecer persistência real e não suja o navegador. |
 | CSS/JS inline e `onclick` | Arquivos externos e `addEventListener` | CSP do Apache. |
@@ -172,8 +170,8 @@ docker compose up -d --build
 Checklist manual:
 
 - [ ] Landing sem sessão mostra o botão; com sessão, redireciona.
-- [ ] Login, guard, troca de senha e logout continuam funcionando.
-- [ ] Funcionários: cadastrar, editar, filtrar ativos/inativos, redefinir senha.
+- [ ] Login, guard e logout continuam funcionando.
+- [ ] Funcionários: cadastrar com senha, editar (CPF e senha), filtrar ativos/inativos, inativar.
 - [ ] Cardápio: categorias e itens vindos da API.
 - [ ] Mesas, comandas e cozinha: dados de exemplo, filtros e busca.
 - [ ] Cozinha: status só avança, nunca volta.

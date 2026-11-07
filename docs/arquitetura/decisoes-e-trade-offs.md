@@ -327,7 +327,7 @@ No MariaDB, a mesma garantia exige transação + `SELECT ... FOR UPDATE` no PHP 
 | Código na tela | Uma linha (`erro.textContent = e.message`) | Um dicionário de mensagens |
 | Mensagens consistentes entre telas | ✅ Vêm de um lugar | ✅ |
 | Vários idiomas | ❌ | ✅ |
-| Front reagir a um erro específico | Precisa de `codigo` (já existe para `TROCA_SENHA_OBRIGATORIA`) | Natural |
+| Front reagir a um erro específico | Precisa de `codigo` no corpo do erro | Natural |
 | Quem decide o texto que o usuário vê | O backend | O frontend |
 
 **Quando rever:** só se precisarmos de outro idioma. O campo `codigo` já permite casos específicos sem mudar o padrão.

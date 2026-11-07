@@ -16,7 +16,7 @@ Um funcionário pode ter várias funções; as permissões são a **soma** delas
 | --- | :-: | :-: | :-: | :-: |
 | Consultar cardápio | ✔ | ✔ | ✔ | ✔ |
 | Gerir cardápio, categorias e adicionais | | | | ✔ |
-| Gerir funcionários / redefinir senha | | | | ✔ |
+| Gerir funcionários (inclusive CPF, senha e inativação) | | | | ✔ |
 | Cadastrar e inativar mesas | | | | ✔ |
 | Ver situação das mesas | ✔ | ✔ | | ✔ |
 | Registrar e consultar reservas | | ✔ | | ✔ |
@@ -26,7 +26,7 @@ Um funcionário pode ter várias funções; as permissões são a **soma** delas
 | Fila da cozinha e mudar status do pedido | | | ✔ | ✔ |
 | Pagamento e histórico financeiro | | ✔ | | ✔ |
 
-**Só o Administrador Master** altera o CPF de um funcionário, gera nova senha temporária, desativa funcionário e edita o cadastro de outro Administrador Master. A função `administrador_master` não é concedida nem retirada pela API. Como o roteador deixa passar qualquer administrador, essas regras são conferidas nos handlers de `funcionarios`.
+Qualquer **administrador** cadastra funcionários escolhendo a senha deles, edita os dados (inclusive CPF e senha) e inativa ou reativa o acesso. Ninguém inativa o próprio cadastro (conferido no handler de `funcionarios`).
 
 A permissão é declarada em cada linha de `backend/src/routes.php` e checada pelo roteador. A mesma regra, para esconder telas, está em `TELAS` (`frontend/assets/js/navegacao.js`); **as duas precisam andar juntas**.
 
@@ -36,13 +36,13 @@ A permissão é declarada em cada linha de `backend/src/routes.php` e checada pe
 
 - Base: `/api`. Corpo e resposta em JSON (`Content-Type: application/json`).
 - Sucesso: os dados (`{"itens": [...]}`), com 200 (ou 201 ao criar).
-- Erro: `{"erro": "mensagem legível em português"}`, às vezes com `"codigo"` para o frontend reagir (ex.: `TROCA_SENHA_OBRIGATORIA`).
+- Erro: `{"erro": "mensagem legível em português"}`, às vezes com `"codigo"` para o frontend reagir a um caso específico.
 
 | Status | Quando |
 | --- | --- |
 | 400 | Requisição malformada (JSON inválido, campo com tipo errado) |
 | 401 | Sem login ou sessão expirada |
-| 403 | Sem permissão, ou senha temporária ainda não trocada |
+| 403 | Sem permissão |
 | 404 / 405 | Rota inexistente / método não aceito na rota |
 | 409 | Conflito com o estado atual (reserva sobreposta, CPF já cadastrado, mesa ocupada) |
 | 422 | Regra de negócio violada ou campo inválido (ex.: senha curta, pedido já pronto — RN06) |
@@ -58,10 +58,10 @@ Marcados ✔ já estão implementados na base; o resto é o roteiro dos módulos
 | Módulo | Método e rota | Acesso | HU |
 | --- | --- | --- | --- |
 | sistema | `GET /saude` ✔ | pública | — |
-| autenticacao | `POST /autenticacao/login` ✔ · `POST /autenticacao/logout` ✔ · `GET /autenticacao/me` ✔ · `POST /autenticacao/trocar-senha` ✔ | — | HU01, HU12 |
+| autenticacao | `POST /autenticacao/login` ✔ · `POST /autenticacao/logout` ✔ · `GET /autenticacao/me` ✔ | — | HU01 |
 | cardapio | `GET /cardapio` ✔ | logado | HU02 |
 | cardapio | `POST /cardapio/itens` · `PUT /cardapio/itens/{id}` · `POST /cardapio/categorias` · `PUT /cardapio/categorias/{id}` · `PUT /cardapio/itens/{id}/adicionais` | adm | HU02 |
-| funcionarios | `GET /funcionarios` · `POST /funcionarios` · `PUT /funcionarios/{id}` · `POST /funcionarios/{id}/redefinir-senha` | adm | HU09, HU12 |
+| funcionarios | `GET /funcionarios` · `POST /funcionarios` · `PUT /funcionarios/{id}` (dados, CPF, senha e `ativo`) | adm | HU09, HU12 |
 | mesas | `GET /mesas` (com situação) | garçom, caixa | RF10 |
 | mesas | `POST /mesas` · `PUT /mesas/{id}` | adm | HU13 |
 | reservas | `GET /reservas?data=` · `POST /reservas` · `POST /reservas/{id}/cancelar` | caixa | HU03 |
@@ -107,7 +107,7 @@ erDiagram
 | **Cancelar comanda** | `status = 'cancelada'` com `motivo_cancelamento` e funcionário (`CHECK`); só se não houver pedido ativo (a definir na regra). |
 | **Transferência** (RF13, CA13) | Só para mesa ativa; muda `id_mesa` da comanda. A situação das duas mesas se recalcula sozinha (view). |
 | **Inativar em vez de apagar** | Funcionário, item, categoria e mesa têm `ativo`/`ativa`; nada é apagado (UC07 FA01). |
-| **Senhas** (RNF03) | Só `password_hash()`. Cadastro e redefinição pelo administrador criam senha temporária (`deve_trocar_senha = TRUE`); a API bloqueia tudo até a troca. |
+| **Senhas** (RNF03) | Só `password_hash()`, mínimo de 8 caracteres. O administrador escolhe a senha no cadastro e pode trocá-la na edição; não há senha temporária nem troca obrigatória no primeiro acesso. |
 
 ### 3.1 Status do pedido
 
@@ -123,7 +123,7 @@ Reservas não têm tela própria: a HU03 é feita pela tela `mesas/`, que chama 
 
 | Tela (`features/`) | Quem abre | HU |
 | --- | --- | --- |
-| `autenticacao/login.html` · `trocar-senha.html` ✔ | todos | HU01, HU12 |
+| `autenticacao/login.html` ✔ | todos | HU01 |
 | `inicio/` ✔ — menu com as telas permitidas (CA01) | logado | HU01 |
 | `cardapio/` ✔ (leitura) | logado | HU02 |
 | `comandas/` · `pedidos/` | garçom, caixa | HU04, HU05, HU07, HU10, HU14 |
@@ -154,7 +154,7 @@ Segue o plano de sprints da documentação; cada etapa entrega algo que já roda
 | 4 | `reservas`: `data`+`horario_inicio` viram `inicio_em`/`fim_em` (DATETIME); ganha `status`, `telefone_cliente`, `criado_em` | RN05 precisa de início e término; cancelar reserva sem apagar; reserva que passa da meia-noite |
 | 5 | `reser_mesa` vira `reserva_mesas` com chave composta | Mesma associação N:N, sem id artificial |
 | 6 | Nova `funcionario_funcoes`; `funcionarios` perde `funcao` e `id_gerente` | RN02/CA08: várias funções; ninguém usa o gerente |
-| 7 | `funcionarios`: ganha `sobrenome`, `deve_trocar_senha`, `ativo`, datas; `cpf` vira `CHAR(11)` só com dígitos; `senha` vira `senha_hash` | CA08 (nome e sobrenome), login por CPF sem duplicar com/sem máscara, HU12, inativar |
+| 7 | `funcionarios`: ganha `sobrenome`, `ativo`, datas; `cpf` vira `CHAR(11)` só com dígitos; `senha` vira `senha_hash` | CA08 (nome e sobrenome), login por CPF sem duplicar com/sem máscara, HU12, inativar |
 | 8 | Nova `categorias`; `itens_cardapio` troca o texto da categoria por `id_categoria` e ganha `tipo` (produto/adicional), `ativo`; descrição obrigatória | RF02 (categorias gerenciáveis), CA02, inativar em vez de apagar |
 | 9 | Nova `item_adicionais_permitidos` | RF02: vincular adicionais aos produtos |
 | 10 | `pedidos_itens` vira `pedido_itens`: ganha `nome_item` e `cancelado`; nova `pedido_item_adicionais` | RN03 (nome também é histórico), cancelar item sem apagar (CA05), adicionais por item (HU05) |
@@ -174,13 +174,13 @@ Segue o plano de sprints da documentação; cada etapa entrega algo que já roda
 | 7 | **Comanda de balcão** é um tipo só (online e retirada) | RF08, CA09 ("Balcão" ou "Mesa online") | Separar os dois tipos |
 | 8 | **Comanda pode ser cancelada** com motivo | — (não previsto) | Não permitir |
 | 9 | **Status do pedido** como na seção 3.1, com os nomes do RF06 | RF06, CA06 | Nomes do protótipo da cozinha ("Não iniciado", "Em andamento", "Finalizado") |
-| 10 | **Só o Administrador Master redefine senha e altera CPF** | HU12 e UC08 citam "administrador" | Qualquer administrador redefine senha (como na documentação) |
+| 10 | **Senha escolhida pelo administrador**, no cadastro e na edição, sem troca obrigatória | HU12 e UC08 citam "administrador" | Senha temporária gerada pelo sistema e trocada pelo funcionário no primeiro acesso |
 
 ## 8. Pontos em aberto
 
 ### 8.1 A decidir
 
-- **HU12 — recuperação de senha:** a documentação aceita "aprovação do administrador" **ou** "código/link por e-mail/telefone" (UC08). A base suporta a primeira (o administrador gera uma senha temporária). Para o código seria preciso guardar e-mail/telefone e ter envio de e-mail.
+- **HU12 — recuperação de senha:** a documentação aceita "aprovação do administrador" **ou** "código/link por e-mail/telefone" (UC08). A base suporta a primeira (o administrador define uma nova senha na edição do funcionário). Para o código seria preciso guardar e-mail/telefone e ter envio de e-mail.
 - **RN06 — exceção:** como o administrador/caixa autoriza alterar um pedido já pronto? (perfil + motivo no histórico?)
 - **Cozinha cancelando pedido** (UC06 FA01: falta de ingrediente): permitir, com motivo?
 - **Item esgotado** (UC03 FA01): usar `ativo = FALSE` ou criar um `disponivel` separado, para esgotar só naquele dia?

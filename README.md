@@ -71,7 +71,7 @@ cp .env.example .env          # ajuste as senhas
 docker compose up --build
 ```
 
-Acesse <http://localhost:8090> e entre com o CPF `000.000.000-00` e a senha `admin123` (a troca de senha é obrigatória no primeiro acesso).
+Acesse <http://localhost:8090> e entre com o CPF `000.000.000-00` e a senha `admin123`.
 Usuários de teste de cada função, comandos do dia a dia e problemas comuns estão em **[docs/comecando/como-rodar.md](docs/comecando/como-rodar.md)**.
 
 ## 🤖 Uso de Inteligência Artificial

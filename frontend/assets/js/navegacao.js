@@ -4,7 +4,6 @@
 
 export const PAGINAS = {
   login: '/features/autenticacao/login.html',
-  trocarSenha: '/features/autenticacao/trocar-senha.html',
   inicio: '/features/inicio/',
 };
 
@@ -29,7 +28,6 @@ export function caminhoDaTela(chave) {
 export function podeAcessar(usuario, funcoes) {
   return funcoes.length === 0
     || usuario.funcoes.includes('administrador')
-    || usuario.funcoes.includes('administrador_master')
     || funcoes.some((f) => usuario.funcoes.includes(f));
 }
 

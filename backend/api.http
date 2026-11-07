@@ -4,22 +4,17 @@
 # entre as requisições. A porta padrão é 8090; ajuste @base se mudou WEB_PORT.
 #
 # Funcionários do seed:
-#   administrador  00000000000  admin123   (troca obrigatória no primeiro acesso)
+#   administrador  00000000000  admin123
 #   caixa          22222222222  senha123
-#
-# As rotas /funcionarios ainda não estão implementadas na base. Os exemplos
-# documentam o contrato de docs/guia/plano-funcionarios.md e responderão 404
-# até a HU09 entrar.
 
 @base = http://localhost:8090/api
 @cpfAdmin = 00000000000
 @senhaAdmin = admin123
-@senhaAdminNova = adminNova123
 @cpfCaixa = 22222222222
 @senhaCaixa = senha123
 
 ### 1. Login: caixa (200)
-# Devolve id, nome, sobrenome, funcoes e deve_trocar_senha.
+# Devolve id, nome, sobrenome e funcoes.
 POST {{base}}/autenticacao/login
 Content-Type: application/json
 
@@ -49,10 +44,7 @@ POST {{base}}/autenticacao/logout
 # {"erro": "É necessário fazer login."}
 GET {{base}}/cardapio
 
-### 2. Troca de senha: primeiro acesso do administrador
-# No banco recém-criado o administrador está com deve_trocar_senha = TRUE e só
-# pode acessar login/logout/me/trocar-senha; as demais rotas respondem 403 com
-# codigo TROCA_SENHA_OBRIGATORIA.
+### 2. Login: administrador (200)
 POST {{base}}/autenticacao/login
 Content-Type: application/json
 
@@ -61,50 +53,20 @@ Content-Type: application/json
   "senha": "{{senhaAdmin}}"
 }
 
-### 2.1 Senha atual incorreta (422)
-# {"erro": "Senha atual incorreta."} — continua logado; só a senha foi errada.
-POST {{base}}/autenticacao/trocar-senha
-Content-Type: application/json
-
-{
-  "senha_atual": "senha-errada",
-  "senha_nova": "{{senhaAdminNova}}"
-}
-
-### 2.2 Troca válida (200)
-# {"ok": true} — deve_trocar_senha passa a FALSE.
-POST {{base}}/autenticacao/trocar-senha
-Content-Type: application/json
-
-{
-  "senha_atual": "{{senhaAdmin}}",
-  "senha_nova": "{{senhaAdminNova}}"
-}
-
-### 2.3 Volta à senha do seed (200)
-# Mantém o arquivo repetível: o próximo login do administrador usa admin123 de novo.
-POST {{base}}/autenticacao/trocar-senha
-Content-Type: application/json
-
-{
-  "senha_atual": "{{senhaAdminNova}}",
-  "senha_nova": "{{senhaAdmin}}"
-}
-
 ### 3. Cardápio (200)
 # {"itens": [...]} — itens ativos de categorias ativas; preço como número.
 GET {{base}}/cardapio
 
 ### 4. Funcionários (somente administrador)
-# ATENÇÃO: rotas ainda não implementadas na base (ver cabeçalho).
 
 ### 4.1 Listar (200)
 # {"funcionarios": [...]} — não devolve senha nem hash.
 GET {{base}}/funcionarios
 
 ### 4.2 Cadastrar (201)
-# Devolve {"id_funcionario": ..., "senha_temporaria": "..."} uma única vez.
+# {"id_funcionario": ...} — a senha é escolhida pelo administrador (mínimo de 8 caracteres).
 # O CPF abaixo é 9 + timestamp (11 dígitos) para não colidir entre execuções.
+# @name cadastro
 POST {{base}}/funcionarios
 Content-Type: application/json
 
@@ -112,7 +74,35 @@ Content-Type: application/json
   "nome": "Fulano",
   "sobrenome": "Teste",
   "cpf": "9{{$timestamp}}",
+  "senha": "senhaFulano1",
   "funcoes": ["garcom", "caixa"]
+}
+
+### 4.2.1 Editar CPF e senha (200)
+# Senha em branco ou ausente mantém a atual; "ativo": false inativa (menos o próprio cadastro: 422).
+PUT {{base}}/funcionarios/{{cadastro.response.body.id_funcionario}}
+Content-Type: application/json
+
+{
+  "nome": "Fulano",
+  "sobrenome": "Teste",
+  "cpf": "8{{$timestamp}}",
+  "senha": "outraSenha2",
+  "funcoes": ["garcom"],
+  "ativo": true
+}
+
+### 4.2.2 Senha curta (422)
+# {"erro": "A senha deve ter pelo menos 8 caracteres."}
+POST {{base}}/funcionarios
+Content-Type: application/json
+
+{
+  "nome": "Fulano",
+  "sobrenome": "Teste",
+  "cpf": "98765432100",
+  "senha": "1234567",
+  "funcoes": ["garcom"]
 }
 
 ### 4.3 CPF já cadastrado (409)
@@ -124,6 +114,7 @@ Content-Type: application/json
   "nome": "Outro",
   "sobrenome": "Teste",
   "cpf": "{{cpfCaixa}}",
+  "senha": "senha12345",
   "funcoes": ["caixa"]
 }
 
@@ -136,6 +127,7 @@ Content-Type: application/json
   "nome": "Fulano",
   "sobrenome": "Teste",
   "cpf": "123",
+  "senha": "senha12345",
   "funcoes": ["garcom"]
 }
 
@@ -148,6 +140,7 @@ Content-Type: application/json
   "nome": "Fulano",
   "sobrenome": "Teste",
   "cpf": "98765432100",
+  "senha": "senha12345",
   "funcoes": []
 }
 

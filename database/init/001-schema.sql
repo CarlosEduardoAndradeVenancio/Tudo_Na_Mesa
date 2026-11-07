@@ -21,7 +21,6 @@ CREATE TABLE funcionarios (
     sobrenome         VARCHAR(100) NOT NULL,
     cpf               CHAR(11)     NOT NULL,                -- só dígitos; é o login (UC01)
     senha_hash        VARCHAR(255) NOT NULL,                -- password_hash(), nunca a senha pura
-    deve_trocar_senha BOOLEAN      NOT NULL DEFAULT FALSE,  -- TRUE após cadastro/redefinição pelo administrador
     ativo             BOOLEAN      NOT NULL DEFAULT TRUE,
     criado_em         DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     atualizado_em     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -32,7 +31,7 @@ CREATE TABLE funcionarios (
 -- Um funcionário pode acumular funções; as permissões são a soma delas (RN02).
 CREATE TABLE funcionario_funcoes (
     id_funcionario INT UNSIGNED NOT NULL,
-    funcao         ENUM('garcom', 'caixa', 'cozinha', 'administrador', 'administrador_master') NOT NULL,
+    funcao         ENUM('garcom', 'caixa', 'cozinha', 'administrador') NOT NULL,
     PRIMARY KEY (id_funcionario, funcao),
     CONSTRAINT fk_funcionario_funcoes_funcionario
         FOREIGN KEY (id_funcionario) REFERENCES funcionarios (id_funcionario)

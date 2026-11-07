@@ -44,11 +44,11 @@ form.addEventListener('submit', async (evento) => {
 
   const dados = new FormData(form);
   try {
-    const usuario = await api('/autenticacao/login', {
+    await api('/autenticacao/login', {
       metodo: 'POST',
       corpo: { cpf: dados.get('cpf'), senha: dados.get('senha') },
     });
-    location.replace(usuario.deve_trocar_senha ? PAGINAS.trocarSenha : PAGINAS.inicio);
+    location.replace(PAGINAS.inicio);
   } catch (e) {
     toast_erro(e.message);
     botao.disabled = false;

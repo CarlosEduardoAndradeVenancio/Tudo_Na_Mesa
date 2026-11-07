@@ -61,12 +61,9 @@ Pessoa cadastrada que opera o sistema enquanto estiver ativa. Entra com CPF e se
 _Evitar_: Usuário, colaborador
 
 **Função**:
-Papel que define o que o funcionário pode fazer: Garçom, Caixa, Cozinha, Administrador ou Administrador Master. Um funcionário pode acumular funções; as permissões são a soma delas.
+Papel que define o que o funcionário pode fazer: Garçom, Caixa, Cozinha ou Administrador. Um funcionário pode acumular funções; as permissões são a soma delas.
 _Evitar_: Perfil, cargo, login
 
-**Senha temporária**:
-Senha gerada no cadastro pelo administrador ou na redefinição pelo Administrador Master. Precisa ser trocada no primeiro acesso.
-_Evitar_: Senha padrão
 
 ## Cardápio e pagamento
 

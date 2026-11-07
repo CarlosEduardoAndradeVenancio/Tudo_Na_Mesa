@@ -98,7 +98,7 @@ Por que separar `rules.php`: funções que só recebem argumentos e devolvem uma
 
 1. O Apache manda tudo de `/api/*` para `backend/public/index.php` (`FallbackResource`).
 2. `bootstrap.php` carrega o núcleo, todos os módulos (`glob`) e a tabela de rotas.
-3. `despachar()` encontra a rota e chama `exigir_acesso()`: 401 sem login, 403 sem permissão ou com senha temporária, 404/405 automáticos.
+3. `despachar()` encontra a rota e chama `exigir_acesso()`: 401 sem login, 403 sem permissão, 404/405 automáticos.
 4. O handler só cuida do caso feliz e dos erros de negócio (`erro(422, '...')`, `erro(409, '...')`).
 5. Qualquer exceção ou warning não tratado vira um 500 genérico; o detalhe vai para `docker compose logs -f app`.
 
@@ -106,13 +106,12 @@ Por que separar `rules.php`: funções que só recebem argumentos e devolvem uma
 
 - A sessão guarda só o `id_funcionario`. A cada requisição, `usuario_logado()` relê nome, funções e `ativo` no banco: inativar alguém ou mudar suas funções vale na hora.
 - A checagem de permissão acontece **só no roteador**, a partir da linha de `routes.php`. Isso é o que protege as rotas (RNF03); a proteção do frontend apenas melhora a experiência.
-- Com `deve_trocar_senha`, a API só libera as rotas marcadas com `liberadaComSenhaTemporaria: true` (me, logout, trocar senha).
 
 ## 5. Frontend
 
 - **Uma tela = uma pasta** em `frontend/features/<tela>/`. Todo `index.js` começa com `const usuario = await abrirTela('<tela>');`, que confere login e permissão e monta o cabeçalho.
 - **Quem pode abrir cada tela** fica em um lugar só: `TELAS`, em `assets/js/navegacao.js`. A tela inicial monta o menu a partir dele.
-- Falar com a API **só** por `api()`: trata JSON, erros (`ErroApi`), sessão expirada (vai ao login) e senha temporária (vai à troca de senha).
+- Falar com a API **só** por `api()`: trata JSON, erros (`ErroApi`), sessão expirada (vai ao login).
 - Dados frescos: `iniciarPolling(funcao, 3000)`, que pausa com a aba escondida.
 - **Nunca** use `innerHTML` com dados da API ou do usuário: use `textContent` / `createElement` (XSS).
 - **Nada de** `<script>` ou `style=""` inline: a CSP do Apache bloqueia.
@@ -134,8 +133,8 @@ Credenciais ficam em `.env` (fora do Git); o compose recusa subir sem elas. Pass
 - **SQL:** sempre prepared statements (`?`), nunca concatenar valores. `EMULATE_PREPARES` desligado.
 - **Transações:** `transacao()` em operações com mais de uma escrita; `SELECT ... FOR UPDATE` nas checagens de disponibilidade (reserva, transferência).
 - **Dinheiro:** `DECIMAL(10,2)` no banco e totais somados no SQL; `float` só para exibir.
-- **Senhas:** `password_hash()`/`password_verify()`; mensagem única "CPF ou senha inválidos"; tempo de resposta igual para CPF existente ou não; troca obrigatória da senha temporária, checada na API.
-- **Sessão:** `session_regenerate_id(true)` no login e na troca de senha; cookie `HttpOnly`, `SameSite=Strict` e `Secure` quando houver HTTPS; `session.use_strict_mode`.
+- **Senhas:** `password_hash()`/`password_verify()`; mensagem única "CPF ou senha inválidos"; tempo de resposta igual para CPF existente ou não; senha definida pelo administrador (mínimo de 8 caracteres).
+- **Sessão:** `session_regenerate_id(true)` no login; cookie `HttpOnly`, `SameSite=Strict` e `Secure` quando houver HTTPS; `session.use_strict_mode`.
 - **Entrada:** validar no backend (o `required` do HTML não basta); `campo_texto()` recusa tipos errados com 400.
 - **Saída:** `textContent` no front; JSON com `Cache-Control: no-store` no back.
 - **Erros:** detalhe no log, mensagem genérica para o cliente; `display_errors` desligado.

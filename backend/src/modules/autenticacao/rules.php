@@ -38,20 +38,17 @@ function autenticacao_senha_confere(string $senha, ?string $hash): bool
     return $hash !== null && $confere;
 }
 
-/** Gera o hash a ser gravado. Também será usado pelo módulo funcionarios (senha temporária). */
+/** Gera o hash a ser gravado. Usado pelo módulo funcionarios no cadastro e na edição. */
 function autenticacao_gerar_hash(string $senha): string
 {
     return password_hash($senha, PASSWORD_DEFAULT);
 }
 
-/** Devolve a mensagem de erro, ou null se a nova senha é aceitável. */
-function autenticacao_validar_nova_senha(string $nova, string $atual): ?string
+/** Devolve a mensagem de erro, ou null se a senha escolhida pelo administrador é aceitável. */
+function autenticacao_validar_senha(string $senha): ?string
 {
-    if (mb_strlen($nova) < AUTENTICACAO_TAMANHO_MINIMO_SENHA) {
+    if (mb_strlen($senha) < AUTENTICACAO_TAMANHO_MINIMO_SENHA) {
         return 'A senha deve ter pelo menos ' . AUTENTICACAO_TAMANHO_MINIMO_SENHA . ' caracteres.';
-    }
-    if ($nova === $atual) {
-        return 'A nova senha deve ser diferente da atual.';
     }
     return null;
 }

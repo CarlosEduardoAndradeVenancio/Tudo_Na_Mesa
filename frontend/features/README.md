@@ -19,7 +19,7 @@ features/<tela>/
   começando por `abrirTela()`.
 
 - **Quem pode abrir** cada tela fica em `/assets/js/navegacao.js` (`TELAS`), espelhando as rotas da API.
-- Falar com a API **só** por `api()` (`/assets/js/api.js`): trata JSON, erros (`ErroApi`), sessão expirada e senha temporária.
+- Falar com a API **só** por `api()` (`/assets/js/api.js`): trata JSON, erros (`ErroApi`), e sessão expirada.
 - Telas que precisam de dados frescos (cozinha, mesas) usam `iniciarPolling(funcao, 3000)` de `/assets/js/polling.js`.
 - **Nunca** use `innerHTML` com dados da API ou do usuário: use `textContent` / `createElement` (evita XSS).
 - **Nada de** `<script>` ou `style=""` inline: a política de segurança (CSP) do Apache bloqueia. Use arquivos `.js` e `.css`.

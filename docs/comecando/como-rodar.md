@@ -44,7 +44,7 @@ O login é o **CPF** (com ou sem pontuação):
 
 | Função | CPF | Senha |
 | --- | --- | --- |
-| Administrador | 000.000.000-00 | `admin123` (pede troca no primeiro acesso) |
+| Administrador | 000.000.000-00 | `admin123` |
 | Garçom | 111.111.111-11 | `senha123` |
 | Caixa | 222.222.222-22 | `senha123` |
 | Cozinha | 333.333.333-33 | `senha123` |

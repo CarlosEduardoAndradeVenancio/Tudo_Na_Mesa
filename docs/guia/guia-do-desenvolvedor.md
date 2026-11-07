@@ -229,7 +229,7 @@ sequenceDiagram
 
 | Função | Uso |
 | --- | --- |
-| `usuario_logado()` | `['id', 'nome', 'sobrenome', 'funcoes', 'deve_trocar_senha']` ou `null` |
+| `usuario_logado()` | `['id', 'nome', 'sobrenome', 'funcoes']` ou `null` |
 | `usuario_tem_funcao($usuario, ['caixa'])` | Para regras que mudam conforme a função **dentro** de uma rota |
 
 ### 4.3 As três camadas de um módulo
@@ -329,7 +329,7 @@ sequenceDiagram
     API->>DB: busca por CPF (ativo)
     API->>API: password_verify()
     API->>API: session_regenerate_id() + guarda só o id
-    API-->>T: 200 {id, nome, funcoes, deve_trocar_senha} + cookie
+    API-->>T: 200 {id, nome, sobrenome, funcoes} + cookie
     Note over T,API: Nas próximas requisições, o navegador envia o cookie sozinho
     T->>API: GET /cardapio
     API->>DB: relê nome, funções e ativo pelo id da sessão
@@ -339,7 +339,7 @@ sequenceDiagram
 Detalhes importantes:
 
 - A sessão guarda **só o id do funcionário**. Os dados são relidos do banco a cada requisição. Assim, se o administrador **inativar** alguém ou **mudar suas funções**, isso vale **imediatamente**, sem esperar o logout.
-- **Senha temporária:** quem tem `deve_trocar_senha` recebe `403` com `"codigo": "TROCA_SENHA_OBRIGATORIA"` em qualquer rota, exceto as marcadas com `liberadaComSenhaTemporaria: true` (me, logout e trocar senha). O bloqueio está na **API**, e não só na tela.
+- **Senha:** escolhida pelo administrador no cadastro do funcionário e alterável por ele na edição (mínimo de 8 caracteres). Não há troca obrigatória no primeiro acesso.
 - **Mensagem única** "CPF ou senha inválidos" para CPF inexistente e para senha errada, e o tempo de resposta é o mesmo nos dois casos. Isso impede descobrir quais CPFs estão cadastrados.
 - O PHP **tranca a sessão** enquanto uma requisição a usa: duas requisições do **mesmo** navegador rodam uma de cada vez. Na prática isso não atrapalha, mas explica por que testar concorrência exige sessões diferentes (seção 9).
 
@@ -424,7 +424,7 @@ O menu da tela inicial é montado a partir desse objeto: cada funcionário vê s
 
 | Arquivo | Para que serve |
 | --- | --- |
-| `api.js` | `api(caminho, { metodo, corpo })`. Única forma de chamar o backend. Erros viram `ErroApi` (`.message`, `.status`, `.codigo`). 401 → vai para o login; senha temporária → vai para a troca de senha |
+| `api.js` | `api(caminho, { metodo, corpo })`. Única forma de chamar o backend. Erros viram `ErroApi` (`.message`, `.status`, `.codigo`). 401 → vai para o login |
 | `navegacao.js` | `TELAS` (quem abre cada tela), `PAGINAS` (login, início...), `podeAcessar()`, `redirecionar()` |
 | `guard.js` | `exigirLogin(funcoes)`: confere login e função via `/autenticacao/me` |
 | `layout.js` | `abrirTela('chave')`: guard + título da aba + cabeçalho com nome e botão Sair |
@@ -587,7 +587,6 @@ Prioridade: **inativa > ocupada > reservada > livre**. Transferir uma comanda (R
 | **Clickjacking** | `X-Frame-Options: DENY`, `frame-ancestors 'none'` | `000-default.conf` |
 | **Vazamento de detalhes internos** | `display_errors` desligado; erros só no log | `php.ini`, `bootstrap.php` |
 | **Funcionário demitido continuar usando** | Funcionário relido do banco a cada requisição | `usuario_logado()` |
-| **Usar senha temporária indefinidamente** | API bloqueia tudo até a troca | `exigir_acesso()` |
 | **Reserva duplicada por concorrência** | Transação + `SELECT ... FOR UPDATE` | seção 9 |
 | **Dados pessoais** (LGPD, RNF06) | Dados fictícios no seed; `.env` fora do Git | `.gitignore`, seed |
 
@@ -785,9 +784,9 @@ function mesas_editar(array $params): void
 ### Passo 5 — Testar a API antes de fazer a tela
 
 ```bash
-# login como administrador (depois de trocar a senha temporária)
+# login como administrador
 curl -c /tmp/a -X POST -H 'Content-Type: application/json' \
-     -d '{"cpf":"00000000000","senha":"SUA_NOVA_SENHA"}' localhost:8090/api/autenticacao/login
+     -d '{"cpf":"00000000000","senha":"admin123"}' localhost:8090/api/autenticacao/login
 
 curl -b /tmp/a -X POST -H 'Content-Type: application/json' -d '{"numero":7,"capacidade":4}' localhost:8090/api/mesas
 ```
@@ -1105,7 +1104,6 @@ main  ←── PR ao fim da sprint ── dev ←── PR revisado ── feat
 | `Call to undefined function mesas_xxx()` no log | Nome da função errado ou arquivo fora de `modules/<modulo>/` | Confira o prefixo e o nome do arquivo |
 | `404 Rota não encontrada` | Faltou a linha em `routes.php`, ou o método/caminho estão diferentes | Compare com a chamada no front (aba Rede) |
 | `405 Método não permitido` | A rota existe com outro método (GET × POST) | Ajuste o `metodo` no `api()` |
-| `403 Troque sua senha temporária` | Usuário com `deve_trocar_senha` | Troque a senha (o front redireciona sozinho) |
 | A tela volta para o início | A função do usuário não está em `TELAS` da tela | Ajuste `navegacao.js` (e confira `routes.php`) |
 | O botão "não faz nada" e não dá erro | Script inline ou `onclick` bloqueado pela CSP | Console (F12); mova para o `.js` com `addEventListener` |
 | A tela fica em "Carregando…" | Erro de JavaScript (import com caminho errado, por exemplo) | Console (F12) |

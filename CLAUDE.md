@@ -26,7 +26,7 @@ curl localhost:8090/api/saude      # health check (also pings the DB)
 ```
 
 - `frontend/` and `backend/` are bind-mounted: code edits need no rebuild. Changes under `docker/` need `--build`. `database/init/*.sql` only run when the volume is first created.
-- Seed logins (CPF + password): admin `00000000000`/`admin123` (forced password change), garçom `11111111111`, caixa `22222222222`, cozinha `33333333333`, all `senha123`.
+- Seed logins (CPF + password): admin `00000000000`/`admin123`, garçom `11111111111`, caixa `22222222222`, cozinha `33333333333`, all `senha123`.
 - No automated tests or CI yet; validation is manual against the CAs. Syntax check: `php -l <file>` (or `docker compose exec app php -l <file>`). JS: `node --check` on a copy with `.mjs` extension (files use top-level `await`).
 - Query the DB: `docker compose exec db mariadb -u"$DB_USER" -p"$DB_PASSWORD" "$DB_NAME"`.
 
@@ -39,7 +39,7 @@ Single Apache container serves `frontend/` at `/` and the API at `/api` (same or
 `public/index.php` → `src/bootstrap.php` (installs error/exception handlers, loads `core/*`, then **globs every `modules/*/*.php`**, then `routes.php`) → `sessao_iniciar()` → `despachar()` in `core/router.php`.
 
 - **All endpoints and their permissions live in `src/routes.php`**: `rota('POST', '/comandas', 'comandas_abrir', ['garcom', 'caixa'])`. Access is `PUBLICA` (null), `LOGADO` ([]) or a list of funções; `administrador` always passes. The router alone returns 401/403/404/405 and checks permission before calling the handler; handlers never re-check roles. URL params (`{id}`) arrive as the handler's `array $params`.
-- Users with `deve_trocar_senha` get `403` with `codigo: TROCA_SENHA_OBRIGATORIA` on every route except those registered with `liberadaComSenhaTemporaria: true`.
+- Passwords are chosen by the administrador when creating or editing a funcionário (min. 8 chars, `autenticacao_validar_senha`); there is no temporary password or self-service password change.
 - The session stores only `id_funcionario`. `usuario_logado()` (core/auth.php) reloads name/funções/ativo from the DB once per request by calling `autenticacao_buscar_usuario()` from the `autenticacao` module, so deactivation or role changes take effect immediately.
 - Because module files are auto-loaded with `require_once` in arbitrary order, they must **only declare functions/constants** (no top-level code). There are no namespaces, so **every function is prefixed with its module name** (`reservas_tem_conflito`).
 - Per module: `handlers.php` (HTTP in/out; no SQL), `rules.php` (pure decisions from arguments; no HTTP, no SQL), `queries.php` (SQL only, via `consultar`/`consultar_um`/`executar`/`transacao` from `core/db.php`). Cross-module calls go to the other module's rules, never its SQL. `cardapio` and `autenticacao` are the implemented reference modules; the others are stubs whose header comments list the HUs/rules to implement.
@@ -53,7 +53,7 @@ Multi-page, ES modules, no bundler. Each screen is `frontend/features/<tela>/ind
 
 - **Who can open each screen is declared once in `TELAS` (`assets/js/navegacao.js`)**; it must mirror `routes.php`. The `inicio` menu is generated from it.
 - Every screen script starts with `const usuario = await abrirTela('<tela>')` (`assets/js/layout.js`), which checks login/role via `/autenticacao/me` and builds the header.
-- All API calls go through `api()` (`assets/js/api.js`), which throws `ErroApi` and redirects on 401 or `TROCA_SENHA_OBRIGATORIA`. `redirecionar()` returns a never-resolving promise so code after it doesn't run.
+- All API calls go through `api()` (`assets/js/api.js`), which throws `ErroApi` and redirects to the login on 401. `redirecionar()` returns a never-resolving promise so code after it doesn't run.
 - Live screens (cozinha, mesas) use `iniciarPolling(fn, 3000)` from `assets/js/polling.js` (polling instead of SSE/WebSocket, ADR 0006).
 - Apache sends a strict CSP (`default-src 'self'`): **no inline `<script>` or `style=""`**. Render API data with `textContent`/`createElement`, never `innerHTML`. Use absolute paths (`/assets/js/api.js`). Colors come from CSS variables in `assets/css/global.css` (dark + orange theme from the prototypes).
 - `features/cardapio/index.js` is the model for read screens; `features/autenticacao/login.js` for forms.

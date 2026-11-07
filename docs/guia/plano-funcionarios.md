@@ -1,5 +1,12 @@
 # Plano de execução — HU09: cadastro de funcionários pelo administrador
 
+!!! warning "Documento histórico"
+    Este plano descreve a primeira versão da HU09. Depois dela, a senha temporária
+    gerada pelo servidor, a troca obrigatória no primeiro acesso e a função
+    Administrador Master foram removidas: hoje o administrador escolhe a senha no
+    cadastro e pode alterá-la (assim como o CPF) na edição. Veja a
+    [especificação](../arquitetura/especificacao.md).
+
 > Documento de apoio para implementação. Siga os passos na ordem; cada etapa
 > indica o arquivo, o que fazer e por quê. A fonte de verdade continua sendo a
 > [especificação](../arquitetura/especificacao.md) e o
