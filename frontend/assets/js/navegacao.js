@@ -9,11 +9,12 @@ export const PAGINAS = {
 
 // Chave = pasta em /features/. funcoes vazio = qualquer funcionário logado. O administrador acessa tudo.
 // menu: false = não aparece na tela inicial (é aberta a partir de outra tela).
+// voltarPara: destino do botão voltar (padrão: início).
 // imagem: ícone em /assets/img; icone: classe do Font Awesome (quando não há imagem).
 export const TELAS = {
   inicio:       { titulo: 'Início',       descricao: '',                                   funcoes: [],                  menu: false, voltar: false },
   comandas:     { titulo: 'Comandas',     descricao: 'Abrir e acompanhar comandas',        funcoes: ['garcom', 'caixa'], imagem: '/assets/img/order.png' },
-  pedidos:      { titulo: 'Pedidos',      descricao: 'Anotar e editar pedidos',            funcoes: ['garcom', 'caixa'], menu: false, imagem: '/assets/img/order.png' },
+  pedidos:      { titulo: 'Comanda',      descricao: 'Detalhe da comanda e seus pedidos',  funcoes: ['garcom', 'caixa'], menu: false, voltarPara: '/features/comandas/', imagem: '/assets/img/order.png' },
   mesas:        { titulo: 'Mesas',        descricao: 'Mesas livres, ocupadas e reservadas', funcoes: ['garcom', 'caixa'], imagem: '/assets/img/dining-table.png' },
   cozinha:      { titulo: 'Cozinha',      descricao: 'Fila de pedidos e status',           funcoes: ['cozinha'],         imagem: '/assets/img/chef.png' },
   pagamentos:   { titulo: 'Pagamentos',   descricao: 'Fechar comandas e histórico',        funcoes: ['caixa'],           imagem: '/assets/img/save-money.png' },

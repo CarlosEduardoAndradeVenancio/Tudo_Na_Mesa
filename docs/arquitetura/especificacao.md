@@ -65,7 +65,9 @@ Marcados ✔ já estão implementados na base; o resto é o roteiro dos módulos
 | mesas | `GET /mesas` ✔ (com situação) | garçom, caixa | RF10 |
 | mesas | `POST /mesas` ✔ · `PUT /mesas/{id}` ✔ (número, capacidade e `ativa`) | adm | HU13 |
 | reservas | `GET /reservas?data=` · `POST /reservas` · `POST /reservas/{id}/cancelar` | caixa | HU03 |
-| comandas | `GET /comandas?status=` · `GET /comandas/{id}` · `POST /comandas` · `POST /comandas/{id}/transferir` · `POST /comandas/{id}/cancelar` | garçom, caixa (balcão: caixa) | HU04, HU10, HU14 |
+| comandas | `GET /comandas?status=` ✔ (`aberta` por padrão, ordem RN01) · `GET /comandas/{id}` ✔ · `POST /comandas` ✔ (mesa) | garçom, caixa | HU04 |
+| comandas | `POST /comandas/retirada` ✔ (balcão/retirada; rota própria para o roteador garantir o perfil) | caixa | HU10 |
+| comandas | `POST /comandas/{id}/transferir` · `POST /comandas/{id}/cancelar` | garçom, caixa | HU14 |
 | pedidos | `POST /comandas/{id}/pedidos` · `PUT /pedidos/{id}` · `POST /pedidos/{id}/cancelar` | garçom, caixa | HU05, HU07 |
 | cozinha | `GET /cozinha/fila` · `PUT /cozinha/pedidos/{id}/status` | cozinha | HU06 |
 | pagamentos | `POST /comandas/{id}/pagamento` · `GET /pagamentos?data=` | caixa | HU08, HU11 |
@@ -126,7 +128,7 @@ Reservas não têm tela própria: a HU03 é feita pela tela `mesas/`, que chama 
 | `autenticacao/login.html` ✔ | todos | HU01 |
 | `inicio/` ✔ — menu com as telas permitidas (CA01) | logado | HU01 |
 | `cardapio/` ✔ (leitura; gestão de itens, categorias e adicionais só para o administrador) | logado | HU02 ✔ |
-| `comandas/` · `pedidos/` | garçom, caixa | HU04, HU05, HU07, HU10, HU14 |
+| `comandas/` ✔ (lista e abertura) · `pedidos/?comanda=<n>` ✔ (detalhe da comanda; os pedidos entram na HU05) | garçom, caixa (balcão: só caixa) | HU04 ✔, HU10 ✔, HU05, HU07, HU14 |
 | `mesas/` ✔ (situação e cadastro) — também vai registrar e consultar reservas (só o caixa vê essas ações) | garçom, caixa | HU03, HU13 ✔, RF10 ✔ |
 | `cozinha/` | cozinha | HU06 |
 | `pagamentos/` | caixa | HU08, HU11 |
@@ -171,7 +173,7 @@ Segue o plano de sprints da documentação; cada etapa entrega algo que já roda
 | 4 | **MariaDB** em vez de MySQL | Mesma família do XAMPP que o grupo conhece | MySQL 8.4 (sem diferença para o projeto) |
 | 5 | **Tela inicial com menu** para todos | Protótipo "Tela Inicial" | Mandar cada função direto para sua tela |
 | 6 | **Caixa também anota pedidos** | HU04 cita garçom ou caixa | Só o garçom (HU05/HU07) |
-| 7 | **Comanda de balcão** é um tipo só (online e retirada) | RF08, CA09 ("Balcão" ou "Mesa online") | Separar os dois tipos |
+| 7 | **Comanda de balcão** é um tipo só (online e retirada); no banco e na API, `tipo = 'retirada'` | RF08, CA09 ("Balcão" ou "Mesa online") | Separar os dois tipos |
 | 8 | **Comanda pode ser cancelada** com motivo | — (não previsto) | Não permitir |
 | 9 | **Status do pedido** como na seção 3.1, com os nomes do RF06 | RF06, CA06 | Nomes do protótipo da cozinha ("Não iniciado", "Em andamento", "Finalizado") |
 | 10 | **Senha escolhida pelo administrador**, no cadastro e na edição, sem troca obrigatória | HU12 e UC08 citam "administrador" | Senha temporária gerada pelo sistema e trocada pelo funcionário no primeiro acesso |

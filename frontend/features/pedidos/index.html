@@ -3,14 +3,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pedidos — TudoNaMesa</title>
+  <title>Comanda — TudoNaMesa</title>
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/assets/img/favicon.png" type="image/png" sizes="192x192">
   <link rel="stylesheet" href="/assets/css/global.css">
+  <link rel="stylesheet" href="/features/pedidos/index.css">
 </head>
 <body>
   <header id="cabecalho"></header>
-  <main id="conteudo"></main>
+  <main id="conteudo">
+    <section id="detalhe-comanda" class="detalhe-comanda" hidden>
+      <p id="comanda-atendimento" class="comanda-atendimento"></p>
+      <dl class="comanda-dados">
+        <div><dt>Cliente</dt><dd id="comanda-cliente"></dd></div>
+        <div><dt>Aberta por</dt><dd id="comanda-aberta-por"></dd></div>
+        <div><dt>Aberta às</dt><dd id="comanda-aberta-em"></dd></div>
+        <div><dt>Situação</dt><dd id="comanda-status"></dd></div>
+      </dl>
+
+      <div class="linha-controles">
+        <h2 class="titulo-secao">Pedidos</h2>
+        <button type="button" class="btn btn-novo" id="btn-novo-pedido" disabled
+                title="A anotação de pedidos chega com a HU05">+ Adicionar pedido</button>
+      </div>
+
+      <div id="lista-pedidos"></div>
+    </section>
+
+    <section id="comanda-erro" class="comanda-erro" hidden>
+      <p id="comanda-erro-mensagem"></p>
+      <a class="btn" href="/features/comandas/">Voltar para as comandas</a>
+    </section>
+  </main>
   <script type="module" src="/features/pedidos/index.js"></script>
 </body>
 </html>

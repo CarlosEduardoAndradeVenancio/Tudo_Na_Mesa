@@ -35,9 +35,9 @@ export function montarCabecalho(usuario, tela, chave = '') {
   if (tela.voltar !== false && chave !== 'inicio') {
     const voltar = document.createElement('a');
     voltar.className = 'botao-voltar';
-    voltar.href = PAGINAS.inicio;
-    voltar.title = 'Voltar para o início';
-    voltar.setAttribute('aria-label', 'Voltar para o início');
+    voltar.href = tela.voltarPara ?? PAGINAS.inicio;
+    voltar.title = tela.voltarPara ? 'Voltar' : 'Voltar para o início';
+    voltar.setAttribute('aria-label', voltar.title);
 
     const seta = document.createElement('i');
     seta.className = 'fas fa-chevron-left';

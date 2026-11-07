@@ -32,5 +32,12 @@ rota('GET',  '/mesas',      'mesas_listar',    ['garcom', 'caixa']);
 rota('POST', '/mesas',      'mesas_cadastrar', ['administrador']);
 rota('PUT',  '/mesas/{id}', 'mesas_atualizar', ['administrador']);
 
+// --- comandas (HU04, HU10) ---------------------------------------
+// A retirada/balcão tem rota própria para o roteador garantir que só o caixa a abre (RF08).
+rota('GET',  '/comandas',          'comandas_listar',         ['garcom', 'caixa']);
+rota('POST', '/comandas',          'comandas_abrir',          ['garcom', 'caixa']);
+rota('POST', '/comandas/retirada', 'comandas_abrir_retirada', ['caixa']);
+rota('GET',  '/comandas/{id}',     'comandas_buscar',         ['garcom', 'caixa']);
+
 // Próximas rotas, por módulo (ver docs/arquitetura/especificacao.md, seção "Endpoints previstos"):
-//   reservas, comandas, pedidos, cozinha, pagamentos
+//   reservas, pedidos, cozinha, pagamentos

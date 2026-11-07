@@ -1,0 +1,44 @@
+/* Detalhe da comanda: cabeçalho com mesa/cliente e a seção de pedidos (HU05). */
+
+.detalhe-comanda,
+.comanda-erro {
+  max-width: 60rem;
+  margin: 0 auto;
+}
+
+.comanda-atendimento {
+  margin: 0 0 1rem;
+  color: var(--cor-destaque);
+  font-size: 1.25rem;
+  text-align: center;
+}
+
+.comanda-dados {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.75rem;
+  margin: 0 0 1.5rem;
+}
+
+.comanda-dados div {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+}
+
+.comanda-dados dt { color: var(--cor-texto-suave); font-size: 0.8rem; }
+.comanda-dados dd { margin: 0.2rem 0 0; font-size: 1rem; overflow-wrap: anywhere; }
+
+.titulo-secao { margin: 0; color: var(--cor-destaque); font-size: 1.2rem; }
+
+.lista-vazia {
+  margin: 1rem 0;
+  color: var(--cor-texto-suave);
+  text-align: center;
+}
+
+.comanda-erro { text-align: center; }
+.comanda-erro p { margin-bottom: 1rem; }
+
+#conteudo [hidden] { display: none; }

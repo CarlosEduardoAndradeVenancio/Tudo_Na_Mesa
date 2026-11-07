@@ -69,3 +69,16 @@
   .grade-comandas { justify-content: center; }
   .card-comanda { max-width: none; }
 }
+
+/* O card inteiro é um link para o detalhe da comanda. */
+a.card-comanda {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+a.card-comanda:hover,
+a.card-comanda:focus-visible { border-color: var(--cor-destaque); }
+
+/* O atributo hidden precisa vencer o display dos grupos do formulário. */
+#dialog-nova [hidden] { display: none; }
