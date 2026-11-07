@@ -62,8 +62,8 @@ Marcados ✔ já estão implementados na base; o resto é o roteiro dos módulos
 | cardapio | `GET /cardapio` ✔ | logado | HU02 |
 | cardapio | `POST /cardapio/itens` · `PUT /cardapio/itens/{id}` · `POST /cardapio/categorias` · `PUT /cardapio/categorias/{id}` · `PUT /cardapio/itens/{id}/adicionais` | adm | HU02 |
 | funcionarios | `GET /funcionarios` · `POST /funcionarios` · `PUT /funcionarios/{id}` (dados, CPF, senha e `ativo`) | adm | HU09, HU12 |
-| mesas | `GET /mesas` (com situação) | garçom, caixa | RF10 |
-| mesas | `POST /mesas` · `PUT /mesas/{id}` | adm | HU13 |
+| mesas | `GET /mesas` ✔ (com situação) | garçom, caixa | RF10 |
+| mesas | `POST /mesas` ✔ · `PUT /mesas/{id}` ✔ (número, capacidade e `ativa`) | adm | HU13 |
 | reservas | `GET /reservas?data=` · `POST /reservas` · `POST /reservas/{id}/cancelar` | caixa | HU03 |
 | comandas | `GET /comandas?status=` · `GET /comandas/{id}` · `POST /comandas` · `POST /comandas/{id}/transferir` · `POST /comandas/{id}/cancelar` | garçom, caixa (balcão: caixa) | HU04, HU10, HU14 |
 | pedidos | `POST /comandas/{id}/pedidos` · `PUT /pedidos/{id}` · `POST /pedidos/{id}/cancelar` | garçom, caixa | HU05, HU07 |
@@ -127,7 +127,7 @@ Reservas não têm tela própria: a HU03 é feita pela tela `mesas/`, que chama 
 | `inicio/` ✔ — menu com as telas permitidas (CA01) | logado | HU01 |
 | `cardapio/` ✔ (leitura) | logado | HU02 |
 | `comandas/` · `pedidos/` | garçom, caixa | HU04, HU05, HU07, HU10, HU14 |
-| `mesas/` — também registra e consulta reservas (só o caixa vê essas ações) | garçom, caixa | HU03, HU13, RF10 |
+| `mesas/` ✔ (situação e cadastro) — também vai registrar e consultar reservas (só o caixa vê essas ações) | garçom, caixa | HU03, HU13 ✔, RF10 ✔ |
 | `cozinha/` | cozinha | HU06 |
 | `pagamentos/` | caixa | HU08, HU11 |
 | `funcionarios/` | administrador | HU09, HU12 |
@@ -175,6 +175,7 @@ Segue o plano de sprints da documentação; cada etapa entrega algo que já roda
 | 8 | **Comanda pode ser cancelada** com motivo | — (não previsto) | Não permitir |
 | 9 | **Status do pedido** como na seção 3.1, com os nomes do RF06 | RF06, CA06 | Nomes do protótipo da cozinha ("Não iniciado", "Em andamento", "Finalizado") |
 | 10 | **Senha escolhida pelo administrador**, no cadastro e na edição, sem troca obrigatória | HU12 e UC08 citam "administrador" | Senha temporária gerada pelo sistema e trocada pelo funcionário no primeiro acesso |
+| 11 | **Mesa ocupada não pode ser inativada** (409): antes é preciso encerrar ou transferir a comanda | RF12, CA12 (não tratam o caso) | Permitir e deixar a comanda numa mesa inativa |
 
 ## 8. Pontos em aberto
 

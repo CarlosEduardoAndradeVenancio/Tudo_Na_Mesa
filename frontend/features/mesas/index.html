@@ -14,16 +14,46 @@
   <main id="conteudo">
     <div class="linha-controles">
       <div class="filtros" id="filtros-mesas" role="group" aria-label="Filtrar mesas">
-        <button type="button" data-filtro="livre">Mesas livres</button>
-        <button type="button" data-filtro="reservada" class="ativo">Reservadas</button>
+        <button type="button" data-filtro="livre" class="ativo">Mesas livres</button>
+        <button type="button" data-filtro="reservada">Reservadas</button>
         <button type="button" data-filtro="ocupada">Mesas ocupadas</button>
+        <button type="button" data-filtro="inativa" hidden>Inativas</button>
       </div>
 
-      <button type="button" class="btn btn-novo" id="btn-nova-mesa">+ Nova mesa</button>
+      <button type="button" class="btn btn-novo" id="btn-nova-mesa" hidden>+ Nova mesa</button>
     </div>
 
-    <div id="lista-mesas" class="grade-mesas"></div>
+    <div id="lista-mesas" class="grade-mesas" aria-live="polite"></div>
   </main>
+
+  <!-- Cadastro e edição de mesa (HU13): só o administrador abre -->
+  <dialog id="dialog-mesa" aria-labelledby="dialog-mesa-titulo">
+    <h2 id="dialog-mesa-titulo">Nova mesa</h2>
+    <form id="form-mesa">
+      <div class="form-grid">
+        <div class="campo-grupo">
+          <label for="mesa-numero">Número</label>
+          <input id="mesa-numero" name="numero" type="number" min="1" max="9999" step="1" required>
+        </div>
+
+        <div class="campo-grupo">
+          <label for="mesa-capacidade">Capacidade (lugares)</label>
+          <input id="mesa-capacidade" name="capacidade" type="number" min="1" max="50" step="1" required>
+        </div>
+      </div>
+
+      <label class="campo-checkbox" id="grupo-ativa">
+        <input type="checkbox" name="ativa" id="mesa-ativa"> Ativa (desmarque se estiver em manutenção)
+      </label>
+
+      <p id="erro-mesa" class="erro" role="alert"></p>
+
+      <div class="modal-botoes">
+        <button type="button" class="btn btn-secundario" id="btn-cancelar-mesa">Cancelar</button>
+        <button class="btn" type="submit" id="btn-salvar-mesa">Cadastrar mesa</button>
+      </div>
+    </form>
+  </dialog>
   <script type="module" src="/features/mesas/index.js"></script>
 </body>
 </html>

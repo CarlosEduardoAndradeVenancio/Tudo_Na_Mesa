@@ -21,5 +21,10 @@ rota('GET',  '/funcionarios',      'funcionarios_listar',    ['administrador']);
 rota('POST', '/funcionarios',      'funcionarios_cadastrar', ['administrador']);
 rota('PUT',  '/funcionarios/{id}', 'funcionarios_atualizar', ['administrador']);
 
+// --- mesas (HU13, RF10) ------------------------------------------
+rota('GET',  '/mesas',      'mesas_listar',    ['garcom', 'caixa']);
+rota('POST', '/mesas',      'mesas_cadastrar', ['administrador']);
+rota('PUT',  '/mesas/{id}', 'mesas_atualizar', ['administrador']);
+
 // Próximas rotas, por módulo (ver docs/arquitetura/especificacao.md, seção "Endpoints previstos"):
-//   mesas, reservas, comandas, pedidos, cozinha, pagamentos
+//   reservas, comandas, pedidos, cozinha, pagamentos
