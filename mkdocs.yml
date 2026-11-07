@@ -53,6 +53,7 @@ nav:
       - Visão geral: arquitetura/arquitetura-inicial.md
       - Especificação: arquitetura/especificacao.md
       - Decisões e trade-offs: arquitetura/decisoes-e-trade-offs.md
+      - Decisões para revisar: arquitetura/decisoes-para-revisar.md
       - Melhorias e ideias: arquitetura/melhorias-e-ideias.md
       - ADRs:
           - 0001 — Monorepo com fronteiras: arquitetura/adr/0001-monorepo-com-fronteiras-cliente-servidor.md

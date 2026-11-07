@@ -23,11 +23,12 @@
 
       <div class="linha-controles">
         <h2 class="titulo-secao">Pedidos</h2>
-        <button type="button" class="btn btn-novo" id="btn-novo-pedido" disabled
-                title="A anotação de pedidos chega com a HU05">+ Adicionar pedido</button>
+        <button type="button" class="btn btn-novo" id="btn-novo-pedido" hidden>+ Adicionar pedido</button>
       </div>
 
-      <div id="lista-pedidos"></div>
+      <div id="lista-pedidos" class="lista-pedidos"></div>
+
+      <p class="total-comanda">Total da comanda: <strong id="total-comanda">R$ 0,00</strong></p>
     </section>
 
     <section id="comanda-erro" class="comanda-erro" hidden>
@@ -35,6 +36,40 @@
       <a class="btn" href="/features/comandas/">Voltar para as comandas</a>
     </section>
   </main>
+
+  <!-- Novo pedido (HU05): rascunho do pedido e catálogo para escolher itens, como nos protótipos -->
+  <dialog id="dialog-pedido" aria-labelledby="dialog-pedido-titulo">
+    <!-- Etapa 1: rascunho -->
+    <div id="etapa-rascunho">
+      <h2 id="dialog-pedido-titulo">Novo pedido</h2>
+
+      <button type="button" class="btn btn-secundario" id="btn-abrir-catalogo">+ Adicionar item</button>
+
+      <ul id="rascunho" class="rascunho"></ul>
+
+      <p class="total-rascunho">Total estimado: <strong id="total-rascunho">R$ 0,00</strong></p>
+      <p class="campo-dica">O valor final usa o preço do cardápio no momento em que o pedido é gravado.</p>
+
+      <p id="erro-pedido" class="erro" role="alert"></p>
+
+      <div class="modal-botoes">
+        <button type="button" class="btn btn-secundario" id="btn-cancelar-pedido">Cancelar</button>
+        <button type="button" class="btn" id="btn-enviar-pedido">Adicionar</button>
+      </div>
+    </div>
+
+    <!-- Etapa 2: catálogo -->
+    <div id="etapa-catalogo" hidden>
+      <div class="catalogo-topo">
+        <button type="button" class="btn btn-secundario btn-redondo" id="btn-voltar-rascunho"
+                title="Voltar ao pedido" aria-label="Voltar ao pedido"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
+        <h2>Novo item</h2>
+      </div>
+      <div class="filtros" id="abas-catalogo" role="group" aria-label="Categorias do cardápio"></div>
+      <ul id="catalogo" class="catalogo"></ul>
+    </div>
+  </dialog>
+
   <script type="module" src="/features/pedidos/index.js"></script>
 </body>
 </html>

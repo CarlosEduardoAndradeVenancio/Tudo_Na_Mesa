@@ -42,3 +42,78 @@
 .comanda-erro p { margin-bottom: 1rem; }
 
 #conteudo [hidden] { display: none; }
+
+/* --- Pedidos da comanda (HU05) --- */
+
+.lista-pedidos { display: grid; gap: 0.75rem; }
+
+.card-pedido { max-width: none; text-align: left; }
+
+.pedido-topo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.pedido-topo h3 { margin: 0; font-size: 1.1rem; }
+.pedido-valor { margin-left: auto; font-size: 1.05rem; }
+
+.pedido-itens { margin: 0.6rem 0 0; padding-left: 1.2rem; }
+.pedido-itens li { margin-bottom: 0.35rem; }
+.pedido-itens li.cancelado { opacity: 0.5; text-decoration: line-through; }
+
+.linha-detalhe { display: block; color: var(--cor-texto-suave); font-size: 0.85rem; }
+.linha-observacao { font-style: italic; }
+
+.pedido-rodape { margin: 0.5rem 0 0; color: var(--cor-texto-suave); font-size: 0.8rem; }
+
+.total-comanda { margin: 1.25rem 0 0; font-size: 1.15rem; text-align: right; }
+.total-comanda strong { color: var(--cor-destaque); }
+
+/* --- Modal "Novo pedido" --- */
+
+#dialog-pedido { width: min(640px, 95vw); max-width: 640px; }
+
+.rascunho, .catalogo { margin: 1rem 0; padding: 0; list-style: none; }
+
+.linha-rascunho {
+  margin-bottom: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+}
+
+.linha-rascunho-topo { display: flex; align-items: center; gap: 0.5rem; }
+.linha-rascunho-nome { flex: 1; font-weight: 600; }
+.linha-rascunho-valor { min-width: 6rem; text-align: right; }
+
+.quantidade { display: flex; align-items: center; gap: 0.35rem; }
+.quantidade span { min-width: 1.5rem; text-align: center; }
+
+.btn-qtd { width: 2rem; height: 2rem; font-size: 1.1rem; line-height: 1; }
+
+.linha-adicionais { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin-top: 0.5rem; }
+.linha-adicionais label { display: flex; align-items: center; gap: 0.35rem; margin: 0; font-weight: 400; font-size: 0.9rem; }
+.linha-adicionais input { width: auto; margin: 0; }
+
+.linha-observacao-campo { margin: 0.5rem 0 0; font-size: 0.9rem; }
+
+.total-rascunho { margin: 0; text-align: right; font-size: 1.05rem; }
+.total-rascunho strong { color: var(--cor-destaque); }
+
+.catalogo-topo { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; }
+.catalogo-topo h2 { margin: 0; flex: 1; text-align: center; }
+
+.catalogo li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.catalogo li span:first-child { flex: 1; }
+.catalogo-preco { color: var(--cor-texto-suave); }
+
+dialog [hidden] { display: none; }

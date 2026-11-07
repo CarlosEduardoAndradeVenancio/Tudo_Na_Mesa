@@ -5,14 +5,21 @@
 
 declare(strict_types=1);
 
-/** Itens ativos de categorias ativas: produtos primeiro, depois adicionais. */
+/**
+ * Itens ativos de categorias ativas: produtos primeiro, depois adicionais.
+ * "adicionais": ids (texto "7,8") dos adicionais permitidos que estão ativos, para o garçom oferecer (HU05).
+ */
 function cardapio_buscar_itens_ativos(): array
 {
     return consultar(
-        'SELECT i.id_item, i.nome, i.descricao, i.tipo, i.preco, c.id_categoria, c.nome AS categoria
+        'SELECT i.id_item, i.nome, i.descricao, i.tipo, i.preco, c.id_categoria, c.nome AS categoria,
+                GROUP_CONCAT(a.id_item ORDER BY a.nome) AS adicionais
            FROM itens_cardapio i
            JOIN categorias c ON c.id_categoria = i.id_categoria
+           LEFT JOIN item_adicionais_permitidos p ON p.id_item = i.id_item
+           LEFT JOIN itens_cardapio a ON a.id_item = p.id_adicional AND a.ativo = TRUE
           WHERE i.ativo = TRUE AND c.ativa = TRUE
+          GROUP BY i.id_item
           ORDER BY i.tipo, c.nome, i.nome'
     );
 }

@@ -59,7 +59,7 @@ Marcados ✔ já estão implementados na base; o resto é o roteiro dos módulos
 | --- | --- | --- | --- |
 | sistema | `GET /saude` ✔ | pública | — |
 | autenticacao | `POST /autenticacao/login` ✔ · `POST /autenticacao/logout` ✔ · `GET /autenticacao/me` ✔ | — | HU01 |
-| cardapio | `GET /cardapio` ✔ | logado | HU02 |
+| cardapio | `GET /cardapio` ✔ (cada item traz `adicionais`: ids permitidos e ativos) | logado | HU02, HU05 |
 | cardapio | `GET /cardapio/gestao` ✔ (inclui inativos e categorias) · `POST /cardapio/itens` ✔ · `PUT /cardapio/itens/{id}` ✔ · `PUT /cardapio/itens/{id}/adicionais` ✔ · `POST /cardapio/categorias` ✔ · `PUT /cardapio/categorias/{id}` ✔ | adm | HU02 |
 | funcionarios | `GET /funcionarios` · `POST /funcionarios` · `PUT /funcionarios/{id}` (dados, CPF, senha e `ativo`) | adm | HU09, HU12 |
 | mesas | `GET /mesas` ✔ (com situação) | garçom, caixa | RF10 |
@@ -68,7 +68,8 @@ Marcados ✔ já estão implementados na base; o resto é o roteiro dos módulos
 | comandas | `GET /comandas?status=` ✔ (`aberta` por padrão, ordem RN01) · `GET /comandas/{id}` ✔ · `POST /comandas` ✔ (mesa) | garçom, caixa | HU04 |
 | comandas | `POST /comandas/retirada` ✔ (balcão/retirada; rota própria para o roteador garantir o perfil) | caixa | HU10 |
 | comandas | `POST /comandas/{id}/transferir` · `POST /comandas/{id}/cancelar` | garçom, caixa | HU14 |
-| pedidos | `POST /comandas/{id}/pedidos` · `PUT /pedidos/{id}` · `POST /pedidos/{id}/cancelar` | garçom, caixa | HU05, HU07 |
+| pedidos | `GET /comandas/{id}/pedidos` ✔ (pedidos, linhas, adicionais e totais) · `POST /comandas/{id}/pedidos` ✔ | garçom, caixa | HU05 |
+| pedidos | `PUT /pedidos/{id}` · `POST /pedidos/{id}/cancelar` | garçom, caixa | HU07 |
 | cozinha | `GET /cozinha/fila` · `PUT /cozinha/pedidos/{id}/status` | cozinha | HU06 |
 | pagamentos | `POST /comandas/{id}/pagamento` · `GET /pagamentos?data=` | caixa | HU08, HU11 |
 
@@ -128,7 +129,7 @@ Reservas não têm tela própria: a HU03 é feita pela tela `mesas/`, que chama 
 | `autenticacao/login.html` ✔ | todos | HU01 |
 | `inicio/` ✔ — menu com as telas permitidas (CA01) | logado | HU01 |
 | `cardapio/` ✔ (leitura; gestão de itens, categorias e adicionais só para o administrador) | logado | HU02 ✔ |
-| `comandas/` ✔ (lista e abertura) · `pedidos/?comanda=<n>` ✔ (detalhe da comanda; os pedidos entram na HU05) | garçom, caixa (balcão: só caixa) | HU04 ✔, HU10 ✔, HU05, HU07, HU14 |
+| `comandas/` ✔ (lista e abertura) · `pedidos/?comanda=<n>` ✔ (detalhe da comanda com pedidos e total; "Novo pedido") | garçom, caixa (balcão: só caixa) | HU04 ✔, HU10 ✔, HU05 ✔, HU07, HU14 |
 | `mesas/` ✔ (situação e cadastro) — também vai registrar e consultar reservas (só o caixa vê essas ações) | garçom, caixa | HU03, HU13 ✔, RF10 ✔ |
 | `cozinha/` | cozinha | HU06 |
 | `pagamentos/` | caixa | HU08, HU11 |
@@ -164,6 +165,8 @@ Segue o plano de sprints da documentação; cada etapa entrega algo que já roda
 | 12 | `pedidos`: perde `valor_total`, `data`, `hora`; ganha `criado_em`, `atualizado_em`, `observacao`; `status` com `cancelado` | Total derivado; datas como DATETIME; RF05 (observações) |
 
 ## 7. Decisões tomadas nesta base — confirmar com o grupo
+
+> Decisões menores da implementação (limites, rotas extras, desvios de protótipo) e divergências entre a documentação e o schema estão em [Decisões para revisar](decisoes-para-revisar.md).
 
 | # | Decisão | Base na documentação | Alternativa |
 | --- | --- | --- | --- |

@@ -39,5 +39,9 @@ rota('POST', '/comandas',          'comandas_abrir',          ['garcom', 'caixa'
 rota('POST', '/comandas/retirada', 'comandas_abrir_retirada', ['caixa']);
 rota('GET',  '/comandas/{id}',     'comandas_buscar',         ['garcom', 'caixa']);
 
+// --- pedidos (HU05) ----------------------------------------------
+rota('GET',  '/comandas/{id}/pedidos', 'pedidos_listar_da_comanda', ['garcom', 'caixa']);
+rota('POST', '/comandas/{id}/pedidos', 'pedidos_anotar',            ['garcom', 'caixa']);
+
 // Próximas rotas, por módulo (ver docs/arquitetura/especificacao.md, seção "Endpoints previstos"):
-//   reservas, pedidos, cozinha, pagamentos
+//   reservas, cozinha, pagamentos

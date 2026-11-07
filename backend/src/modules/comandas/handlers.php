@@ -48,8 +48,8 @@ function comandas_buscar(array $params): void
         erro(404, 'Comanda não encontrada.');
     }
 
-    // Os pedidos entram com a HU05.
-    resposta_json(comandas_formatar($comanda) + ['pedidos' => []]);
+    // Os pedidos vêm de GET /comandas/{id}/pedidos (módulo pedidos).
+    resposta_json(comandas_formatar($comanda));
 }
 
 /** Comanda de mesa: {"id_mesa": 3, "nome_cliente": "Ana"}. Garçom e caixa. */
