@@ -1,5 +1,5 @@
-/* Telas de login e troca de senha — visual do protótipo: fundo preto,
-   logo centralizada, textos de boas-vindas e campos em pílula. */
+/* Tela de login — medidas da tela da branch frontend (logo grande, título em negrito,
+   campos largos em pílula e botão mais estreito), com as cores do tema do projeto. */
 
 body.tela-cheia { background: var(--cor-fundo); }
 
@@ -7,54 +7,54 @@ body.tela-cheia { background: var(--cor-fundo); }
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start; /* conteúdo no alto da tela, como na branch frontend */
   min-height: 100vh;
   width: 100%;
   max-width: none;
-  padding: 2rem 1rem;
+  line-height: normal;
   text-align: center;
-}
+}.autenticacao
 
 .autenticacao .logo {
-  width: min(45vw, 12rem);
-  margin-bottom: 1rem;
+  width: 25vw;
+  min-width: 10rem;
 }
 
 .autenticacao h1 {
-  margin: 0 0 0.5rem;
-  font-size: clamp(1.3rem, 4vw, 1.7rem);
+  margin: 0 0 0.8rem;
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  font-weight: 700;
 }
 
 .autenticacao .subtitulo {
-  max-width: 34rem;
   margin: 0;
-  color: var(--cor-texto-suave);
-  font-size: 0.95rem;
+  color: var(--cor-texto);
+  font-size: 1rem;
 }
 
 .autenticacao form {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  width: min(100%, 26rem);
+  align-items: center;
+  gap: 1.6rem;
+  width: min(100%, 40rem);
   margin-top: 2rem;
 }
 
 .autenticacao form input {
   height: 3rem;
-  padding-left: 1.25rem;
-  text-align: left;
-}
-
-.autenticacao .erro {
-  min-height: 1.25em;
   margin: 0;
+  padding-left: 1.6rem;
+  border-radius: 1.5rem;
   text-align: left;
 }
 
-.autenticacao .btn { width: 100%; height: 3rem; }
+/* O campo de senha vem envolvido pelo .campo-senha (botão de olho). */
+.autenticacao form .campo-senha { width: 100%; }
 
-.autenticacao .acoes {
-  display: grid;
-  gap: 0.5rem;
+.autenticacao .btn {
+  width: min(100%, 20rem);
+  height: 3rem;
+  border-radius: 1.5rem;
+  font-weight: 400;
 }
