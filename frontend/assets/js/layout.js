@@ -55,10 +55,6 @@ export function montarCabecalho(usuario, tela, chave = '') {
   const acoes = document.createElement('div');
   acoes.className = 'cabecalho-acoes';
 
-  const nome = document.createElement('span');
-  nome.className = 'cabecalho-usuario';
-  nome.textContent = usuario.nome;
-
   const botaoTema = criarBotaoTema();
 
   const sair = document.createElement('button');
@@ -77,7 +73,7 @@ export function montarCabecalho(usuario, tela, chave = '') {
     location.replace(PAGINAS.login);
   });
 
-  acoes.append(nome, botaoTema, sair);
+  acoes.append(botaoTema, sair);
   elementos.push(acoes);
 
   cabecalho.replaceChildren(...elementos);
