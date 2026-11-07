@@ -1,6 +1,7 @@
 // Tela: mesas — visual dos protótipos com dados de exemplo.
 // A situação da mesa é derivada no backend (vw_situacao_mesas); por isso esta tela
 // NÃO edita status. O cadastro real faz parte da HU13 e ainda não está implementado.
+// As reservas (HU03) também serão feitas por esta tela, só para o caixa, chamando /reservas.
 
 import { abrirTela } from '/assets/js/layout.js';
 import { toast_info } from '/assets/js/toast.js';

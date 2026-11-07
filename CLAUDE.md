@@ -49,7 +49,7 @@ Single Apache container serves `frontend/` at `/` and the API at `/api` (same or
 
 ### Frontend
 
-Multi-page, ES modules, no bundler. Each screen is `frontend/features/<tela>/index.html` + `index.js` (+ optional `index.css`), with the **same name as the backend module**.
+Multi-page, ES modules, no bundler. Each screen is `frontend/features/<tela>/index.html` + `index.js` (+ optional `index.css`), with the **same name as the backend module** (exception: `reservas` has no screen; HU03 is done from the `mesas` screen).
 
 - **Who can open each screen is declared once in `TELAS` (`assets/js/navegacao.js`)**; it must mirror `routes.php`. The `inicio` menu is generated from it.
 - Every screen script starts with `const usuario = await abrirTela('<tela>')` (`assets/js/layout.js`), which checks login/role via `/autenticacao/me` and builds the header.

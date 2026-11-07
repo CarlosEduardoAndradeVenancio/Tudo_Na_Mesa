@@ -149,7 +149,7 @@ protótipo não tinha imagem própria para ela.
   validar o visual.
 - **Questrial:** só existe o peso 400. Negrito é sintetizado pelo navegador
   (aceito na decisão 4).
-- **Telas ainda stub:** `pedidos`, `reservas` e `pagamentos` continuam com o
+- **Telas ainda stub:** `pedidos` e `pagamentos` continuam com o
   conteúdo mínimo da `dev`, mas já herdam o cabeçalho e o CSS novos.
 - **`telas-front/`** permanece como referência não versionada nesta branch; não
   faz parte da entrega.

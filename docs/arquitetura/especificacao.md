@@ -119,14 +119,15 @@ pendente ──► em_preparo ──► pronto ──► entregue
 
 ## 4. Frontend: telas
 
+Reservas não têm tela própria: a HU03 é feita pela tela `mesas/`, que chama as rotas `/reservas` (módulo `reservas` do backend).
+
 | Tela (`features/`) | Quem abre | HU |
 | --- | --- | --- |
 | `autenticacao/login.html` · `trocar-senha.html` ✔ | todos | HU01, HU12 |
 | `inicio/` ✔ — menu com as telas permitidas (CA01) | logado | HU01 |
 | `cardapio/` ✔ (leitura) | logado | HU02 |
 | `comandas/` · `pedidos/` | garçom, caixa | HU04, HU05, HU07, HU10, HU14 |
-| `mesas/` | garçom, caixa | HU13, RF10 |
-| `reservas/` | caixa | HU03 |
+| `mesas/` — também registra e consulta reservas (só o caixa vê essas ações) | garçom, caixa | HU03, HU13, RF10 |
 | `cozinha/` | cozinha | HU06 |
 | `pagamentos/` | caixa | HU08, HU11 |
 | `funcionarios/` | administrador | HU09, HU12 |

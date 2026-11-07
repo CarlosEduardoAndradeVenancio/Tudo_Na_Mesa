@@ -16,7 +16,6 @@ export const TELAS = {
   comandas:     { titulo: 'Comandas',     descricao: 'Abrir e acompanhar comandas',        funcoes: ['garcom', 'caixa'], imagem: '/assets/img/order.png' },
   pedidos:      { titulo: 'Pedidos',      descricao: 'Anotar e editar pedidos',            funcoes: ['garcom', 'caixa'], menu: false, imagem: '/assets/img/order.png' },
   mesas:        { titulo: 'Mesas',        descricao: 'Mesas livres, ocupadas e reservadas', funcoes: ['garcom', 'caixa'], imagem: '/assets/img/dining-table.png' },
-  reservas:     { titulo: 'Reservas',     descricao: 'Registrar e consultar reservas',     funcoes: ['caixa'],           icone: 'fas fa-calendar-days' },
   cozinha:      { titulo: 'Cozinha',      descricao: 'Fila de pedidos e status',           funcoes: ['cozinha'],         imagem: '/assets/img/chef.png' },
   pagamentos:   { titulo: 'Pagamentos',   descricao: 'Fechar comandas e histórico',        funcoes: ['caixa'],           imagem: '/assets/img/save-money.png' },
   cardapio:     { titulo: 'Cardápio',     descricao: 'Itens, preços e categorias',         funcoes: [],                  imagem: '/assets/img/menu.png' },
