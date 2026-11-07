@@ -14,11 +14,95 @@
   <main id="conteudo">
     <div class="linha-controles">
       <div class="filtros" id="filtros-cardapio" role="group" aria-label="Filtrar por categoria"></div>
-      <button type="button" class="btn btn-novo" id="btn-novo-item">+ Novo item</button>
+      <div class="acoes-gestao" id="acoes-gestao" hidden>
+        <button type="button" class="btn btn-secundario" id="btn-categorias">Categorias</button>
+        <button type="button" class="btn btn-novo" id="btn-novo-item">+ Novo item</button>
+      </div>
     </div>
 
     <div id="lista-itens" class="grade"></div>
   </main>
+
+  <!-- Cadastro e edição de item (HU02): só o administrador abre -->
+  <dialog id="dialog-item" aria-labelledby="dialog-item-titulo">
+    <h2 id="dialog-item-titulo">Novo item</h2>
+    <form id="form-item">
+      <div class="form-grid">
+        <div class="campo-grupo largo">
+          <label for="item-nome">Nome</label>
+          <input id="item-nome" name="nome" maxlength="100" required autocomplete="off">
+        </div>
+
+        <div class="campo-grupo">
+          <label for="item-preco">Preço (R$)</label>
+          <input id="item-preco" name="preco" inputmode="decimal" placeholder="0,00" required autocomplete="off">
+        </div>
+
+        <div class="campo-grupo">
+          <label for="item-categoria">Categoria</label>
+          <select id="item-categoria" name="id_categoria" required></select>
+        </div>
+
+        <div class="campo-grupo largo">
+          <label for="item-tipo">Tipo</label>
+          <select id="item-tipo" name="tipo">
+            <option value="produto">Produto (pedido sozinho)</option>
+            <option value="adicional">Adicional (acompanha um produto, ex.: borda recheada)</option>
+          </select>
+        </div>
+
+        <div class="campo-grupo largo">
+          <label for="item-descricao">Descrição</label>
+          <textarea id="item-descricao" name="descricao" rows="3" maxlength="1000" required></textarea>
+        </div>
+
+        <fieldset class="lista-checks largo" id="grupo-adicionais">
+          <legend>Adicionais permitidos</legend>
+          <div id="lista-adicionais"></div>
+        </fieldset>
+      </div>
+
+      <label class="campo-checkbox" id="grupo-item-ativo">
+        <input type="checkbox" name="ativo" id="item-ativo"> Ativo (aparece no cardápio)
+      </label>
+
+      <p id="erro-item" class="erro" role="alert"></p>
+
+      <div class="modal-botoes">
+        <button type="button" class="btn btn-secundario" id="btn-cancelar-item">Cancelar</button>
+        <button class="btn" type="submit" id="btn-salvar-item">Adicionar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Gestão de categorias -->
+  <dialog id="dialog-categorias" aria-labelledby="dialog-categorias-titulo">
+    <h2 id="dialog-categorias-titulo">Categorias</h2>
+    <ul id="lista-categorias" class="lista-categorias"></ul>
+
+    <form id="form-categoria" class="linha-nova-categoria">
+      <label for="categoria-nova" class="sr-only">Nova categoria</label>
+      <input id="categoria-nova" name="nome" maxlength="50" placeholder="Nova categoria" required autocomplete="off">
+      <button class="btn" type="submit">Adicionar</button>
+    </form>
+
+    <p id="erro-categoria" class="erro" role="alert"></p>
+
+    <div class="modal-botoes">
+      <button type="button" class="btn btn-secundario" id="btn-fechar-categorias">Fechar</button>
+    </div>
+  </dialog>
+
+  <!-- Confirmação de inativar/reativar item -->
+  <dialog id="dialog-confirmacao" aria-labelledby="dialog-confirmacao-titulo">
+    <h2 id="dialog-confirmacao-titulo">Confirmar</h2>
+    <p id="dialog-confirmacao-mensagem"></p>
+    <div class="modal-botoes">
+      <button type="button" class="btn btn-secundario" id="btn-confirmacao-cancelar">Cancelar</button>
+      <button type="button" class="btn" id="btn-confirmacao-confirmar">Confirmar</button>
+    </div>
+  </dialog>
+
   <script type="module" src="/features/cardapio/index.js"></script>
 </body>
 </html>

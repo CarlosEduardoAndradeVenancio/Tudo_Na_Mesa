@@ -45,3 +45,77 @@
   #lista-itens { justify-content: center; }
   .card-item { max-width: none; }
 }
+
+/* --- Gestão (HU02, só administrador) --- */
+
+.acoes-gestao { display: flex; gap: 0.5rem; }
+
+.card-item .selos { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.5rem; }
+.card-item .selos .selo { margin-top: 0; }
+
+.card-item.inativo h2,
+.card-item.inativo .descricao,
+.card-item.inativo .preco { opacity: 0.55; }
+
+.card-acoes {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+}
+
+#dialog-item { max-width: 560px; }
+#dialog-categorias { max-width: 480px; }
+
+#item-descricao { resize: vertical; }
+
+.lista-checks {
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+}
+
+.lista-checks legend { padding: 0 0.35rem; font-weight: 600; }
+
+.lista-checks label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+  font-weight: 400;
+}
+
+.lista-checks input { width: auto; margin: 0; }
+.lista-checks .lista-vazia { margin: 0; text-align: left; }
+
+.campo-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  font-weight: 400;
+}
+
+.campo-checkbox input { width: auto; margin: 0; }
+
+.lista-categorias {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.lista-categorias li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+}
+
+.lista-categorias li input { flex: 1; margin: 0; }
+.lista-categorias li.inativa input { opacity: 0.55; }
+
+.linha-nova-categoria { display: flex; gap: 0.5rem; }
+.linha-nova-categoria input { flex: 1; margin: 0; }
+
+/* O atributo hidden precisa vencer os display: flex acima. */
+#conteudo [hidden], dialog [hidden] { display: none; }

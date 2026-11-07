@@ -14,7 +14,13 @@ rota('POST', '/autenticacao/logout', 'autenticacao_logout', LOGADO);
 rota('GET',  '/autenticacao/me',     'autenticacao_me',     LOGADO);
 
 // --- cardapio (HU02) ---------------------------------------------
-rota('GET', '/cardapio', 'cardapio_listar', LOGADO);
+rota('GET',  '/cardapio',                       'cardapio_listar',              LOGADO);
+rota('GET',  '/cardapio/gestao',                'cardapio_listar_gestao',       ['administrador']);
+rota('POST', '/cardapio/itens',                 'cardapio_cadastrar_item',      ['administrador']);
+rota('PUT',  '/cardapio/itens/{id}',            'cardapio_atualizar_item',      ['administrador']);
+rota('PUT',  '/cardapio/itens/{id}/adicionais', 'cardapio_definir_adicionais',  ['administrador']);
+rota('POST', '/cardapio/categorias',            'cardapio_cadastrar_categoria', ['administrador']);
+rota('PUT',  '/cardapio/categorias/{id}',       'cardapio_atualizar_categoria', ['administrador']);
 
 // --- funcionarios (HU09, HU12) -----------------------------------
 rota('GET',  '/funcionarios',      'funcionarios_listar',    ['administrador']);
