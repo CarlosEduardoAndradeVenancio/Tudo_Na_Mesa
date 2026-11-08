@@ -1,22 +1,24 @@
-// Tela: cozinha — fila de pedidos e mudança de status (HU06), com dados de exemplo.
-// Os status seguem o RF06: pendente -> em_preparo -> pronto -> entregue (só para frente).
-// A fila real, o polling e a gravação dos status ainda não existem no backend.
+// Tela: cozinha — fila de pedidos e mudança de status (HU06, RF06/CA06).
+// Os status só andam um passo para frente: pendente -> em_preparo -> pronto -> entregue.
+// A fila vem de GET /cozinha/fila (ordem de chegada) e se atualiza a cada 3 s (ADR 0006).
+// "Entregues" mostra só os pedidos entregues hoje.
 
+import { api } from '/assets/js/api.js';
 import { abrirTela } from '/assets/js/layout.js';
-import { toast_sucesso } from '/assets/js/toast.js';
-import { FILA_EXEMPLO } from './dados-exemplo.js';
+import { iniciarPolling } from '/assets/js/polling.js';
+import { toast_alerta, toast_erro, toast_sucesso } from '/assets/js/toast.js';
 
 await abrirTela('cozinha'); // quem pode abrir: assets/js/navegacao.js
 
 const lista = document.getElementById('lista-pedidos');
 const filtros = document.getElementById('filtros-cozinha');
 
-// Rótulos e transições do RF06. Entregue é o fim da fila.
+// Rótulos do RF06 (decisão 9 da especificação §7).
 const STATUS = {
-  pendente:   { nome: 'Pendente',   plural: 'Pendentes',   classe: 'selo-alerta' },
-  em_preparo: { nome: 'Em preparo', plural: 'Em preparo',  classe: 'selo-info' },
-  pronto:     { nome: 'Pronto',     plural: 'Prontos',     classe: 'selo-sucesso' },
-  entregue:   { nome: 'Entregue',   plural: 'Entregues',   classe: 'selo-neutro' },
+  pendente:   { nome: 'Pendente',   plural: 'Pendentes',  classe: 'selo-alerta' },
+  em_preparo: { nome: 'Em preparo', plural: 'Em preparo', classe: 'selo-info' },
+  pronto:     { nome: 'Pronto',     plural: 'Prontos',    classe: 'selo-sucesso' },
+  entregue:   { nome: 'Entregue',   plural: 'Entregues',  classe: 'selo-neutro' },
 };
 
 const PROXIMO_PASSO = {
@@ -26,21 +28,61 @@ const PROXIMO_PASSO = {
   entregue:   null,
 };
 
-const pedidos = FILA_EXEMPLO.map((pedido) => ({ ...pedido, itens: [...pedido.itens] }));
+let pedidos = [];
 let filtroAtual = 'pendente';
+let carregouUmaVez = false;
+const enviando = new Set(); // ids com PUT em andamento (evita clique duplo)
+
+const doisDigitos = (n) => String(n).padStart(2, '0');
 
 function textoAtendimento(pedido) {
-  return pedido.tipo === 'mesa' ? `Mesa ${pedido.mesa}` : 'Balcão';
+  return pedido.tipo === 'mesa' ? `Mesa ${pedido.numero_mesa}` : 'Balcão';
 }
 
-function mudarStatus(pedido) {
-  const passo = PROXIMO_PASSO[pedido.status];
-  if (!passo) return;
+function textoHora(iso) {
+  const data = new Date(iso);
+  return `${doisDigitos(data.getHours())}:${doisDigitos(data.getMinutes())}`;
+}
 
-  pedido.status = passo.status;
-  toast_sucesso(`Pedido ${pedido.numero} agora está ${STATUS[passo.status].nome.toLowerCase()} (dados de exemplo).`);
-  desenharFiltros();
+async function mudarStatus(pedido) {
+  const passo = PROXIMO_PASSO[pedido.status];
+  if (!passo || enviando.has(pedido.id_pedido)) return;
+
+  enviando.add(pedido.id_pedido);
   mostrarPedidos();
+
+  try {
+    await api(`/cozinha/pedidos/${pedido.id_pedido}/status`, { metodo: 'PUT', corpo: { status: passo.status } });
+    toast_sucesso(`Pedido ${doisDigitos(pedido.numero)} (${textoAtendimento(pedido)}) agora está ${STATUS[passo.status].nome.toLowerCase()}.`);
+  } catch (e) {
+    // 409: outra tela já mudou o status; a fila recarregada mostra o estado real.
+    if (e.status === 409) toast_alerta(e.message);
+    else toast_erro(e.message);
+  } finally {
+    enviando.delete(pedido.id_pedido);
+    await carregarFila().catch(() => {});
+  }
+}
+
+function criarItem(item) {
+  const linha = document.createElement('li');
+  linha.textContent = `${item.quantidade}× ${item.nome}`;
+
+  if (item.adicionais.length > 0) {
+    const adicionais = document.createElement('span');
+    adicionais.className = 'item-adicionais';
+    adicionais.textContent = `+ ${item.adicionais.join(', ')}`;
+    linha.append(adicionais);
+  }
+
+  if (item.observacao) {
+    const observacao = document.createElement('span');
+    observacao.className = 'item-observacao';
+    observacao.textContent = `Obs.: ${item.observacao}`;
+    linha.append(observacao);
+  }
+
+  return linha;
 }
 
 function criarLinha(pedido) {
@@ -53,11 +95,17 @@ function criarLinha(pedido) {
 
   const nome = document.createElement('h2');
   nome.className = 'pedido-nome';
-  nome.textContent = `Pedido ${pedido.numero}`;
+  nome.textContent = `Pedido ${doisDigitos(pedido.numero)}`;
 
   const cliente = document.createElement('p');
   cliente.className = 'pedido-cliente';
-  cliente.textContent = pedido.cliente;
+  cliente.textContent = `${pedido.nome_cliente} · Comanda ${pedido.id_comanda}`;
+
+  const hora = document.createElement('time');
+  hora.className = 'pedido-hora';
+  hora.dateTime = pedido.criado_em;
+  hora.textContent = `Chegou às ${textoHora(pedido.criado_em)}`;
+  cliente.append(hora);
 
   detalhes.append(nome, cliente);
 
@@ -71,11 +119,7 @@ function criarLinha(pedido) {
   itens.dataset.label = 'Itens';
 
   const listaItens = document.createElement('ul');
-  for (const item of pedido.itens) {
-    const linhaItem = document.createElement('li');
-    linhaItem.textContent = item;
-    listaItens.append(linhaItem);
-  }
+  for (const item of pedido.itens) listaItens.append(criarItem(item));
   itens.append(listaItens);
 
   const status = document.createElement('td');
@@ -97,6 +141,7 @@ function criarLinha(pedido) {
     botao.type = 'button';
     botao.className = 'btn';
     botao.textContent = passo.rotulo;
+    botao.disabled = enviando.has(pedido.id_pedido);
     botao.addEventListener('click', () => mudarStatus(pedido));
     acao.append(botao);
   } else {
@@ -110,33 +155,33 @@ function criarLinha(pedido) {
   return linha;
 }
 
-function mostrarPedidos() {
-  lista.replaceChildren();
+function linhaDeAviso(texto) {
+  const linha = document.createElement('tr');
+  const celula = document.createElement('td');
+  celula.colSpan = 5;
+  celula.className = 'lista-vazia';
 
+  const mensagem = document.createElement('p');
+  mensagem.textContent = texto;
+  celula.append(mensagem);
+
+  linha.append(celula);
+  return linha;
+}
+
+function mostrarPedidos() {
   const filtrados = pedidos.filter((pedido) => pedido.status === filtroAtual);
 
   if (filtrados.length === 0) {
-    const linha = document.createElement('tr');
-    const celula = document.createElement('td');
-    celula.colSpan = 5;
-    celula.className = 'lista-vazia';
-
-    const mensagem = document.createElement('p');
-    mensagem.textContent = 'Nenhum pedido neste status.';
-    celula.append(mensagem);
-
-    linha.append(celula);
-    lista.append(linha);
+    lista.replaceChildren(linhaDeAviso('Nenhum pedido neste status.'));
     return;
   }
 
-  for (const pedido of filtrados) lista.append(criarLinha(pedido));
+  lista.replaceChildren(...filtrados.map(criarLinha));
 }
 
 function desenharFiltros() {
-  filtros.replaceChildren();
-
-  for (const [chave, status] of Object.entries(STATUS)) {
+  const botoes = Object.entries(STATUS).map(([chave, status]) => {
     const quantidade = pedidos.filter((pedido) => pedido.status === chave).length;
 
     const botao = document.createElement('button');
@@ -144,6 +189,7 @@ function desenharFiltros() {
     botao.dataset.filtro = chave;
     botao.textContent = `${status.plural} (${quantidade})`;
     botao.classList.toggle('ativo', chave === filtroAtual);
+    botao.setAttribute('aria-pressed', String(chave === filtroAtual));
 
     botao.addEventListener('click', () => {
       filtroAtual = chave;
@@ -151,10 +197,28 @@ function desenharFiltros() {
       mostrarPedidos();
     });
 
-    filtros.append(botao);
+    return botao;
+  });
+
+  filtros.replaceChildren(...botoes);
+}
+
+async function carregarFila() {
+  try {
+    ({ pedidos } = await api('/cozinha/fila'));
+    carregouUmaVez = true;
+  } catch (e) {
+    if (!carregouUmaVez) {
+      lista.replaceChildren(linhaDeAviso(`Não foi possível carregar a fila: ${e.message}`));
+      desenharFiltros();
+    }
+    throw e;
   }
+  desenharFiltros();
+  mostrarPedidos();
 }
 
 // ===== Início =====
 desenharFiltros();
-mostrarPedidos();
+lista.replaceChildren(linhaDeAviso('Carregando pedidos…'));
+iniciarPolling(carregarFila, 3000);

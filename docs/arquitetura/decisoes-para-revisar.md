@@ -19,7 +19,7 @@ O commit `91e43cd` (`refactor(banco): simplifica o schema V2`) mudou o banco, ma
 | D1 | `pedido_itens.nome_item` e `pedido_item_adicionais.nome_adicional` foram removidos, mas `CLAUDE.md`, a especificação (§6, linha 10), `decisoes-e-trade-offs.md`, `guia-do-desenvolvedor.md` e `melhorias-e-ideias.md` ainda dizem que o **nome** é copiado no pedido. | O **preço** continua congelado (RN03). O **nome** vem de `itens_cardapio`: renomear um item muda o nome nos pedidos antigos e no histórico. | Voltar a copiar o nome (2 colunas e `down -v`) **ou** corrigir a documentação. A HU05 foi feita com o schema atual (nome por `JOIN`). | pendente |
 | D2 | O cancelamento de comanda saiu do schema (`status` é só `aberta`/`encerrada`), mas a especificação §3 ("Cancelar comanda") e a decisão 8 da §7 ainda o descrevem. | Comanda aberta por engano não tem como ser cancelada; só encerrada pelo pagamento, que exige valor > 0. | Corrigir a doc **ou** voltar a ter o cancelamento. | pendente |
 | D3 | `reservas.status` saiu do schema (desistência exclui a reserva), mas a RN05 na especificação §3 ainda fala em reservas `confirmada`. | Só a documentação está errada; afeta quem for implementar a HU03. | Corrigir a especificação. | pendente |
-| D4 | `mudanca_status` saiu de `pedido_historico`, mas o cabeçalho de `backend/src/modules/cozinha/handlers.php` ainda diz que mudar o status gera histórico. | A HU06 não vai registrar quem mudou o status nem quando. | Aceitar **ou** voltar a ter `mudanca_status`. | pendente |
+| D4 | `mudanca_status` saiu de `pedido_historico`, mas o cabeçalho de `backend/src/modules/cozinha/handlers.php` ainda diz que mudar o status gera histórico. | Sem histórico de status. Na HU06 fiquei com o schema atual: só a **última** mudança fica registrada (`pedidos.id_func_atualiza` e `atualizado_em`); corrigi o cabeçalho do módulo e a §3 da especificação. | Aceitar (feito assim) **ou** voltar a ter `mudanca_status` (`ENUM` + `down -v`) para ver todo o caminho do pedido. | pendente |
 
 ## Geral / processo
 
@@ -81,3 +81,18 @@ O commit `91e43cd` (`refactor(banco): simplifica o schema V2`) mudou o banco, ma
 | P9 | Os rótulos de status seguem o RF06 (Pendente, Em preparo, Pronto, Entregue, Cancelado), não os do protótipo ("Finalizado", "Em andamento"). | Decisão 9 da §7. | — | pendente |
 | P10 | O total do "Novo pedido" é uma **estimativa** do navegador; o valor gravado usa o preço do cardápio no momento do POST (RN03). Item inativado no meio do caminho é recusado (422) com o nome do item. | O servidor é a fonte do preço. | — | pendente |
 | P11 | O catálogo do "Novo pedido" mostra só **produtos**; os adicionais aparecem como caixas dentro de cada produto, já com o preço. | Adicional não é pedido sozinho (o backend recusa). | — | pendente |
+
+## HU06 — Cozinha
+
+| # | O que decidi | Por quê | Alternativa | Status |
+| --- | --- | --- | --- | --- |
+| Z1 | Mudar status **não** grava `pedido_historico` (ver D4). | O schema atual não tem `mudanca_status`. | Voltar com a coluna. | pendente |
+| Z2 | O PUT recebe o status **desejado** e só aceita o próximo do atual (409 caso contrário), com o pedido travado (`FOR UPDATE`). Ver [§7 nº 14](especificacao.md#7-decisões-tomadas-nesta-base--confirmar-com-o-grupo). | Dois cozinheiros ou dois cliques não pulam etapa. | `POST .../avancar` sem corpo, que avançaria duas vezes. | pendente |
+| Z3 | Quem marca **entregue** é a cozinha (botão na tela dela); o garçom não tem esse botão na comanda. | A rota da especificação é só da cozinha e a tela de exemplo já tinha o botão. | Dar ao garçom um "Marcar como entregue" no detalhe da comanda (rota com `garcom`). | pendente |
+| Z4 | A fila traz todos os pendentes, em preparo e prontos, mas os **entregues só do dia** (`atualizado_em >= CURDATE()`). | Sem limite, a aba "Entregues" cresceria para sempre. | Últimos N entregues; ou não mostrar entregues. | pendente |
+| Z5 | Pedido de comanda já **encerrada** continua na fila. | A comida ainda precisa sair; o pagamento (HU08) ainda não existe. | Esconder; ou impedir encerrar comanda com pedido não entregue (decidir na HU08). | pendente |
+| Z6 | Itens **cancelados** não aparecem na cozinha; pedido cancelado sai da fila. | A cozinha não deve preparar o que foi cancelado (HU07). | Mostrar riscado. | pendente |
+| Z7 | Identificação na fila: "Pedido 02" (posição na comanda, igual à tela da comanda) + cliente + "Comanda N" + hora de chegada. | O id global do pedido não aparece em nenhuma outra tela. | Mostrar o `id_pedido`. | pendente |
+| Z8 | A cozinha **não cancela** pedido (8.1 da especificação: falta de ingrediente) e o PUT recusa `cancelado` (422). | Cancelar exige motivo e é da HU07. | Cozinha cancela com motivo na HU07. | pendente |
+| Z9 | A tela abre no filtro **Pendentes** e mantém os filtros com contagem; o mapa de status/rotulos é do RF06. | Igual à tela de exemplo. | — | pendente |
+

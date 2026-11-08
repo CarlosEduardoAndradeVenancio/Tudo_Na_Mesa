@@ -70,7 +70,7 @@ Marcados ✔ já estão implementados na base; o resto é o roteiro dos módulos
 | comandas | `POST /comandas/{id}/transferir` · `POST /comandas/{id}/cancelar` | garçom, caixa | HU14 |
 | pedidos | `GET /comandas/{id}/pedidos` ✔ (pedidos, linhas, adicionais e totais) · `POST /comandas/{id}/pedidos` ✔ | garçom, caixa | HU05 |
 | pedidos | `PUT /pedidos/{id}` · `POST /pedidos/{id}/cancelar` | garçom, caixa | HU07 |
-| cozinha | `GET /cozinha/fila` · `PUT /cozinha/pedidos/{id}/status` | cozinha | HU06 |
+| cozinha | `GET /cozinha/fila` ✔ (pendentes, em preparo e prontos + entregues do dia, por ordem de chegada) · `PUT /cozinha/pedidos/{id}/status` ✔ (`{"status": "<próximo>"}`) | cozinha | HU06 |
 | pagamentos | `POST /comandas/{id}/pagamento` · `GET /pagamentos?data=` | caixa | HU08, HU11 |
 
 ## 3. Regras de negócio na base de dados e no PHP
@@ -104,7 +104,7 @@ erDiagram
 | **RN05 — reserva sem sobreposição** | Para cada mesa da reserva, conflita se `inicio_novo < fim_existente AND fim_novo > inicio_existente` entre reservas `confirmada`. Checar com `SELECT ... FOR UPDATE` nas mesas **dentro** de `transacao()`, junto com o `INSERT` (senão dois caixas ao mesmo tempo passam). |
 | **RN06 — pedido imutável** | Pedido `pronto`, `entregue` ou `cancelado` não aceita edição nem cancelamento (`pedidos/rules.php`, resposta 422). |
 | **Adicionais** (RF02, CA05) | Só os vinculados ao produto em `item_adicionais_permitidos`; valem por unidade: total do item = `quantidade × (preco_unitario + Σ adicionais)`. |
-| **Auditoria do pedido** (CA05) | Toda edição/cancelamento grava `pedido_historico` com funcionário e **motivo obrigatório** (`CHECK`); mudança de status também é registrada. |
+| **Auditoria do pedido** (CA05) | Toda edição/cancelamento grava `pedido_historico` com funcionário e **motivo obrigatório** (`CHECK`); a mudança de status **não** gera histórico (o `ENUM` de `acao` só tem `edicao`/`cancelamento`); quem mudou e quando ficam em `pedidos.id_func_atualiza`/`atualizado_em`. |
 | **Totais** | Total do pedido = soma dos itens não cancelados; total da comanda = soma dos pedidos não cancelados. Calculados no SQL, nunca gravados. |
 | **Pagamento** (RF07, CA07) | Um pagamento integral por comanda (`UNIQUE`). Gravar o pagamento e mudar a comanda para `encerrada` acontece na **mesma transação**. Valor > 0: comanda sem consumo é cancelada, não paga. |
 | **Cancelar comanda** | `status = 'cancelada'` com `motivo_cancelamento` e funcionário (`CHECK`); só se não houver pedido ativo (a definir na regra). |
@@ -131,7 +131,7 @@ Reservas não têm tela própria: a HU03 é feita pela tela `mesas/`, que chama 
 | `cardapio/` ✔ (leitura; gestão de itens, categorias e adicionais só para o administrador) | logado | HU02 ✔ |
 | `comandas/` ✔ (lista e abertura) · `pedidos/?comanda=<n>` ✔ (detalhe da comanda com pedidos e total; "Novo pedido") | garçom, caixa (balcão: só caixa) | HU04 ✔, HU10 ✔, HU05 ✔, HU07, HU14 |
 | `mesas/` ✔ (situação e cadastro) — também vai registrar e consultar reservas (só o caixa vê essas ações) | garçom, caixa | HU03, HU13 ✔, RF10 ✔ |
-| `cozinha/` | cozinha | HU06 |
+| `cozinha/` ✔ (fila com filtros por status, polling de 3 s e botão do próximo passo) | cozinha | HU06 ✔ |
 | `pagamentos/` | caixa | HU08, HU11 |
 | `funcionarios/` | administrador | HU09, HU12 |
 
@@ -183,6 +183,7 @@ Segue o plano de sprints da documentação; cada etapa entrega algo que já roda
 | 11 | **Mesa ocupada não pode ser inativada** (409): antes é preciso encerrar ou transferir a comanda | RF12, CA12 (não tratam o caso) | Permitir e deixar a comanda numa mesa inativa |
 | 12 | **Inativar uma categoria esconde os itens dela** do cardápio sem inativá-los; ao reativar, eles voltam | RF02 (inativar categorias) | Inativar os itens junto |
 | 13 | **Não se muda o tipo** (produto ↔ adicional) de item com adicionais vinculados (409); a tela remove os vínculos antes | RF02, regra de `item_adicionais_permitidos` | Apagar os vínculos automaticamente |
+| 14 | **O status do pedido anda um passo por vez** e a requisição informa o status desejado: se não for o próximo do atual, a resposta é 409 (dois cliques ou duas telas não pulam etapa). A cozinha também marca **entregue** | RF06, CA06, seção 3.1 | Um `POST .../avancar` sem corpo; o garçom marcar a entrega pela tela da comanda |
 
 ## 8. Pontos em aberto
 
