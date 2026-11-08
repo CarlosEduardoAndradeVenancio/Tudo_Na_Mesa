@@ -30,6 +30,7 @@ O commit `91e43cd` (`refactor(banco): simplifica o schema V2`) mudou o banco, ma
 | G3 | As branches empilhadas `feature/cardapio-gestao` (HU02) → `feature/comandas-abertura` (HU04) → `feature/pedidos-anotacao` (HU05) entraram na `dev` por fast-forward, sem PR. | Pedido explícito ("commit push dev"). | Um PR por branch, na ordem. | pendente |
 | G4 | `docs/prototipos-telas/` foi versionado em commit próprio (`docs(estrutura)`), a pedido. | Pedido explícito. | — | ok |
 | G5 | O navegador guarda versões antigas de `layout.js` e `navegacao.js` (o Apache não manda `Cache-Control`). Durante o desenvolvimento é preciso recarregar com Ctrl+Shift+R. | Nada foi alterado ainda. | `Header set Cache-Control "no-cache"` para `/assets` e `/features` no Apache (`docker/`). | pendente |
+| G6 | O login quebrava no celular por causa de um `.autenticacao` solto no CSS (commit `4f659a1`), que desligava o tamanho da logo (1366 px). Corrigido em commit próprio (`fix(autenticacao)`). | Pedido do usuário. | — | pendente |
 
 ## HU13 — Mesas
 
@@ -111,4 +112,19 @@ O commit `91e43cd` (`refactor(banco): simplifica o schema V2`) mudou o banco, ma
 | E9 | A cozinha **não cancela** pedido: a rota é só de garçom e caixa (403 para a cozinha). | Ponto em aberto na §8.1 (falta de ingrediente). | Incluir `cozinha` na rota de cancelar. | pendente |
 | E10 | A fila da cozinha ganhou o selo **"Alterado"** nos pedidos editados. Pedido cancelado some da fila **sem aviso**. | Quem já está preparando precisa notar a mudança. | Avisar o cancelamento com um toast na cozinha, ou manter o pedido riscado por um tempo. | pendente |
 | E11 | O motivo vai até 255 caracteres (tamanho da coluna) e só espaços conta como vazio. | — | — | pendente |
+
+## HU08 — Pagamento e encerramento
+
+| # | O que decidi | Por quê | Alternativa | Status |
+| --- | --- | --- | --- | --- |
+| F1 | O recebimento é feito no **detalhe da comanda** ("Fechar conta", só para caixa e administrador). O "Adicionar novo pagamento" da tela de pagamentos leva à lista de comandas. | O CA07 pede ver os itens e o total antes de receber, e isso já está no detalhe. | Escolher a comanda num select dentro da tela de pagamentos. | pendente |
+| F2 | O POST manda o **total conferido** e o servidor recusa (409) se ele não bate com o total atual. Ver [§7 nº 16](especificacao.md#7-decisões-tomadas-nesta-base--confirmar-com-o-grupo). | Evita cobrar um valor velho quando o garçom anota um pedido com a conta aberta. | Não conferir. | pendente |
+| F3 | Pedido **não entregue** (pendente, em preparo ou pronto) não bloqueia o pagamento; o diálogo só avisa. O pedido continua na fila da cozinha (Z5). | O balcão costuma pagar antes de receber. | Bloquear; ou exigir tudo entregue só na comanda de mesa. | pendente |
+| F4 | O **troco** é calculado só na tela (valor recebido é opcional) e **não é gravado**. | O schema não tem coluna para isso e o RF07 não pede. | Gravar o valor recebido e o troco. | pendente |
+| F5 | O formulário tem **4 formas** (dinheiro, PIX, cartão de crédito e cartão de débito), como o `ENUM`, apesar de o RF07 citar só "Cartão". | O protótipo mostra crédito e débito separados. | Uma forma "Cartão" só. | pendente |
+| F6 | A soma do total foi **repetida** em `pagamentos/queries.php` (a mesma de `pedidos_total_da_comanda`). | Regra da base: um módulo não chama o SQL de outro. | Uma view `vw_total_comandas` usada pelos dois módulos (muda o schema). | pendente |
+| F7 | Rota extra `GET /comandas/{id}/pagamento` (garçom e caixa): a comanda encerrada mostra como foi paga, por quanto, quando e quem recebeu. | Sem ela o olho da lista de pagamentos levaria a uma comanda sem informação do pagamento. | — | pendente |
+| F8 | A tela de pagamentos já lista os pagamentos do **dia** (`GET /pagamentos?data=`, padrão hoje) com o total, como no protótipo. Isso adianta parte da HU11; ficam para ela as comandas encerradas, o total por forma e outros filtros. | A tela do protótipo é essa lista. | Deixar a lista toda para a HU11. | pendente |
+| F9 | Comanda **sem consumo** continua sem saída: o pagamento exige valor > 0 (422) e não existe cancelamento de comanda (D2). | Depende da decisão D2. | Voltar com o cancelamento de comanda. | pendente |
+| F10 | `GET /pagamentos` é só do caixa (e do administrador), igual a `TELAS.pagamentos`. | A HU11 cita "administrador ou caixa". | — | pendente |
 

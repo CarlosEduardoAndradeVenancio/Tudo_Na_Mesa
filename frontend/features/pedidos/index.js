@@ -3,13 +3,16 @@
 // Os preços são copiados no servidor na hora de gravar (RN03); aqui o total é só estimativa.
 // HU07: editar (quantidade, cancelar item) e cancelar o pedido, sempre com motivo (CA05);
 // os botões só aparecem em pedido pendente ou em preparo de comanda aberta (RN06 — o servidor confere).
+// HU08: "Fechar conta" (caixa e administrador) grava o pagamento e encerra a comanda.
 
 import { api } from '/assets/js/api.js';
 import { abrirTela } from '/assets/js/layout.js';
 import { iniciarPolling } from '/assets/js/polling.js';
 import { toast_erro, toast_sucesso } from '/assets/js/toast.js';
 
-await abrirTela('pedidos'); // quem pode abrir: assets/js/navegacao.js
+const usuario = await abrirTela('pedidos'); // quem pode abrir: assets/js/navegacao.js
+// Mesma regra da rota POST /comandas/{id}/pagamento (routes.php): caixa; o administrador sempre passa.
+const podeFecharConta = ['caixa', 'administrador'].some((f) => usuario.funcoes.includes(f));
 
 const tresDigitos = (n) => String(n).padStart(3, '0');
 const doisDigitos = (n) => String(n).padStart(2, '0');
@@ -30,6 +33,7 @@ const idComanda = new URLSearchParams(location.search).get('comanda');
 // RN06: só pedido pendente ou em preparo muda.
 const STATUS_ALTERAVEIS = ['pendente', 'em_preparo'];
 let comandaAberta = false;
+let ultimosDados = null; // último GET /comandas/{id}/pedidos (o "Fechar conta" usa o total daqui)
 
 // --- Erro e cabeçalho da comanda -----------------------------------
 
@@ -153,6 +157,7 @@ function criarHistorico(historico) {
 async function carregarPedidos() {
   const dados = await api(`/comandas/${idComanda}/pedidos`);
   comandaAberta = dados.status_comanda === 'aberta';
+  ultimosDados = dados;
   const lista = document.getElementById('lista-pedidos');
 
   if (dados.pedidos.length === 0) {
@@ -166,6 +171,34 @@ async function carregarPedidos() {
 
   document.getElementById('total-comanda').textContent = formatoReal.format(dados.total);
   document.getElementById('btn-novo-pedido').hidden = dados.status_comanda !== 'aberta';
+  document.getElementById('area-fechar-conta').hidden = !(podeFecharConta && comandaAberta && dados.total > 0);
+  document.getElementById('comanda-status').textContent = comandaAberta ? 'Aberta' : 'Encerrada';
+  if (!comandaAberta) await mostrarPagamento();
+}
+
+// --- HU08: pagamento -----------------------------------------------
+
+const NOMES_FORMAS = {
+  dinheiro: 'dinheiro',
+  pix: 'PIX',
+  cartao_credito: 'cartão de crédito',
+  cartao_debito: 'cartão de débito',
+};
+let pagamentoMostrado = false;
+
+/** Comanda encerrada: mostra quanto, como, quando e quem recebeu (uma vez só). */
+async function mostrarPagamento() {
+  if (pagamentoMostrado) return;
+  pagamentoMostrado = true;
+  try {
+    const pagamento = await api(`/comandas/${idComanda}/pagamento`);
+    const aviso = document.getElementById('pagamento-feito');
+    aviso.textContent = `Paga com ${NOMES_FORMAS[pagamento.forma_pagamento]}: ${formatoReal.format(pagamento.valor_total)}`
+      + ` · recebido por ${pagamento.recebido_por} em ${formatoHora.format(new Date(pagamento.pago_em))}`;
+    aviso.hidden = false;
+  } catch (e) {
+    if (e.status !== 404) pagamentoMostrado = false; // tenta de novo no próximo ciclo
+  }
 }
 
 // --- Novo pedido: rascunho -----------------------------------------
@@ -535,6 +568,104 @@ document.getElementById('form-cancelar').addEventListener('submit', async (event
     carregarPedidos().catch(() => {});
   } finally {
     botaoConfirmarCancel.disabled = false;
+  }
+});
+
+// --- HU08: fechar conta ----------------------------------------------
+
+const dialogPagamento   = document.getElementById('dialog-pagamento');
+const formPagamento     = document.getElementById('form-pagamento');
+const erroPagamento     = document.getElementById('erro-pagamento');
+const areaDinheiro      = document.getElementById('area-dinheiro');
+const campoRecebido     = document.getElementById('valor-recebido');
+const textoTroco        = document.getElementById('troco');
+const botaoConfirmarPag = document.getElementById('btn-confirmar-pagamento');
+let totalConferido = 0; // o total mostrado no diálogo é o que vai para o servidor conferir
+
+function formaEscolhida() {
+  return formPagamento.querySelector('input[name="forma"]:checked')?.value ?? null;
+}
+
+/** Troco só na tela (não é gravado): valor recebido − total. */
+function atualizarTroco() {
+  // "1.200,50" e "1200,50" (vírgula decimal) ou "1200.50" (ponto decimal).
+  const bruto = campoRecebido.value.trim();
+  const texto = bruto.includes(',') ? bruto.replace(/\./g, '').replace(',', '.') : bruto;
+  const recebido = Number(texto);
+  if (texto === '' || !Number.isFinite(recebido)) {
+    textoTroco.textContent = '';
+    return;
+  }
+  const troco = Math.round(recebido * 100) - Math.round(totalConferido * 100);
+  textoTroco.textContent = troco >= 0
+    ? `Troco: ${formatoReal.format(troco / 100)}`
+    : `Faltam ${formatoReal.format(-troco / 100)}`;
+}
+
+function abrirPagamento() {
+  if (!ultimosDados) return;
+  totalConferido = ultimosDados.total;
+  document.getElementById('pagamento-total').textContent = formatoReal.format(totalConferido);
+
+  const naoEntregues = ultimosDados.pedidos.filter((p) => ['pendente', 'em_preparo', 'pronto'].includes(p.status)).length;
+  const aviso = document.getElementById('aviso-pendentes');
+  aviso.hidden = naoEntregues === 0;
+  aviso.textContent = naoEntregues === 1
+    ? 'Atenção: 1 pedido ainda não foi entregue.'
+    : `Atenção: ${naoEntregues} pedidos ainda não foram entregues.`;
+
+  formPagamento.reset();
+  areaDinheiro.hidden = true;
+  textoTroco.textContent = '';
+  erroPagamento.textContent = '';
+  dialogPagamento.showModal();
+}
+
+document.getElementById('btn-fechar-conta').addEventListener('click', abrirPagamento);
+
+formPagamento.addEventListener('change', (evento) => {
+  if (evento.target.name === 'forma') {
+    areaDinheiro.hidden = formaEscolhida() !== 'dinheiro';
+    erroPagamento.textContent = '';
+  }
+});
+campoRecebido.addEventListener('input', atualizarTroco);
+
+formPagamento.addEventListener('submit', async (evento) => {
+  evento.preventDefault();
+  erroPagamento.textContent = '';
+
+  const forma = formaEscolhida();
+  if (!forma) {
+    erroPagamento.textContent = 'Escolha a forma de pagamento.';
+    return;
+  }
+
+  botaoConfirmarPag.disabled = true;
+  try {
+    await api(`/comandas/${idComanda}/pagamento`, {
+      metodo: 'POST',
+      corpo: { forma_pagamento: forma, valor_total: totalConferido.toFixed(2) },
+    });
+    dialogPagamento.close();
+    toast_sucesso(`Comanda ${tresDigitos(idComanda)} paga e encerrada.`);
+    await carregarPedidos();
+  } catch (e) {
+    erroPagamento.textContent = e.message;
+    toast_erro(e.message);
+    if (e.status === 409) {
+      // O total mudou (ou outra tela já fechou a conta): recarrega e mostra o valor novo.
+      await carregarPedidos().catch(() => {});
+      if (comandaAberta && ultimosDados) {
+        totalConferido = ultimosDados.total;
+        document.getElementById('pagamento-total').textContent = formatoReal.format(totalConferido);
+        atualizarTroco();
+      } else {
+        dialogPagamento.close();
+      }
+    }
+  } finally {
+    botaoConfirmarPag.disabled = false;
   }
 });
 

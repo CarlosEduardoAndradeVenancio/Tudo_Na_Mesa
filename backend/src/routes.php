@@ -49,5 +49,10 @@ rota('POST', '/pedidos/{id}/cancelar', 'pedidos_cancelar',          ['garcom', '
 rota('GET',  '/cozinha/fila',                'cozinha_listar_fila',  ['cozinha']);
 rota('PUT',  '/cozinha/pedidos/{id}/status', 'cozinha_mudar_status', ['cozinha']);
 
+// --- pagamentos (HU08) -------------------------------------------
+rota('GET',  '/comandas/{id}/pagamento', 'pagamentos_buscar_comanda', ['garcom', 'caixa']);
+rota('POST', '/comandas/{id}/pagamento', 'pagamentos_fechar_comanda', ['caixa']);
+rota('GET',  '/pagamentos',              'pagamentos_listar',         ['caixa']);
+
 // Próximas rotas, por módulo (ver docs/arquitetura/especificacao.md, seção "Endpoints previstos"):
-//   reservas, pagamentos
+//   reservas

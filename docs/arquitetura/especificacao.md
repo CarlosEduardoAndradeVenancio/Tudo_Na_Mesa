@@ -71,7 +71,7 @@ Marcados ✔ já estão implementados na base; o resto é o roteiro dos módulos
 | pedidos | `GET /comandas/{id}/pedidos` ✔ (pedidos, linhas, adicionais e totais) · `POST /comandas/{id}/pedidos` ✔ | garçom, caixa | HU05 |
 | pedidos | `PUT /pedidos/{id}` ✔ (`{motivo, itens: [{id_pedido_item, quantidade \| cancelado}]}`) · `POST /pedidos/{id}/cancelar` ✔ (`{motivo}`) | garçom, caixa | HU07 |
 | cozinha | `GET /cozinha/fila` ✔ (pendentes, em preparo e prontos + entregues do dia, por ordem de chegada) · `PUT /cozinha/pedidos/{id}/status` ✔ (`{"status": "<próximo>"}`) | cozinha | HU06 |
-| pagamentos | `POST /comandas/{id}/pagamento` · `GET /pagamentos?data=` | caixa | HU08, HU11 |
+| pagamentos | `POST /comandas/{id}/pagamento` ✔ (`{forma_pagamento, valor_total}`; caixa) · `GET /comandas/{id}/pagamento` ✔ (garçom, caixa) · `GET /pagamentos?data=` ✔ (lista do dia; caixa) | caixa | HU08 ✔, HU11 |
 
 ## 3. Regras de negócio na base de dados e no PHP
 
@@ -132,7 +132,7 @@ Reservas não têm tela própria: a HU03 é feita pela tela `mesas/`, que chama 
 | `comandas/` ✔ (lista e abertura) · `pedidos/?comanda=<n>` ✔ (detalhe da comanda com pedidos, histórico e total; "Novo pedido", "Editar" e "Cancelar pedido") | garçom, caixa (balcão: só caixa) | HU04 ✔, HU10 ✔, HU05 ✔, HU07 ✔, HU14 |
 | `mesas/` ✔ (situação e cadastro) — também vai registrar e consultar reservas (só o caixa vê essas ações) | garçom, caixa | HU03, HU13 ✔, RF10 ✔ |
 | `cozinha/` ✔ (fila com filtros por status, polling de 3 s e botão do próximo passo) | cozinha | HU06 ✔ |
-| `pagamentos/` | caixa | HU08, HU11 |
+| `pagamentos/` ✔ (pagamentos do dia e total; o recebimento é o "Fechar conta" do detalhe da comanda) | caixa | HU08 ✔, HU11 |
 | `funcionarios/` | administrador | HU09, HU12 |
 
 ## 5. Ordem sugerida de implementação
@@ -185,6 +185,7 @@ Segue o plano de sprints da documentação; cada etapa entrega algo que já roda
 | 13 | **Não se muda o tipo** (produto ↔ adicional) de item com adicionais vinculados (409); a tela remove os vínculos antes | RF02, regra de `item_adicionais_permitidos` | Apagar os vínculos automaticamente |
 | 14 | **O status do pedido anda um passo por vez** e a requisição informa o status desejado: se não for o próximo do atual, a resposta é 409 (dois cliques ou duas telas não pulam etapa). A cozinha também marca **entregue** | RF06, CA06, seção 3.1 | Um `POST .../avancar` sem corpo; o garçom marcar a entrega pela tela da comanda |
 | 15 | **Editar pedido** = mudar quantidade ou cancelar item (CA05); item novo vai num **pedido novo**. Cancelar todos os itens pela edição é recusado: cancela-se o pedido inteiro. Pedido de comanda encerrada não muda (409) | CA05, RN06 | Permitir incluir itens e trocar adicionais/observação na edição |
+| 16 | **Fechar conta confere o total**: o caixa envia o total que viu; se alguém anotou, editou ou cancelou pedido depois, a resposta é 409 e a tela mostra o valor novo. O valor gravado é sempre o do SQL. Pedido ainda não entregue **não impede** o pagamento (só um aviso) | RF07, CA07 | Confiar no total calculado sem conferência; bloquear o pagamento com pedido não entregue |
 
 ## 8. Pontos em aberto
 

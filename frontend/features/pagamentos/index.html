@@ -7,10 +7,43 @@
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/assets/img/favicon.png" type="image/png" sizes="192x192">
   <link rel="stylesheet" href="/assets/css/global.css">
+  <link rel="stylesheet" href="/features/pagamentos/index.css">
 </head>
 <body>
   <header id="cabecalho"></header>
-  <main id="conteudo"></main>
+
+  <main id="conteudo">
+    <div class="linha-controles">
+      <div class="filtro-data">
+        <label for="data">Dia</label>
+        <input type="date" id="data">
+      </div>
+      <a class="btn btn-novo" href="/features/comandas/">+ Adicionar novo pagamento</a>
+    </div>
+
+    <p class="campo-dica dica-pagamento">Para receber, abra a comanda e use "Fechar conta".</p>
+
+    <p class="total-dia">Total recebido no dia: <strong id="total-dia">R$ 0,00</strong>
+      <span id="quantidade-dia"></span></p>
+
+    <section class="tabela-pagamentos-container" aria-label="Pagamentos do dia">
+      <table class="tabela-pagamentos">
+        <thead>
+          <tr>
+            <th scope="col">Comanda</th>
+            <th scope="col">Atendimento</th>
+            <th scope="col">Hora</th>
+            <th scope="col">Forma</th>
+            <th scope="col">Valor</th>
+            <th scope="col">Recebido por</th>
+            <th scope="col"><span class="sr-only">Ver comanda</span></th>
+          </tr>
+        </thead>
+        <tbody id="lista-pagamentos" aria-live="polite"></tbody>
+      </table>
+    </section>
+  </main>
+
   <script type="module" src="/features/pagamentos/index.js"></script>
 </body>
 </html>

@@ -29,6 +29,13 @@
       <div id="lista-pedidos" class="lista-pedidos"></div>
 
       <p class="total-comanda">Total da comanda: <strong id="total-comanda">R$ 0,00</strong></p>
+
+      <!-- HU08: só o caixa (e o administrador) fecha a conta -->
+      <div class="fechar-conta" id="area-fechar-conta" hidden>
+        <button type="button" class="btn" id="btn-fechar-conta">Fechar conta</button>
+      </div>
+
+      <p class="pagamento-feito" id="pagamento-feito" hidden></p>
     </section>
 
     <section id="comanda-erro" class="comanda-erro" hidden>
@@ -104,6 +111,38 @@
       <div class="modal-botoes">
         <button type="button" class="btn btn-secundario" data-fechar>Voltar</button>
         <button type="submit" class="btn btn-perigo" id="btn-confirmar-cancelamento">Cancelar pedido</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Fechar conta (HU08, RF07/CA07): forma de pagamento e confirmação do recebimento -->
+  <dialog id="dialog-pagamento" aria-labelledby="dialog-pagamento-titulo">
+    <form id="form-pagamento" novalidate>
+      <h2 id="dialog-pagamento-titulo">Fechar conta</h2>
+
+      <p class="pagamento-total">Total a receber: <strong id="pagamento-total">R$ 0,00</strong></p>
+      <p class="aviso-pendentes" id="aviso-pendentes" hidden></p>
+
+      <fieldset class="formas-pagamento">
+        <legend>Forma de pagamento</legend>
+        <label><input type="radio" name="forma" value="dinheiro"> Dinheiro</label>
+        <label><input type="radio" name="forma" value="pix"> PIX</label>
+        <label><input type="radio" name="forma" value="cartao_credito"> Cartão de crédito</label>
+        <label><input type="radio" name="forma" value="cartao_debito"> Cartão de débito</label>
+      </fieldset>
+
+      <div id="area-dinheiro" hidden>
+        <label for="valor-recebido">Valor recebido (opcional, para calcular o troco)</label>
+        <input id="valor-recebido" inputmode="decimal" placeholder="Ex.: 200,00" autocomplete="off">
+        <p class="troco" id="troco"></p>
+      </div>
+
+      <p class="campo-dica">Ao confirmar, a comanda é encerrada e a mesa fica livre.</p>
+      <p id="erro-pagamento" class="erro" role="alert"></p>
+
+      <div class="modal-botoes">
+        <button type="button" class="btn btn-secundario" data-fechar>Voltar</button>
+        <button type="submit" class="btn" id="btn-confirmar-pagamento">Confirmar recebimento</button>
       </div>
     </form>
   </dialog>
