@@ -9,6 +9,7 @@ declare(strict_types=1);
 /**
  * Pedidos pendentes, em preparo e prontos (todos) mais os entregues HOJE, em ordem de chegada.
  * `numero` é a posição do pedido dentro da comanda ("Pedido 02"), igual à tela da comanda.
+ * `alterado` avisa a cozinha que o garçom mudou quantidade ou cancelou item (HU07).
  */
 function cozinha_buscar_fila(): array
 {
@@ -16,6 +17,8 @@ function cozinha_buscar_fila(): array
         "SELECT p.id_pedido, p.status, p.criado_em, p.atualizado_em,
                 (SELECT COUNT(*) FROM pedidos p2
                   WHERE p2.id_comanda = p.id_comanda AND p2.id_pedido <= p.id_pedido) AS numero,
+                EXISTS (SELECT 1 FROM pedido_historico h
+                         WHERE h.id_pedido = p.id_pedido AND h.acao = 'edicao') AS alterado,
                 c.id_comanda, c.tipo, c.nome_cliente, m.numero AS numero_mesa
            FROM pedidos p
            JOIN comandas c ON c.id_comanda = p.id_comanda

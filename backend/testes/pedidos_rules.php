@@ -124,6 +124,114 @@ verificar('comanda: aberta recebe pedido', null, static fn () => pedidos_validar
 verificar('comanda: encerrada não recebe', 'Esta comanda já foi encerrada e não recebe novos pedidos.',
     static fn () => pedidos_validar_comanda_aberta('encerrada'));
 
+// --- HU07: motivo ----------------------------------------------------------
+verificar('motivo: texto é aceito', null, static fn () => pedidos_validar_motivo('cliente desistiu'));
+verificar('motivo: vazio é recusado (CA05)', 'Informe o motivo da alteração.', static fn () => pedidos_validar_motivo(''));
+verificar(
+    'motivo: acima de 255 é recusado',
+    'O motivo deve ter no máximo 255 caracteres.',
+    static fn () => pedidos_validar_motivo(str_repeat('a', 256))
+);
+
+// --- HU07: RN06 -------------------------------------------------------------
+verificar('RN06: pendente pode alterar', null, static fn () => pedidos_validar_alteravel('pendente'));
+verificar('RN06: em preparo pode alterar', null, static fn () => pedidos_validar_alteravel('em_preparo'));
+verificar(
+    'RN06: pronto não pode',
+    'O pedido já está pronto e não pode mais ser alterado (RN06).',
+    static fn () => pedidos_validar_alteravel('pronto')
+);
+verificar(
+    'RN06: entregue não pode',
+    'O pedido já está entregue e não pode mais ser alterado (RN06).',
+    static fn () => pedidos_validar_alteravel('entregue')
+);
+verificar('RN06: cancelado não pode', 'Este pedido já foi cancelado.', static fn () => pedidos_validar_alteravel('cancelado'));
+verificar('comanda aberta: pode alterar', null, static fn () => pedidos_validar_comanda_alteravel('aberta'));
+verificar(
+    'comanda encerrada: não pode alterar',
+    'Esta comanda já foi encerrada; os pedidos dela não podem mais ser alterados.',
+    static fn () => pedidos_validar_comanda_alteravel('encerrada')
+);
+
+// --- HU07: formato das alterações ---------------------------------------------
+verificar(
+    'alterações: quantidade e cancelamento',
+    [
+        ['id_pedido_item' => 5, 'quantidade' => 1, 'cancelar' => false],
+        ['id_pedido_item' => 6, 'quantidade' => null, 'cancelar' => true],
+    ],
+    static fn () => pedidos_normalizar_alteracoes([['id_pedido_item' => 5, 'quantidade' => 1], ['id_pedido_item' => '6', 'cancelado' => true]])
+);
+verificar('alterações: lista vazia', 'Informe o que deve ser alterado no pedido.', static fn () => pedidos_normalizar_alteracoes([]));
+verificar('alterações: ausente', 'Informe o que deve ser alterado no pedido.', static fn () => pedidos_normalizar_alteracoes(null));
+verificar(
+    'alterações: quantidade zero',
+    'A quantidade de cada item deve ser de 1 a 99.',
+    static fn () => pedidos_normalizar_alteracoes([['id_pedido_item' => 5, 'quantidade' => 0]])
+);
+verificar(
+    'alterações: cancelado "true" em texto não cancela e exige quantidade',
+    'A quantidade de cada item deve ser de 1 a 99.',
+    static fn () => pedidos_normalizar_alteracoes([['id_pedido_item' => 5, 'cancelado' => 'true']])
+);
+verificar(
+    'alterações: item repetido',
+    'O mesmo item aparece duas vezes nas alterações.',
+    static fn () => pedidos_normalizar_alteracoes([['id_pedido_item' => 5, 'quantidade' => 1], ['id_pedido_item' => 5, 'cancelado' => true]])
+);
+verificar(
+    'alterações: sem id',
+    'Item do pedido sem identificação válida.',
+    static fn () => pedidos_normalizar_alteracoes([['quantidade' => 1]])
+);
+
+// --- HU07: conferência contra as linhas do pedido ----------------------------
+$linhas = [
+    5 => ['nome' => 'Mussarela', 'quantidade' => 2, 'cancelado' => false],
+    6 => ['nome' => 'Refrigerante 2 L', 'quantidade' => 1, 'cancelado' => false],
+    7 => ['nome' => 'Batata frita', 'quantidade' => 1, 'cancelado' => true],
+];
+verificar(
+    'conferir: monta o texto do histórico',
+    'Mussarela: quantidade 2 → 1; Refrigerante 2 L: item cancelado',
+    static fn () => pedidos_conferir_alteracoes([
+        ['id_pedido_item' => 5, 'quantidade' => 1, 'cancelar' => false],
+        ['id_pedido_item' => 6, 'quantidade' => null, 'cancelar' => true],
+    ], $linhas)['detalhes']
+);
+verificar(
+    'conferir: quantidade igual não conta como mudança',
+    1,
+    static fn () => count(pedidos_conferir_alteracoes([
+        ['id_pedido_item' => 5, 'quantidade' => 2, 'cancelar' => false],
+        ['id_pedido_item' => 6, 'quantidade' => 3, 'cancelar' => false],
+    ], $linhas)['mudancas'])
+);
+verificar(
+    'conferir: nada mudou',
+    'Nada foi alterado no pedido.',
+    static fn () => pedidos_conferir_alteracoes([['id_pedido_item' => 5, 'quantidade' => 2, 'cancelar' => false]], $linhas)
+);
+verificar(
+    'conferir: item de outro pedido',
+    'Item não pertence a este pedido.',
+    static fn () => pedidos_conferir_alteracoes([['id_pedido_item' => 99, 'quantidade' => 1, 'cancelar' => false]], $linhas)
+);
+verificar(
+    'conferir: item já cancelado',
+    'O item "Batata frita" já foi cancelado.',
+    static fn () => pedidos_conferir_alteracoes([['id_pedido_item' => 7, 'quantidade' => 2, 'cancelar' => false]], $linhas)
+);
+verificar(
+    'conferir: cancelar todos os itens pede cancelar o pedido',
+    'Todos os itens seriam cancelados. Para isso, cancele o pedido inteiro.',
+    static fn () => pedidos_conferir_alteracoes([
+        ['id_pedido_item' => 5, 'quantidade' => null, 'cancelar' => true],
+        ['id_pedido_item' => 6, 'quantidade' => null, 'cancelar' => true],
+    ], $linhas)
+);
+
 // --- Resumo -----------------------------------------------------------------
 echo "\n";
 echo $falhas === 0

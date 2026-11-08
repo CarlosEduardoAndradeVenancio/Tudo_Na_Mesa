@@ -70,6 +70,44 @@
     </div>
   </dialog>
 
+  <!-- Editar pedido (HU07): muda quantidades ou cancela itens, com motivo obrigatório (CA05) -->
+  <dialog id="dialog-editar" aria-labelledby="dialog-editar-titulo">
+    <form id="form-editar" novalidate>
+      <h2 id="dialog-editar-titulo">Editar pedido</h2>
+      <p class="campo-dica">Pedido pronto ou entregue não pode mais ser alterado (RN06). Para incluir itens, adicione um pedido novo.</p>
+
+      <ul id="linhas-edicao" class="rascunho"></ul>
+
+      <label for="motivo-edicao">Motivo da alteração</label>
+      <textarea id="motivo-edicao" maxlength="255" rows="2" required placeholder="Ex.: cliente pediu só uma"></textarea>
+
+      <p id="erro-editar" class="erro" role="alert"></p>
+
+      <div class="modal-botoes">
+        <button type="button" class="btn btn-secundario" data-fechar>Voltar</button>
+        <button type="submit" class="btn" id="btn-salvar-edicao">Salvar alterações</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Cancelar pedido inteiro (HU07) -->
+  <dialog id="dialog-cancelar" aria-labelledby="dialog-cancelar-titulo">
+    <form id="form-cancelar" novalidate>
+      <h2 id="dialog-cancelar-titulo">Cancelar pedido</h2>
+      <p id="texto-cancelar"></p>
+
+      <label for="motivo-cancelamento">Motivo do cancelamento</label>
+      <textarea id="motivo-cancelamento" maxlength="255" rows="2" required placeholder="Ex.: cliente desistiu"></textarea>
+
+      <p id="erro-cancelar" class="erro" role="alert"></p>
+
+      <div class="modal-botoes">
+        <button type="button" class="btn btn-secundario" data-fechar>Voltar</button>
+        <button type="submit" class="btn btn-perigo" id="btn-confirmar-cancelamento">Cancelar pedido</button>
+      </div>
+    </form>
+  </dialog>
+
   <script type="module" src="/features/pedidos/index.js"></script>
 </body>
 </html>

@@ -96,3 +96,19 @@ O commit `91e43cd` (`refactor(banco): simplifica o schema V2`) mudou o banco, ma
 | Z8 | A cozinha **não cancela** pedido (8.1 da especificação: falta de ingrediente) e o PUT recusa `cancelado` (422). | Cancelar exige motivo e é da HU07. | Cozinha cancela com motivo na HU07. | pendente |
 | Z9 | A tela abre no filtro **Pendentes** e mantém os filtros com contagem; o mapa de status/rotulos é do RF06. | Igual à tela de exemplo. | — | pendente |
 
+## HU07 — Editar e cancelar pedidos
+
+| # | O que decidi | Por quê | Alternativa | Status |
+| --- | --- | --- | --- | --- |
+| E1 | A edição só **muda quantidade** ou **cancela item**. Não inclui item novo nem troca adicional ou observação. Ver [§7 nº 15](especificacao.md#7-decisões-tomadas-nesta-base--confirmar-com-o-grupo). | O CA05 fala só em "alterar quantidades ou cancelar itens"; item novo já tem o "Adicionar pedido". | Edição completa (incluir item, trocar adicional e observação). | pendente |
+| E2 | Pedido **em preparo** ainda pode ser editado e cancelado; só pronto, entregue e cancelado travam (422). | É o texto da RN06 ("Pronto" ou "Entregue"). | Travar já em "em preparo" (a pizza já está no forno). | pendente |
+| E3 | A **exceção da RN06** (administrador ou caixa alterar pedido pronto) **não** foi feita; continua em aberto na §8.1. | Falta decidir como seria a autorização. | Rota própria só do caixa (o administrador sempre passa) para cancelar pedido pronto com motivo. | pendente |
+| E4 | Cancelar **todos** os itens pela edição é recusado (422): é preciso usar "Cancelar pedido". | Evita um pedido "vivo" sem nada, que continuaria na fila da cozinha. | Cancelar o pedido automaticamente. | pendente |
+| E5 | Item cancelado **não volta** (não há "descancelar"). | O histórico fica mais simples de ler. | Permitir reativar com motivo. | pendente |
+| E6 | Pedido de comanda **encerrada** não muda (409). | Depois do pagamento o valor não pode mudar. | — | pendente |
+| E7 | Uma edição gera **uma** linha em `pedido_historico` (`acao = edicao`), com todas as mudanças em `detalhes` ("Mussarela: quantidade 2 → 1; Suco: item cancelado"). O cancelamento grava "Status anterior: ...". | Um motivo vale para o conjunto de mudanças feitas juntas. | Uma linha por item alterado. | pendente |
+| E8 | O histórico aparece no cartão do pedido (quem, quando, motivo e o que mudou) e `GET /comandas/{id}/pedidos` passou a trazer `historico` em cada pedido. | O CA05 pede a identificação de quem alterou; sem tela ninguém vê. | Mostrar só para o administrador ou o caixa. | pendente |
+| E9 | A cozinha **não cancela** pedido: a rota é só de garçom e caixa (403 para a cozinha). | Ponto em aberto na §8.1 (falta de ingrediente). | Incluir `cozinha` na rota de cancelar. | pendente |
+| E10 | A fila da cozinha ganhou o selo **"Alterado"** nos pedidos editados. Pedido cancelado some da fila **sem aviso**. | Quem já está preparando precisa notar a mudança. | Avisar o cancelamento com um toast na cozinha, ou manter o pedido riscado por um tempo. | pendente |
+| E11 | O motivo vai até 255 caracteres (tamanho da coluna) e só espaços conta como vazio. | — | — | pendente |
+

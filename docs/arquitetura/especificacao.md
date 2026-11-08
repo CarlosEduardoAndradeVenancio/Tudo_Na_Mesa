@@ -69,7 +69,7 @@ Marcados ✔ já estão implementados na base; o resto é o roteiro dos módulos
 | comandas | `POST /comandas/retirada` ✔ (balcão/retirada; rota própria para o roteador garantir o perfil) | caixa | HU10 |
 | comandas | `POST /comandas/{id}/transferir` · `POST /comandas/{id}/cancelar` | garçom, caixa | HU14 |
 | pedidos | `GET /comandas/{id}/pedidos` ✔ (pedidos, linhas, adicionais e totais) · `POST /comandas/{id}/pedidos` ✔ | garçom, caixa | HU05 |
-| pedidos | `PUT /pedidos/{id}` · `POST /pedidos/{id}/cancelar` | garçom, caixa | HU07 |
+| pedidos | `PUT /pedidos/{id}` ✔ (`{motivo, itens: [{id_pedido_item, quantidade \| cancelado}]}`) · `POST /pedidos/{id}/cancelar` ✔ (`{motivo}`) | garçom, caixa | HU07 |
 | cozinha | `GET /cozinha/fila` ✔ (pendentes, em preparo e prontos + entregues do dia, por ordem de chegada) · `PUT /cozinha/pedidos/{id}/status` ✔ (`{"status": "<próximo>"}`) | cozinha | HU06 |
 | pagamentos | `POST /comandas/{id}/pagamento` · `GET /pagamentos?data=` | caixa | HU08, HU11 |
 
@@ -129,7 +129,7 @@ Reservas não têm tela própria: a HU03 é feita pela tela `mesas/`, que chama 
 | `autenticacao/login.html` ✔ | todos | HU01 |
 | `inicio/` ✔ — menu com as telas permitidas (CA01) | logado | HU01 |
 | `cardapio/` ✔ (leitura; gestão de itens, categorias e adicionais só para o administrador) | logado | HU02 ✔ |
-| `comandas/` ✔ (lista e abertura) · `pedidos/?comanda=<n>` ✔ (detalhe da comanda com pedidos e total; "Novo pedido") | garçom, caixa (balcão: só caixa) | HU04 ✔, HU10 ✔, HU05 ✔, HU07, HU14 |
+| `comandas/` ✔ (lista e abertura) · `pedidos/?comanda=<n>` ✔ (detalhe da comanda com pedidos, histórico e total; "Novo pedido", "Editar" e "Cancelar pedido") | garçom, caixa (balcão: só caixa) | HU04 ✔, HU10 ✔, HU05 ✔, HU07 ✔, HU14 |
 | `mesas/` ✔ (situação e cadastro) — também vai registrar e consultar reservas (só o caixa vê essas ações) | garçom, caixa | HU03, HU13 ✔, RF10 ✔ |
 | `cozinha/` ✔ (fila com filtros por status, polling de 3 s e botão do próximo passo) | cozinha | HU06 ✔ |
 | `pagamentos/` | caixa | HU08, HU11 |
@@ -184,6 +184,7 @@ Segue o plano de sprints da documentação; cada etapa entrega algo que já roda
 | 12 | **Inativar uma categoria esconde os itens dela** do cardápio sem inativá-los; ao reativar, eles voltam | RF02 (inativar categorias) | Inativar os itens junto |
 | 13 | **Não se muda o tipo** (produto ↔ adicional) de item com adicionais vinculados (409); a tela remove os vínculos antes | RF02, regra de `item_adicionais_permitidos` | Apagar os vínculos automaticamente |
 | 14 | **O status do pedido anda um passo por vez** e a requisição informa o status desejado: se não for o próximo do atual, a resposta é 409 (dois cliques ou duas telas não pulam etapa). A cozinha também marca **entregue** | RF06, CA06, seção 3.1 | Um `POST .../avancar` sem corpo; o garçom marcar a entrega pela tela da comanda |
+| 15 | **Editar pedido** = mudar quantidade ou cancelar item (CA05); item novo vai num **pedido novo**. Cancelar todos os itens pela edição é recusado: cancela-se o pedido inteiro. Pedido de comanda encerrada não muda (409) | CA05, RN06 | Permitir incluir itens e trocar adicionais/observação na edição |
 
 ## 8. Pontos em aberto
 

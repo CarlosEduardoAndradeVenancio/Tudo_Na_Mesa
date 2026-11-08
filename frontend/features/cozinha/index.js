@@ -97,6 +97,14 @@ function criarLinha(pedido) {
   nome.className = 'pedido-nome';
   nome.textContent = `Pedido ${doisDigitos(pedido.numero)}`;
 
+  if (pedido.alterado) {
+    const alterado = document.createElement('span');
+    alterado.className = 'selo selo-alerta pedido-alterado';
+    alterado.textContent = 'Alterado';
+    alterado.title = 'O garçom mudou quantidade ou cancelou item deste pedido';
+    nome.append(' ', alterado);
+  }
+
   const cliente = document.createElement('p');
   cliente.className = 'pedido-cliente';
   cliente.textContent = `${pedido.nome_cliente} · Comanda ${pedido.id_comanda}`;

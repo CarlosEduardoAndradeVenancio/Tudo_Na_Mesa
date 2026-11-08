@@ -34,6 +34,7 @@ function cozinha_listar_fila(array $params): void
             'id_pedido'     => $id,
             'numero'        => (int) $pedido['numero'],
             'status'        => $pedido['status'],
+            'alterado'      => (bool) $pedido['alterado'],
             'criado_em'     => str_replace(' ', 'T', $pedido['criado_em']),
             'atualizado_em' => str_replace(' ', 'T', $pedido['atualizado_em']),
             'id_comanda'    => (int) $pedido['id_comanda'],

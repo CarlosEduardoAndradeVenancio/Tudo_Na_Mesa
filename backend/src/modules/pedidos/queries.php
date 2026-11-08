@@ -2,6 +2,7 @@
 // Módulo pedidos — SQL. Só acesso a dados, sem regra de negócio.
 // HU05: anotar pedidos (preço copiado do cardápio — RN03) e listar os pedidos da comanda com totais
 // calculados no SQL (nunca gravados). O nome do item vem de itens_cardapio (o schema não copia o nome).
+// HU07: alterar quantidade, cancelar item/pedido e gravar pedido_historico com o motivo.
 // Prefixo das funções: pedidos_.
 
 declare(strict_types=1);
@@ -157,3 +158,100 @@ function pedidos_total_da_comanda(int $idComanda): string
     );
     return (string) $linha['total'];
 }
+
+// --- HU07: edição e cancelamento -------------------------------------------
+
+/** Trava o pedido (e a comanda dele) até o fim da transação: a cozinha pode mudar o status ao mesmo tempo. */
+function pedidos_travar_pedido(int $idPedido): ?array
+{
+    return consultar_um(
+        'SELECT p.id_pedido, p.status, p.id_comanda, c.status AS status_comanda
+           FROM pedidos p
+           JOIN comandas c ON c.id_comanda = p.id_comanda
+          WHERE p.id_pedido = ?
+            FOR UPDATE',
+        [$idPedido]
+    );
+}
+
+/** [id_pedido_item => ['nome', 'quantidade' (int), 'cancelado' (bool)]] do pedido. */
+function pedidos_buscar_linhas_do_pedido(int $idPedido): array
+{
+    $linhas = consultar(
+        'SELECT pi.id_pedido_item, i.nome, pi.quantidade, pi.cancelado
+           FROM pedido_itens pi
+           JOIN itens_cardapio i ON i.id_item = pi.id_item
+          WHERE pi.id_pedido = ?',
+        [$idPedido]
+    );
+
+    $porId = [];
+    foreach ($linhas as $linha) {
+        $porId[(int) $linha['id_pedido_item']] = [
+            'nome'       => $linha['nome'],
+            'quantidade' => (int) $linha['quantidade'],
+            'cancelado'  => (bool) $linha['cancelado'],
+        ];
+    }
+    return $porId;
+}
+
+/** Aplica as mudanças já conferidas (pedidos_conferir_alteracoes). Usar dentro de transacao(). */
+function pedidos_aplicar_mudancas(int $idPedido, array $mudancas): void
+{
+    foreach ($mudancas as $mudanca) {
+        if ($mudanca['cancelar']) {
+            executar(
+                'UPDATE pedido_itens SET cancelado = TRUE WHERE id_pedido_item = ? AND id_pedido = ?',
+                [$mudanca['id_pedido_item'], $idPedido]
+            );
+        } else {
+            executar(
+                'UPDATE pedido_itens SET quantidade = ? WHERE id_pedido_item = ? AND id_pedido = ?',
+                [$mudanca['quantidade'], $mudanca['id_pedido_item'], $idPedido]
+            );
+        }
+    }
+}
+
+/**
+ * Marca quem mexeu por último no pedido. atualizado_em vai explícito porque o ON UPDATE
+ * não dispara quando nenhuma coluna de pedidos muda (só as linhas mudaram).
+ */
+function pedidos_marcar_atualizacao(int $idPedido, int $idFuncionario, ?string $novoStatus = null): void
+{
+    if ($novoStatus === null) {
+        executar(
+            'UPDATE pedidos SET id_func_atualiza = ?, atualizado_em = NOW() WHERE id_pedido = ?',
+            [$idFuncionario, $idPedido]
+        );
+        return;
+    }
+    executar(
+        'UPDATE pedidos SET status = ?, id_func_atualiza = ?, atualizado_em = NOW() WHERE id_pedido = ?',
+        [$novoStatus, $idFuncionario, $idPedido]
+    );
+}
+
+function pedidos_registrar_historico(int $idPedido, int $idFuncionario, string $acao, string $motivo, ?string $detalhes): void
+{
+    executar(
+        'INSERT INTO pedido_historico (id_pedido, id_funcionario, acao, motivo, detalhes) VALUES (?, ?, ?, ?, ?)',
+        [$idPedido, $idFuncionario, $acao, $motivo, $detalhes]
+    );
+}
+
+/** Histórico de todos os pedidos da comanda, do mais antigo para o mais novo. */
+function pedidos_buscar_historico_da_comanda(int $idComanda): array
+{
+    return consultar(
+        'SELECT h.id_pedido, h.acao, h.motivo, h.detalhes, h.criado_em, f.nome AS funcionario
+           FROM pedido_historico h
+           JOIN pedidos p ON p.id_pedido = h.id_pedido
+           JOIN funcionarios f ON f.id_funcionario = h.id_funcionario
+          WHERE p.id_comanda = ?
+          ORDER BY h.criado_em, h.id_historico',
+        [$idComanda]
+    );
+}
+

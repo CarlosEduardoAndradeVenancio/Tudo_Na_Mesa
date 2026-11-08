@@ -2,7 +2,8 @@
 // Módulo pedidos — regras de negócio, sem HTTP e sem SQL (funções que só recebem argumentos e decidem).
 // HU05: anotar pedido com itens, quantidade, observação por item e adicionais permitidos (RF05/CA05);
 // o preço é copiado do cardápio na inclusão (RN03). Só em comanda aberta.
-// A fazer: HU07 (editar/cancelar com motivo em pedido_historico; RN06 trava pronto/entregue/cancelado).
+// HU07: alterar quantidades, cancelar itens ou o pedido inteiro, sempre com motivo (CA05);
+// RN06: pedido pronto, entregue ou cancelado não muda mais.
 // Prefixo das funções: pedidos_.
 
 declare(strict_types=1);
@@ -10,6 +11,10 @@ declare(strict_types=1);
 const PEDIDOS_MAX_LINHAS      = 50;
 const PEDIDOS_MAX_QUANTIDADE  = 99;
 const PEDIDOS_MAX_OBSERVACAO  = 255; // tamanho de pedido_itens.observacao
+const PEDIDOS_MAX_MOTIVO      = 255; // tamanho de pedido_historico.motivo
+
+/** Status em que o pedido ainda pode ser alterado ou cancelado (RN06). */
+const PEDIDOS_STATUS_ALTERAVEIS = ['pendente', 'em_preparo'];
 
 /** Inteiro positivo vindo do JSON (3 ou "3"), ou null. */
 function pedidos_para_inteiro(mixed $valor): ?int
@@ -143,3 +148,128 @@ function pedidos_validar_comanda_aberta(string $statusComanda): ?string
     }
     return null;
 }
+
+// --- HU07: edição e cancelamento -------------------------------------------
+
+/** Motivo obrigatório (CA05): texto de 1 a 255 caracteres depois do trim. */
+function pedidos_validar_motivo(string $motivo): ?string
+{
+    if ($motivo === '') {
+        return 'Informe o motivo da alteração.';
+    }
+    if (mb_strlen($motivo) > PEDIDOS_MAX_MOTIVO) {
+        return 'O motivo deve ter no máximo ' . PEDIDOS_MAX_MOTIVO . ' caracteres.';
+    }
+    return null;
+}
+
+/** RN06: só pedido pendente ou em preparo pode ser alterado ou cancelado. */
+function pedidos_validar_alteravel(string $statusPedido): ?string
+{
+    if (in_array($statusPedido, PEDIDOS_STATUS_ALTERAVEIS, true)) {
+        return null;
+    }
+    if ($statusPedido === 'cancelado') {
+        return 'Este pedido já foi cancelado.';
+    }
+    $rotulo = $statusPedido === 'pronto' ? 'pronto' : 'entregue';
+    return "O pedido já está {$rotulo} e não pode mais ser alterado (RN06).";
+}
+
+/** Pedido de comanda encerrada não muda. */
+function pedidos_validar_comanda_alteravel(string $statusComanda): ?string
+{
+    if ($statusComanda !== 'aberta') {
+        return 'Esta comanda já foi encerrada; os pedidos dela não podem mais ser alterados.';
+    }
+    return null;
+}
+
+/**
+ * Confere o formato de {"itens": [{"id_pedido_item": 5, "quantidade": 1}, {"id_pedido_item": 6, "cancelado": true}]}
+ * e devolve [['id_pedido_item' => 5, 'quantidade' => 1|null, 'cancelar' => bool], ...] ou a mensagem de erro.
+ */
+function pedidos_normalizar_alteracoes(mixed $bruto): array|string
+{
+    if (!is_array($bruto) || !array_is_list($bruto) || $bruto === []) {
+        return 'Informe o que deve ser alterado no pedido.';
+    }
+    if (count($bruto) > PEDIDOS_MAX_LINHAS) {
+        return 'Alterações demais em um só pedido.';
+    }
+
+    $alteracoes = [];
+    foreach ($bruto as $linha) {
+        if (!is_array($linha)) {
+            return 'Alteração em formato inválido.';
+        }
+
+        $id = pedidos_para_inteiro($linha['id_pedido_item'] ?? null);
+        if ($id === null) {
+            return 'Item do pedido sem identificação válida.';
+        }
+        if (isset($alteracoes[$id])) {
+            return 'O mesmo item aparece duas vezes nas alterações.';
+        }
+
+        $cancelar = ($linha['cancelado'] ?? false) === true;
+        $quantidade = null;
+        if (!$cancelar) {
+            $quantidade = pedidos_para_inteiro($linha['quantidade'] ?? null);
+            if ($quantidade === null || $quantidade > PEDIDOS_MAX_QUANTIDADE) {
+                return 'A quantidade de cada item deve ser de 1 a ' . PEDIDOS_MAX_QUANTIDADE . '.';
+            }
+        }
+
+        $alteracoes[$id] = ['id_pedido_item' => $id, 'quantidade' => $quantidade, 'cancelar' => $cancelar];
+    }
+    return array_values($alteracoes);
+}
+
+/**
+ * Confere as alterações contra as linhas atuais do pedido e monta o texto do histórico.
+ * $linhas: [id_pedido_item => ['nome' => ..., 'quantidade' => int, 'cancelado' => bool]]
+ * Devolve ['mudancas' => [...só o que muda de fato...], 'detalhes' => 'Mussarela: quantidade 2 → 1; ...']
+ * ou a mensagem de erro.
+ */
+function pedidos_conferir_alteracoes(array $alteracoes, array $linhas): array|string
+{
+    $mudancas = [];
+    $detalhes = [];
+    $ativasDepois = 0;
+
+    foreach ($linhas as $linha) {
+        if (!$linha['cancelado']) {
+            $ativasDepois++;
+        }
+    }
+
+    foreach ($alteracoes as $alteracao) {
+        $linha = $linhas[$alteracao['id_pedido_item']] ?? null;
+        if ($linha === null) {
+            return 'Item não pertence a este pedido.';
+        }
+        if ($linha['cancelado']) {
+            return "O item \"{$linha['nome']}\" já foi cancelado.";
+        }
+
+        if ($alteracao['cancelar']) {
+            $mudancas[] = $alteracao;
+            $detalhes[] = "{$linha['nome']}: item cancelado";
+            $ativasDepois--;
+        } elseif ($alteracao['quantidade'] !== $linha['quantidade']) {
+            $mudancas[] = $alteracao;
+            $detalhes[] = "{$linha['nome']}: quantidade {$linha['quantidade']} → {$alteracao['quantidade']}";
+        }
+    }
+
+    if ($mudancas === []) {
+        return 'Nada foi alterado no pedido.';
+    }
+    if ($ativasDepois === 0) {
+        return 'Todos os itens seriam cancelados. Para isso, cancele o pedido inteiro.';
+    }
+
+    return ['mudancas' => $mudancas, 'detalhes' => implode('; ', $detalhes)];
+}
+

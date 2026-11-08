@@ -1,7 +1,8 @@
 // Tela: detalhe da comanda (/features/pedidos/?comanda=<número>), aberta a partir de comandas.
 // HU05: lista os pedidos (status, itens, adicionais, observação, valores) e anota pedidos novos.
 // Os preços são copiados no servidor na hora de gravar (RN03); aqui o total é só estimativa.
-// A fazer: HU07 (editar/cancelar com motivo, RN06).
+// HU07: editar (quantidade, cancelar item) e cancelar o pedido, sempre com motivo (CA05);
+// os botões só aparecem em pedido pendente ou em preparo de comanda aberta (RN06 — o servidor confere).
 
 import { api } from '/assets/js/api.js';
 import { abrirTela } from '/assets/js/layout.js';
@@ -25,6 +26,10 @@ const STATUS_PEDIDO = {
 };
 
 const idComanda = new URLSearchParams(location.search).get('comanda');
+
+// RN06: só pedido pendente ou em preparo muda.
+const STATUS_ALTERAVEIS = ['pendente', 'em_preparo'];
+let comandaAberta = false;
 
 // --- Erro e cabeçalho da comanda -----------------------------------
 
@@ -108,11 +113,46 @@ function criarCartaoPedido(pedido) {
   rodape.textContent = `Anotado por ${pedido.anotado_por} · ${formatoHora.format(new Date(pedido.criado_em))}`;
 
   cartao.append(topo, itens, rodape);
+
+  if (pedido.historico.length > 0) cartao.append(criarHistorico(pedido.historico));
+
+  if (comandaAberta && STATUS_ALTERAVEIS.includes(pedido.status)) {
+    const acoes = document.createElement('div');
+    acoes.className = 'pedido-acoes';
+    acoes.append(
+      criarBotao('Editar', 'btn btn-secundario', `Editar o pedido ${doisDigitos(pedido.numero)}`, () => abrirEdicao(pedido)),
+      criarBotao('Cancelar pedido', 'btn btn-secundario btn-perigo', `Cancelar o pedido ${doisDigitos(pedido.numero)}`, () => abrirCancelamento(pedido)),
+    );
+    cartao.append(acoes);
+  }
   return cartao;
+}
+
+/** Histórico do pedido (CA05): quem alterou/cancelou, quando, motivo e o que mudou. */
+function criarHistorico(historico) {
+  const lista = document.createElement('ul');
+  lista.className = 'pedido-historico';
+  lista.setAttribute('aria-label', 'Histórico de alterações');
+
+  for (const registro of historico) {
+    const li = document.createElement('li');
+    const acao = document.createElement('strong');
+    acao.textContent = registro.acao === 'cancelamento' ? 'Cancelado' : 'Alterado';
+    li.append(acao, ` por ${registro.funcionario} · ${formatoHora.format(new Date(registro.criado_em))} — ${registro.motivo}`);
+    if (registro.detalhes) {
+      const detalhes = document.createElement('span');
+      detalhes.className = 'linha-detalhe';
+      detalhes.textContent = registro.detalhes;
+      li.append(detalhes);
+    }
+    lista.append(li);
+  }
+  return lista;
 }
 
 async function carregarPedidos() {
   const dados = await api(`/comandas/${idComanda}/pedidos`);
+  comandaAberta = dados.status_comanda === 'aberta';
   const lista = document.getElementById('lista-pedidos');
 
   if (dados.pedidos.length === 0) {
@@ -343,6 +383,164 @@ botaoEnviar.addEventListener('click', async () => {
     botaoEnviar.disabled = rascunho.length === 0;
   }
 });
+
+// --- HU07: editar pedido --------------------------------------------
+
+const dialogEditar   = document.getElementById('dialog-editar');
+const linhasEdicao   = document.getElementById('linhas-edicao');
+const motivoEdicao   = document.getElementById('motivo-edicao');
+const erroEditar     = document.getElementById('erro-editar');
+const botaoSalvar    = document.getElementById('btn-salvar-edicao');
+
+let pedidoEmEdicao = null;
+let edicao = [];   // [{ id_pedido_item, nome, original, quantidade, cancelar }] só itens não cancelados
+
+function mostrarEdicao() {
+  linhasEdicao.replaceChildren(...edicao.map((linha) => {
+    const li = document.createElement('li');
+    li.className = `linha-rascunho linha-edicao${linha.cancelar ? ' cancelada' : ''}`;
+
+    const topo = document.createElement('div');
+    topo.className = 'linha-rascunho-topo';
+
+    const nome = document.createElement('span');
+    nome.className = 'linha-rascunho-nome';
+    nome.textContent = linha.nome;
+
+    const quantidade = document.createElement('div');
+    quantidade.className = 'quantidade';
+    const valorQtd = document.createElement('span');
+    valorQtd.textContent = String(linha.quantidade);
+    const menos = criarBotao('−', 'btn btn-secundario btn-redondo btn-qtd', `Diminuir ${linha.nome}`, () => {
+      if (linha.quantidade > 1) { linha.quantidade--; mostrarEdicao(); }
+    });
+    const mais = criarBotao('+', 'btn btn-secundario btn-redondo btn-qtd', `Aumentar ${linha.nome}`, () => {
+      if (linha.quantidade < 99) { linha.quantidade++; mostrarEdicao(); }
+    });
+    menos.disabled = linha.cancelar;
+    mais.disabled = linha.cancelar;
+    quantidade.append(menos, valorQtd, mais);
+
+    topo.append(nome, quantidade);
+
+    const rotulo = document.createElement('label');
+    rotulo.className = 'linha-edicao-cancelar';
+    const caixa = document.createElement('input');
+    caixa.type = 'checkbox';
+    caixa.checked = linha.cancelar;
+    caixa.addEventListener('change', () => { linha.cancelar = caixa.checked; mostrarEdicao(); });
+    rotulo.append(caixa, 'Cancelar este item');
+
+    li.append(topo, rotulo);
+    return li;
+  }));
+}
+
+function abrirEdicao(pedido) {
+  pedidoEmEdicao = pedido;
+  edicao = pedido.itens
+    .filter((linha) => !linha.cancelado)
+    .map((linha) => ({
+      id_pedido_item: linha.id_pedido_item,
+      nome: linha.nome,
+      original: linha.quantidade,
+      quantidade: linha.quantidade,
+      cancelar: false,
+    }));
+  document.getElementById('dialog-editar-titulo').textContent = `Editar pedido ${doisDigitos(pedido.numero)}`;
+  motivoEdicao.value = '';
+  erroEditar.textContent = '';
+  mostrarEdicao();
+  dialogEditar.showModal();
+}
+
+document.getElementById('form-editar').addEventListener('submit', async (evento) => {
+  evento.preventDefault();
+  erroEditar.textContent = '';
+
+  const itens = edicao
+    .filter((linha) => linha.cancelar || linha.quantidade !== linha.original)
+    .map((linha) => (linha.cancelar
+      ? { id_pedido_item: linha.id_pedido_item, cancelado: true }
+      : { id_pedido_item: linha.id_pedido_item, quantidade: linha.quantidade }));
+
+  if (itens.length === 0) {
+    erroEditar.textContent = 'Nada foi alterado no pedido.';
+    return;
+  }
+  if (edicao.every((linha) => linha.cancelar)) {
+    erroEditar.textContent = 'Todos os itens seriam cancelados. Para isso, use "Cancelar pedido".';
+    return;
+  }
+  const motivo = motivoEdicao.value.trim();
+  if (motivo === '') {
+    erroEditar.textContent = 'Informe o motivo da alteração.';
+    motivoEdicao.focus();
+    return;
+  }
+
+  botaoSalvar.disabled = true;
+  try {
+    await api(`/pedidos/${pedidoEmEdicao.id_pedido}`, { metodo: 'PUT', corpo: { motivo, itens } });
+    dialogEditar.close();
+    toast_sucesso(`Pedido ${doisDigitos(pedidoEmEdicao.numero)} alterado.`);
+    await carregarPedidos();
+  } catch (e) {
+    erroEditar.textContent = e.message; // ex.: a cozinha marcou como pronto no meio do caminho (RN06)
+    toast_erro(e.message);
+    carregarPedidos().catch(() => {});
+  } finally {
+    botaoSalvar.disabled = false;
+  }
+});
+
+// --- HU07: cancelar pedido -------------------------------------------
+
+const dialogCancelar       = document.getElementById('dialog-cancelar');
+const motivoCancelamento   = document.getElementById('motivo-cancelamento');
+const erroCancelar         = document.getElementById('erro-cancelar');
+const botaoConfirmarCancel = document.getElementById('btn-confirmar-cancelamento');
+let pedidoACancelar = null;
+
+function abrirCancelamento(pedido) {
+  pedidoACancelar = pedido;
+  document.getElementById('dialog-cancelar-titulo').textContent = `Cancelar pedido ${doisDigitos(pedido.numero)}`;
+  document.getElementById('texto-cancelar').textContent =
+    `O pedido de ${formatoReal.format(pedido.total)} sai da fila da cozinha e deixa de contar no total da comanda.`;
+  motivoCancelamento.value = '';
+  erroCancelar.textContent = '';
+  dialogCancelar.showModal();
+}
+
+document.getElementById('form-cancelar').addEventListener('submit', async (evento) => {
+  evento.preventDefault();
+  erroCancelar.textContent = '';
+
+  const motivo = motivoCancelamento.value.trim();
+  if (motivo === '') {
+    erroCancelar.textContent = 'Informe o motivo do cancelamento.';
+    motivoCancelamento.focus();
+    return;
+  }
+
+  botaoConfirmarCancel.disabled = true;
+  try {
+    await api(`/pedidos/${pedidoACancelar.id_pedido}/cancelar`, { metodo: 'POST', corpo: { motivo } });
+    dialogCancelar.close();
+    toast_sucesso(`Pedido ${doisDigitos(pedidoACancelar.numero)} cancelado.`);
+    await carregarPedidos();
+  } catch (e) {
+    erroCancelar.textContent = e.message;
+    toast_erro(e.message);
+    carregarPedidos().catch(() => {});
+  } finally {
+    botaoConfirmarCancel.disabled = false;
+  }
+});
+
+for (const botao of document.querySelectorAll('[data-fechar]')) {
+  botao.addEventListener('click', () => botao.closest('dialog').close());
+}
 
 // --- Início --------------------------------------------------------
 

@@ -68,6 +68,28 @@
 
 .pedido-rodape { margin: 0.5rem 0 0; color: var(--cor-texto-suave); font-size: 0.8rem; }
 
+/* --- HU07: ações e histórico do pedido --- */
+
+.pedido-acoes { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+.pedido-acoes .btn { padding: 0.45rem 0.9rem; font-size: 0.9rem; }
+
+.pedido-historico {
+  margin: 0.6rem 0 0;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--cor-borda);
+  list-style: none;
+  color: var(--cor-texto-suave);
+  font-size: 0.82rem;
+}
+.pedido-historico li + li { margin-top: 0.35rem; }
+.pedido-historico strong { color: var(--cor-texto); font-weight: 600; }
+
+#dialog-editar, #dialog-cancelar { width: min(560px, 95vw); max-width: 560px; }
+
+.linha-edicao.cancelada .linha-rascunho-nome { opacity: 0.5; text-decoration: line-through; }
+.linha-edicao-cancelar { display: flex; align-items: center; gap: 0.35rem; margin: 0.5rem 0 0; font-weight: 400; font-size: 0.9rem; }
+.linha-edicao-cancelar input { width: auto; margin: 0; }
+
 .total-comanda { margin: 1.25rem 0 0; font-size: 1.15rem; text-align: right; }
 .total-comanda strong { color: var(--cor-destaque); }
 
@@ -84,9 +106,31 @@
   border-radius: var(--raio);
 }
 
-.linha-rascunho-topo { display: flex; align-items: center; gap: 0.5rem; }
-.linha-rascunho-nome { flex: 1; font-weight: 600; }
-.linha-rascunho-valor { min-width: 6rem; text-align: right; }
+.linha-rascunho-topo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap; /* Permite quebrar linha quando faltar espaço */
+}
+
+.linha-rascunho-nome {
+  flex: 1 1 100%; /* No mobile, ocupa 100% da largura */
+  font-weight: 600;
+}
+
+/* Em telas maiores, mantêm tudo na mesma linha */
+@media (min-width: 480px) {
+  .linha-rascunho-nome {
+    flex: 1;
+  }
+}
+
+.linha-rascunho-valor {
+  /* Altere para auto ou ajuste a largura mínima para economizar espaço */
+  min-width: auto;
+  text-align: right;
+  margin-left: auto; /* Empurra o valor para a direita se quebrar */
+}
 
 .quantidade { display: flex; align-items: center; gap: 0.35rem; }
 .quantidade span { min-width: 1.5rem; text-align: center; }

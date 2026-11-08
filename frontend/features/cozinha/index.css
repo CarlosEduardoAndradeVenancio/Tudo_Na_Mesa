@@ -39,6 +39,8 @@
   font-size: 1.1rem;
 }
 
+.pedido-alterado { font-size: 0.75rem; vertical-align: middle; }
+
 .pedido-cliente {
   margin: 0.15rem 0 0;
   color: var(--cor-texto-suave);
