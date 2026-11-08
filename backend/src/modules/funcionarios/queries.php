@@ -1,6 +1,6 @@
 <?php
 // Módulo funcionarios — SQL. Só acesso a dados, sem regra de negócio.
-// HU09 (cadastro com CPF único e funções em funcionario_funcoes; inativar em vez de apagar), HU12 (administrador redefine senha temporária: deve_trocar_senha = TRUE).
+// HU09 (cadastro com CPF único e funções em funcionario_funcoes; inativar em vez de apagar), HU12 (o administrador define a senha no cadastro e pode trocá-la na edição).
 // Prefixo das funções: funcionarios_.
 
 declare(strict_types=1);
@@ -24,8 +24,8 @@ function funcionarios_inserir_com_funcoes(array $funcionario, array $funcoes): i
     return transacao(function () use ($funcionario, $funcoes) {
         executar(
             'INSERT INTO funcionarios
-                (nome, sobrenome, cpf, senha_hash, deve_trocar_senha, ativo)
-             VALUES (?, ?, ?, ?, TRUE, TRUE)',
+                (nome, sobrenome, cpf, senha_hash, ativo)
+             VALUES (?, ?, ?, ?, TRUE)',
             [
                 $funcionario['nome'],
                 $funcionario['sobrenome'],
@@ -69,7 +69,10 @@ function funcionarios_buscar_por_id(int $idFuncionario): ?array
     return $funcionario;
 }
 
-/** Atualiza dados do funcionário e substitui suas funções na mesma transação. */
+/**
+ * Atualiza dados do funcionário e substitui suas funções na mesma transação.
+ * $dados['senha_hash'] é opcional: null mantém a senha atual.
+ */
 function funcionarios_salvar_atualizacao(int $idFuncionario, array $dados): void
 {
     transacao(function () use ($idFuncionario, $dados) {
@@ -86,6 +89,13 @@ function funcionarios_salvar_atualizacao(int $idFuncionario, array $dados): void
             ]
         );
 
+        if ($dados['senha_hash'] !== null) {
+            executar(
+                'UPDATE funcionarios SET senha_hash = ? WHERE id_funcionario = ?',
+                [$dados['senha_hash'], $idFuncionario]
+            );
+        }
+
         executar(
             'DELETE FROM funcionario_funcoes WHERE id_funcionario = ?',
             [$idFuncionario]
@@ -98,22 +108,4 @@ function funcionarios_salvar_atualizacao(int $idFuncionario, array $dados): void
             );
         }
     });
-}
-
-/** Grava uma nova senha e marca deve_trocar_senha = TRUE (redefinição feita pelo administrador). */
-function funcionarios_marcar_senha_temporaria(int $idFuncionario, string $hash): void
-{
-    executar(
-        'UPDATE funcionarios SET senha_hash = ?, deve_trocar_senha = TRUE WHERE id_funcionario = ?',
-        [$hash, $idFuncionario]
-    );
-}
-
-/** Grava a senha definitiva (deve_trocar_senha = FALSE), usada na troca de senha do próprio usuário. */
-function funcionarios_salvar_senha_definitiva(int $idFuncionario, string $hash): void
-{
-    executar(
-        'UPDATE funcionarios SET senha_hash = ?, deve_trocar_senha = FALSE WHERE id_funcionario = ?',
-        [$hash, $idFuncionario]
-    );
 }

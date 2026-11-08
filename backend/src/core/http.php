@@ -71,7 +71,7 @@ function resposta_json(mixed $dados, int $status = 200): never
 /**
  * Resposta de erro padrão: {"erro": "mensagem legível"}.
  * O $codigo é opcional e serve para o frontend reagir a um caso específico
- * (ex.: "TROCA_SENHA_OBRIGATORIA" leva para a tela de troca de senha).
+ * (ex.: um erro que pede uma ação diferente da tela).
  */
 function erro(int $status, string $mensagem, ?string $codigo = null): never
 {

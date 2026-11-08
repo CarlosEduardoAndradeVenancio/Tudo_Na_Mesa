@@ -49,31 +49,6 @@ function verificar(string $descricao, mixed $esperado, callable $obter): void
     echo '       recebido: ' . var_export($recebido, true) . "\n";
 }
 
-// --- Senha temporária -------------------------------------------------------
-// 20 senhas: todas com 5 caracteres, apenas A-Z/a-z/0-9 e sem repetir sempre a mesma.
-$senhas = [];
-for ($i = 0; $i < 20; $i++) {
-    $senhas[] = funcionarios_gerar_senha_temporaria();
-}
-
-verificar(
-    'senha temporária: 20 senhas com exatamente 5 caracteres',
-    true,
-    static fn (): bool => $senhas === array_filter($senhas, static fn ($s) => strlen($s) === 5)
-);
-
-verificar(
-    'senha temporária: 20 senhas apenas com A-Z, a-z e 0-9',
-    true,
-    static fn (): bool => $senhas === array_filter($senhas, static fn ($s) => preg_match('/^[A-Za-z0-9]{5}$/', $s) === 1)
-);
-
-verificar(
-    'senha temporária: não gera sempre o mesmo valor',
-    true,
-    static fn (): bool => count(array_unique($senhas)) > 1
-);
-
 // --- Nome e sobrenome -------------------------------------------------------
 verificar(
     'nome: nome vazio é recusado',
@@ -184,55 +159,6 @@ verificar(
     'funções: mistura de válida e inválida é recusada',
     'Função inválida.',
     static fn (): ?string => funcionarios_validar_funcoes(['garcom', 'gerente'])
-);
-
-// --- Administrador Master ---------------------------------------------------
-verificar(
-    'master: quem tem a função é reconhecido',
-    true,
-    static fn (): bool => funcionarios_eh_master(['caixa', 'administrador_master'])
-);
-
-verificar(
-    'master: administrador comum não é master',
-    false,
-    static fn (): bool => funcionarios_eh_master(['administrador'])
-);
-
-verificar(
-    'master: pedir a função não a concede',
-    ['administrador'],
-    static fn (): array => funcionarios_preservar_master(['administrador', 'administrador_master'], ['administrador'])
-);
-
-verificar(
-    'master: quem já tem a função não a perde',
-    ['administrador_master', 'garcom'],
-    static fn (): array => funcionarios_preservar_master(['garcom'], ['administrador_master'])
-);
-
-verificar(
-    'master: cadastro só com a função master fica sem funções',
-    [],
-    static fn (): array => funcionarios_preservar_master(['administrador_master'], [])
-);
-
-verificar(
-    'editar: administrador comum não edita o master',
-    false,
-    static fn (): bool => funcionarios_pode_editar(['administrador'], ['administrador_master'])
-);
-
-verificar(
-    'editar: administrador comum edita os demais',
-    true,
-    static fn (): bool => funcionarios_pode_editar(['administrador'], ['garcom'])
-);
-
-verificar(
-    'editar: master edita outro master',
-    true,
-    static fn (): bool => funcionarios_pode_editar(['administrador_master'], ['administrador_master'])
 );
 
 // --- Resumo -----------------------------------------------------------------

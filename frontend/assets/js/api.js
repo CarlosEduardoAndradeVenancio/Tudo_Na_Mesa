@@ -27,10 +27,6 @@ export async function api(caminho, { metodo = 'GET', corpo, naoRedirecionar = fa
   if (resposta.status === 401 && !naoRedirecionar && location.pathname !== PAGINAS.login) {
     return redirecionar(PAGINAS.login);
   }
-  // Senha temporária: a API só libera a troca de senha.
-  if (dados?.codigo === 'TROCA_SENHA_OBRIGATORIA' && location.pathname !== PAGINAS.trocarSenha) {
-    return redirecionar(PAGINAS.trocarSenha);
-  }
   if (!resposta.ok) {
     throw new ErroApi(resposta.status, dados?.erro ?? 'Erro inesperado.', dados?.codigo ?? null);
   }

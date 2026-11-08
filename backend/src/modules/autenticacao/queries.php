@@ -20,7 +20,7 @@ function autenticacao_buscar_por_cpf(string $cpf): ?array
 function autenticacao_buscar_usuario(int $idFuncionario): ?array
 {
     $func = consultar_um(
-        'SELECT id_funcionario, nome, sobrenome, deve_trocar_senha
+        'SELECT id_funcionario, nome, sobrenome
            FROM funcionarios
           WHERE id_funcionario = ? AND ativo = TRUE',
         [$idFuncionario]
@@ -33,24 +33,9 @@ function autenticacao_buscar_usuario(int $idFuncionario): ?array
         [$idFuncionario]
     );
     return [
-        'id'                => (int) $func['id_funcionario'],
-        'nome'              => $func['nome'],
-        'sobrenome'         => $func['sobrenome'],
-        'funcoes'           => array_column($funcoes, 'funcao'),
-        'deve_trocar_senha' => (bool) $func['deve_trocar_senha'],
+        'id'        => (int) $func['id_funcionario'],
+        'nome'      => $func['nome'],
+        'sobrenome' => $func['sobrenome'],
+        'funcoes'   => array_column($funcoes, 'funcao'),
     ];
-}
-
-function autenticacao_buscar_hash_senha(int $idFuncionario): ?string
-{
-    $linha = consultar_um('SELECT senha_hash FROM funcionarios WHERE id_funcionario = ?', [$idFuncionario]);
-    return $linha['senha_hash'] ?? null;
-}
-
-function autenticacao_gravar_senha(int $idFuncionario, string $hash): void
-{
-    executar(
-        'UPDATE funcionarios SET senha_hash = ?, deve_trocar_senha = FALSE WHERE id_funcionario = ?',
-        [$hash, $idFuncionario]
-    );
 }

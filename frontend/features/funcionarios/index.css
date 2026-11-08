@@ -1,31 +1,7 @@
-/* Tela de funcionários: cards da grade, formulários e senha temporária. */
-
-#senha-gerada h2 {
-  margin: 0 0 0.5rem;
-  color: var(--cor-destaque);
-  font-size: 1.4rem;
-}
-
-#senha-gerada p { color: var(--cor-texto-suave); margin: 0; }
-
-.senha-temporaria {
-  display: block;
-  margin: 0.75rem 0;
-  padding: 0.75rem 1rem;
-  border: 1px dashed var(--cor-destaque);
-  border-radius: var(--raio);
-  background: var(--cor-fundo);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 2rem;
-  letter-spacing: 0.35rem;
-  user-select: all;
-}
+/* Tela de funcionários: cards da grade e formulários. */
 
 /* Cards da listagem */
 
-/* Ver quem está desativado é papel do administrador master (HU09); o atributo
-   hidden precisa vencer o display:flex de .filtros (global.css). */
-.filtros[hidden] { display: none; }
 .grade-funcionarios {
   justify-content: flex-start;
   text-align: left;
@@ -69,16 +45,6 @@
 .card-dados button:hover { color: var(--cor-destaque); }
 
 .card-funcionario .selo { align-self: flex-start; margin-top: 0.35rem; }
-
-/* CPF na edição: bloqueado para quem não é Administrador Master. */
-input[readonly] {
-  background-color: var(--cor-superficie-2);
-  color: var(--cor-texto-suave);
-  cursor: not-allowed;
-}
-
-/* No escuro, os campos editáveis já usam --cor-superficie-2. */
-[data-theme="dark"] input[readonly] { background-color: var(--cor-superficie); }
 
 .campo-dica {
   margin: 0.35rem 0 0 1rem;

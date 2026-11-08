@@ -13,9 +13,6 @@ import { PAGINAS, podeAcessar, redirecionar } from '/assets/js/navegacao.js';
 export async function exigirLogin(funcoes = []) {
   const usuario = await api('/autenticacao/me'); // sem login, o api() já redireciona
 
-  if (usuario.deve_trocar_senha && location.pathname !== PAGINAS.trocarSenha) {
-    return redirecionar(PAGINAS.trocarSenha);
-  }
   if (!podeAcessar(usuario, funcoes)) {
     return redirecionar(PAGINAS.inicio);
   }

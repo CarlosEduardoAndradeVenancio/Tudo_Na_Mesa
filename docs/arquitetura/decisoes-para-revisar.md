@@ -1,0 +1,130 @@
+# Decisões para revisar
+
+Decisões tomadas durante a implementação **sem confirmação prévia**, para alguém do grupo olhar depois. Cada passo novo acrescenta linhas aqui.
+
+**Como usar:** leia a linha e troque o **Status**:
+
+- `pendente`: ninguém olhou ainda;
+- `ok`: a decisão fica;
+- `mudar`: escreva ao lado o que deve ser feito.
+
+As decisões de **regra de negócio** que também valem para a documentação oficial ficam na [seção 7 da especificação](especificacao.md#7-decisões-tomadas-nesta-base--confirmar-com-o-grupo). Aqui elas aparecem só com o número e o link.
+
+## Documentação desatualizada em relação ao schema
+
+O commit `91e43cd` (`refactor(banco): simplifica o schema V2`) mudou o banco, mas parte da documentação não acompanhou.
+
+| # | Divergência | Consequência | O que decidir | Status |
+| --- | --- | --- | --- | --- |
+| D1 | `pedido_itens.nome_item` e `pedido_item_adicionais.nome_adicional` foram removidos, mas `CLAUDE.md`, a especificação (§6, linha 10), `decisoes-e-trade-offs.md`, `guia-do-desenvolvedor.md` e `melhorias-e-ideias.md` ainda dizem que o **nome** é copiado no pedido. | O **preço** continua congelado (RN03). O **nome** vem de `itens_cardapio`: renomear um item muda o nome nos pedidos antigos e no histórico. | Voltar a copiar o nome (2 colunas e `down -v`) **ou** corrigir a documentação. A HU05 foi feita com o schema atual (nome por `JOIN`). | pendente |
+| D2 | O cancelamento de comanda saiu do schema (`status` é só `aberta`/`encerrada`), mas a especificação §3 ("Cancelar comanda") e a decisão 8 da §7 ainda o descrevem. | Comanda aberta por engano não tem como ser cancelada; só encerrada pelo pagamento, que exige valor > 0. | Corrigir a doc **ou** voltar a ter o cancelamento. | pendente |
+| D3 | `reservas.status` saiu do schema (desistência exclui a reserva), mas a RN05 na especificação §3 ainda fala em reservas `confirmada`. | Só a documentação está errada; afeta quem for implementar a HU03. | Corrigir a especificação. | pendente |
+| D4 | `mudanca_status` saiu de `pedido_historico`, mas o cabeçalho de `backend/src/modules/cozinha/handlers.php` ainda diz que mudar o status gera histórico. | Sem histórico de status. Na HU06 fiquei com o schema atual: só a **última** mudança fica registrada (`pedidos.id_func_atualiza` e `atualizado_em`); corrigi o cabeçalho do módulo e a §3 da especificação. | Aceitar (feito assim) **ou** voltar a ter `mudanca_status` (`ENUM` + `down -v`) para ver todo o caminho do pedido. | pendente |
+
+## Geral / processo
+
+| # | O que foi feito | Por quê | Alternativa | Status |
+| --- | --- | --- | --- | --- |
+| G1 | Push direto na `dev`, sem PR, da HU13 (`0f4253c`), depois das HU02, HU04 e HU05 e depois das HU06, HU07 e HU08 (com a correção do login). | Pedido explícito ("commit push dev"). | PR revisado por outro membro, como diz `fluxo-de-desenvolvimento.md`. | pendente |
+| G2 | A mudança em `layout.js` (tirar o nome do funcionário do cabeçalho) foi para um commit separado (`4f59a06`). | Não misturar com a HU13. | Ir junto. | pendente |
+| G3 | As branches empilhadas `feature/cardapio-gestao` (HU02) → `feature/comandas-abertura` (HU04) → `feature/pedidos-anotacao` (HU05) entraram na `dev` por fast-forward, sem PR; o mesmo vale para `feature/cozinha-fila` (HU06) → `feature/pedidos-edicao` (HU07 + `fix(autenticacao)`) → `feature/pagamentos-fechamento` (HU08). | Pedido explícito ("commit push dev"). | Um PR por branch, na ordem. | pendente |
+| G4 | `docs/prototipos-telas/` foi versionado em commit próprio (`docs(estrutura)`), a pedido. | Pedido explícito. | — | ok |
+| G5 | O navegador guarda versões antigas de `layout.js` e `navegacao.js` (o Apache não manda `Cache-Control`). Durante o desenvolvimento é preciso recarregar com Ctrl+Shift+R. | Nada foi alterado ainda. | `Header set Cache-Control "no-cache"` para `/assets` e `/features` no Apache (`docker/`). | pendente |
+| G6 | O login quebrava no celular por causa de um `.autenticacao` solto no CSS (commit `4f659a1`), que desligava o tamanho da logo (1366 px). Corrigido em commit próprio (`fix(autenticacao)`). | Pedido do usuário. | — | pendente |
+
+## HU13 — Mesas
+
+| # | O que decidi | Por quê | Alternativa | Status |
+| --- | --- | --- | --- | --- |
+| M1 | Mesa com comanda aberta não pode ser inativada (409). Ver [§7 nº 11](especificacao.md#7-decisões-tomadas-nesta-base--confirmar-com-o-grupo). | A comanda ficaria presa numa mesa fora de uso. | Permitir. | pendente |
+| M2 | Número da mesa de 1 a 9999 e capacidade de 1 a 50 lugares. | Limites razoáveis para uma pizzaria. | Outros limites. | pendente |
+| M3 | O filtro inicial da tela de mesas passou de "Reservadas" para "Mesas livres". | Sem reservas (HU03), a tela abria vazia. | Manter "Reservadas", como no protótipo. | pendente |
+| M4 | O filtro "Inativas" e o lápis de edição aparecem só para o administrador. | Só ele cadastra e inativa (HU13). | — | pendente |
+| M5 | O card da mesa reservada não mostra mais o nome do cliente (era dado de exemplo). | A view ainda não traz o cliente; volta com a HU03. | — | pendente |
+
+## HU02 — Cardápio
+
+| # | O que decidi | Por quê | Alternativa | Status |
+| --- | --- | --- | --- | --- |
+| C1 | Rota extra `GET /cardapio/gestao` (só administrador), com itens inativos e categorias. | O `GET /cardapio` mostra só o que está ativo, e o handler não pode conferir a função. | `GET /cardapio?todos=1` checando o perfil no handler, o que foge do padrão do projeto. | pendente |
+| C2 | Inativar uma categoria esconde os itens dela sem inativá-los. Ver [§7 nº 12](especificacao.md#7-decisões-tomadas-nesta-base--confirmar-com-o-grupo). | Reativar a categoria traz tudo de volta. | Inativar os itens junto. | pendente |
+| C3 | Não se troca o tipo (produto ↔ adicional) de item com vínculos (409); a tela remove os vínculos antes. Ver [§7 nº 13](especificacao.md#7-decisões-tomadas-nesta-base--confirmar-com-o-grupo). | Evita vínculo inconsistente. | — | pendente |
+| C4 | O preço aceita vírgula (`39,90`), vai até 99.999.999,99 e tem no máximo 2 casas. A descrição tem no máximo 1000 caracteres. | Limite do `DECIMAL(10,2)`; a descrição é `TEXT`. | — | pendente |
+| C5 | Mantive os **cards** já portados em vez da **tabela** do protótipo. | Visual igual ao das outras telas. | Tabela como no protótipo. | pendente |
+| C6 | O formulário de item ganhou o campo **Tipo** (produto/adicional), que o protótipo não tem. | Sem ele não dá para cadastrar adicionais (bordas). | — | pendente |
+| C7 | Categoria inativa não aparece no select de item novo. Na edição, aparece só se já for a do item. | Evita cadastrar item escondido. | — | pendente |
+| C8 | As abas de categoria seguem a ordem alfabética, com as categorias só de adicionais no fim. | Era a ordem antes da HU02 (Pizzas antes de Adicionais). | Só ordem alfabética. | pendente |
+
+## HU04 / HU10 — Comandas
+
+| # | O que decidi | Por quê | Alternativa | Status |
+| --- | --- | --- | --- | --- |
+| K1 | A HU04 foi feita sem pedidos; a HU05 veio no passo seguinte. | A pergunta de escopo ficou sem resposta; segui o recomendado. | Fazer as duas juntas. | pendente |
+| K2 | O balcão tem rota própria, `POST /comandas/retirada` (só caixa), em vez do `POST /comandas` único da especificação. | O roteador garante o perfil; os handlers não conferem função. | Um `POST /comandas` com `tipo`, conferindo o caixa no handler. | pendente |
+| K3 | Mesa **reservada** pode receber comanda; a abertura não confere reserva. | O cliente da reserva chega e senta. A HU03 ainda não existe. | Avisar ou bloquear quando a reserva é de outra pessoa. | pendente |
+| K4 | O detalhe da comanda é a tela `features/pedidos/?comanda=N`. Criei `voltarPara` em `TELAS` (`navegacao.js`) e no `layout.js`, para o voltar ir às comandas. | `pedidos` já existia como tela "aberta a partir de uma comanda". | Uma tela `comanda/` separada. | pendente |
+| K5 | Tirei a prévia "A comanda receberá o número X" do formulário. | Era um palpite do front (pode haver outra comanda criada ao mesmo tempo). O número aparece depois de criar. | — | pendente |
+| K6 | O administrador também abre comanda de balcão. | O administrador sempre passa no roteador (regra da base). | — | pendente |
+| K7 | Ficaram de fora o total na lista de comandas, o cancelamento (ver D2) e a transferência (HU14). | Fora do escopo da HU04. | — | pendente |
+
+## HU05 — Anotar pedidos
+
+| # | O que decidi | Por quê | Alternativa | Status |
+| --- | --- | --- | --- | --- |
+| P1 | Só a HU05 (anotar). Editar e cancelar pedido ou item com motivo ficam para a HU07. | Passos menores e revisáveis. | Fazer junto. | pendente |
+| P2 | A coluna `pedidos.observacao` (do pedido inteiro) **não é usada**; só a observação por item (`pedido_itens.observacao`). | Duas caixas de texto parecidas confundem; a documentação fala em observação por item. | Remover a coluna do schema **ou** usar as duas. | pendente |
+| P3 | Rota de leitura `GET /comandas/{id}/pedidos` no módulo `pedidos`; `GET /comandas/{id}` não traz mais `pedidos: []`. | Um módulo não usa o SQL de outro (regra da base). | Embutir os pedidos no detalhe da comanda. | pendente |
+| P4 | `GET /cardapio` passou a devolver `adicionais` (ids permitidos **e ativos**) em cada item. | O garçom precisa saber quais adicionais oferecer; `/gestao` é só do administrador. | Rota separada só para isso. | pendente |
+| P5 | Limites do pedido: até 50 linhas, quantidade de 1 a 99 por linha e observação de até 255 caracteres. | O tamanho da coluna é 255; os outros são proteção contra erro de digitação. | Outros limites. | pendente |
+| P6 | O total por pedido e o total da comanda são calculados no SQL. O pedido **cancelado** continua na lista com seu valor, mas não entra no total da comanda. | Regra "Totais" da especificação §3. | Esconder os pedidos cancelados. | pendente |
+| P7 | Pedir o mesmo produto duas vezes no "Novo pedido" gera **duas linhas** (cada uma com seus adicionais e sua observação), em vez de somar a quantidade. | Uma pizza com borda e outra sem são linhas diferentes. | Somar quando item, adicionais e observação forem iguais. | pendente |
+| P8 | "Pedido 01, 02…" é a ordem do pedido **dentro da comanda**, não o `id_pedido` do banco. | Igual ao protótipo `detalhes-comanda.png`. | Mostrar o id global. | pendente |
+| P9 | Os rótulos de status seguem o RF06 (Pendente, Em preparo, Pronto, Entregue, Cancelado), não os do protótipo ("Finalizado", "Em andamento"). | Decisão 9 da §7. | — | pendente |
+| P10 | O total do "Novo pedido" é uma **estimativa** do navegador; o valor gravado usa o preço do cardápio no momento do POST (RN03). Item inativado no meio do caminho é recusado (422) com o nome do item. | O servidor é a fonte do preço. | — | pendente |
+| P11 | O catálogo do "Novo pedido" mostra só **produtos**; os adicionais aparecem como caixas dentro de cada produto, já com o preço. | Adicional não é pedido sozinho (o backend recusa). | — | pendente |
+
+## HU06 — Cozinha
+
+| # | O que decidi | Por quê | Alternativa | Status |
+| --- | --- | --- | --- | --- |
+| Z1 | Mudar status **não** grava `pedido_historico` (ver D4). | O schema atual não tem `mudanca_status`. | Voltar com a coluna. | pendente |
+| Z2 | O PUT recebe o status **desejado** e só aceita o próximo do atual (409 caso contrário), com o pedido travado (`FOR UPDATE`). Ver [§7 nº 14](especificacao.md#7-decisões-tomadas-nesta-base--confirmar-com-o-grupo). | Dois cozinheiros ou dois cliques não pulam etapa. | `POST .../avancar` sem corpo, que avançaria duas vezes. | pendente |
+| Z3 | Quem marca **entregue** é a cozinha (botão na tela dela); o garçom não tem esse botão na comanda. | A rota da especificação é só da cozinha e a tela de exemplo já tinha o botão. | Dar ao garçom um "Marcar como entregue" no detalhe da comanda (rota com `garcom`). | pendente |
+| Z4 | A fila traz todos os pendentes, em preparo e prontos, mas os **entregues só do dia** (`atualizado_em >= CURDATE()`). | Sem limite, a aba "Entregues" cresceria para sempre. | Últimos N entregues; ou não mostrar entregues. | pendente |
+| Z5 | Pedido de comanda já **encerrada** continua na fila. | A comida ainda precisa sair; o pagamento (HU08) ainda não existe. | Esconder; ou impedir encerrar comanda com pedido não entregue (decidir na HU08). | pendente |
+| Z6 | Itens **cancelados** não aparecem na cozinha; pedido cancelado sai da fila. | A cozinha não deve preparar o que foi cancelado (HU07). | Mostrar riscado. | pendente |
+| Z7 | Identificação na fila: "Pedido 02" (posição na comanda, igual à tela da comanda) + cliente + "Comanda N" + hora de chegada. | O id global do pedido não aparece em nenhuma outra tela. | Mostrar o `id_pedido`. | pendente |
+| Z8 | A cozinha **não cancela** pedido (8.1 da especificação: falta de ingrediente) e o PUT recusa `cancelado` (422). | Cancelar exige motivo e é da HU07. | Cozinha cancela com motivo na HU07. | pendente |
+| Z9 | A tela abre no filtro **Pendentes** e mantém os filtros com contagem; o mapa de status/rotulos é do RF06. | Igual à tela de exemplo. | — | pendente |
+
+## HU07 — Editar e cancelar pedidos
+
+| # | O que decidi | Por quê | Alternativa | Status |
+| --- | --- | --- | --- | --- |
+| E1 | A edição só **muda quantidade** ou **cancela item**. Não inclui item novo nem troca adicional ou observação. Ver [§7 nº 15](especificacao.md#7-decisões-tomadas-nesta-base--confirmar-com-o-grupo). | O CA05 fala só em "alterar quantidades ou cancelar itens"; item novo já tem o "Adicionar pedido". | Edição completa (incluir item, trocar adicional e observação). | pendente |
+| E2 | Pedido **em preparo** ainda pode ser editado e cancelado; só pronto, entregue e cancelado travam (422). | É o texto da RN06 ("Pronto" ou "Entregue"). | Travar já em "em preparo" (a pizza já está no forno). | pendente |
+| E3 | A **exceção da RN06** (administrador ou caixa alterar pedido pronto) **não** foi feita; continua em aberto na §8.1. | Falta decidir como seria a autorização. | Rota própria só do caixa (o administrador sempre passa) para cancelar pedido pronto com motivo. | pendente |
+| E4 | Cancelar **todos** os itens pela edição é recusado (422): é preciso usar "Cancelar pedido". | Evita um pedido "vivo" sem nada, que continuaria na fila da cozinha. | Cancelar o pedido automaticamente. | pendente |
+| E5 | Item cancelado **não volta** (não há "descancelar"). | O histórico fica mais simples de ler. | Permitir reativar com motivo. | pendente |
+| E6 | Pedido de comanda **encerrada** não muda (409). | Depois do pagamento o valor não pode mudar. | — | pendente |
+| E7 | Uma edição gera **uma** linha em `pedido_historico` (`acao = edicao`), com todas as mudanças em `detalhes` ("Mussarela: quantidade 2 → 1; Suco: item cancelado"). O cancelamento grava "Status anterior: ...". | Um motivo vale para o conjunto de mudanças feitas juntas. | Uma linha por item alterado. | pendente |
+| E8 | O histórico aparece no cartão do pedido (quem, quando, motivo e o que mudou) e `GET /comandas/{id}/pedidos` passou a trazer `historico` em cada pedido. | O CA05 pede a identificação de quem alterou; sem tela ninguém vê. | Mostrar só para o administrador ou o caixa. | pendente |
+| E9 | A cozinha **não cancela** pedido: a rota é só de garçom e caixa (403 para a cozinha). | Ponto em aberto na §8.1 (falta de ingrediente). | Incluir `cozinha` na rota de cancelar. | pendente |
+| E10 | A fila da cozinha ganhou o selo **"Alterado"** nos pedidos editados. Pedido cancelado some da fila **sem aviso**. | Quem já está preparando precisa notar a mudança. | Avisar o cancelamento com um toast na cozinha, ou manter o pedido riscado por um tempo. | pendente |
+| E11 | O motivo vai até 255 caracteres (tamanho da coluna) e só espaços conta como vazio. | — | — | pendente |
+
+## HU08 — Pagamento e encerramento
+
+| # | O que decidi | Por quê | Alternativa | Status |
+| --- | --- | --- | --- | --- |
+| F1 | O recebimento é feito no **detalhe da comanda** ("Fechar conta", só para caixa e administrador). O "Adicionar novo pagamento" da tela de pagamentos leva à lista de comandas. | O CA07 pede ver os itens e o total antes de receber, e isso já está no detalhe. | Escolher a comanda num select dentro da tela de pagamentos. | pendente |
+| F2 | O POST manda o **total conferido** e o servidor recusa (409) se ele não bate com o total atual. Ver [§7 nº 16](especificacao.md#7-decisões-tomadas-nesta-base--confirmar-com-o-grupo). | Evita cobrar um valor velho quando o garçom anota um pedido com a conta aberta. | Não conferir. | pendente |
+| F3 | Pedido **não entregue** (pendente, em preparo ou pronto) não bloqueia o pagamento; o diálogo só avisa. O pedido continua na fila da cozinha (Z5). | O balcão costuma pagar antes de receber. | Bloquear; ou exigir tudo entregue só na comanda de mesa. | pendente |
+| F4 | O **troco** é calculado só na tela (valor recebido é opcional) e **não é gravado**. | O schema não tem coluna para isso e o RF07 não pede. | Gravar o valor recebido e o troco. | pendente |
+| F5 | O formulário tem **4 formas** (dinheiro, PIX, cartão de crédito e cartão de débito), como o `ENUM`, apesar de o RF07 citar só "Cartão". | O protótipo mostra crédito e débito separados. | Uma forma "Cartão" só. | pendente |
+| F6 | A soma do total foi **repetida** em `pagamentos/queries.php` (a mesma de `pedidos_total_da_comanda`). | Regra da base: um módulo não chama o SQL de outro. | Uma view `vw_total_comandas` usada pelos dois módulos (muda o schema). | pendente |
+| F7 | Rota extra `GET /comandas/{id}/pagamento` (garçom e caixa): a comanda encerrada mostra como foi paga, por quanto, quando e quem recebeu. | Sem ela o olho da lista de pagamentos levaria a uma comanda sem informação do pagamento. | — | pendente |
+| F8 | A tela de pagamentos já lista os pagamentos do **dia** (`GET /pagamentos?data=`, padrão hoje) com o total, como no protótipo. Isso adianta parte da HU11; ficam para ela as comandas encerradas, o total por forma e outros filtros. | A tela do protótipo é essa lista. | Deixar a lista toda para a HU11. | pendente |
+| F9 | Comanda **sem consumo** continua sem saída: o pagamento exige valor > 0 (422) e não existe cancelamento de comanda (D2). | Depende da decisão D2. | Voltar com o cancelamento de comanda. | pendente |
+| F10 | `GET /pagamentos` é só do caixa (e do administrador), igual a `TELAS.pagamentos`. | A HU11 cita "administrador ou caixa". | — | pendente |
+

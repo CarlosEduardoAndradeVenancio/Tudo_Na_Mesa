@@ -1,5 +1,5 @@
-/* Página de abertura (landing) — visual do protótipo: logo, frase de efeito
-   e foto de fundo com sobreposição escura. Como a foto é sempre escura,
+/* Página de abertura (landing) — igual à tela da branch frontend: logo, frase de efeito
+   e foto de fundo com sobreposição preta. Como a foto é sempre escura,
    o texto da landing fica claro nos dois temas. */
 
 body.entrada {
@@ -8,7 +8,7 @@ body.entrada {
   justify-content: center;
   min-height: 100vh;
   background-image:
-    linear-gradient(rgba(21, 18, 16, 0.75), rgba(21, 18, 16, 0.8)),
+    linear-gradient(rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.8)),
     url('/assets/img/fundo-inicio.png');
   background-position: center;
   background-repeat: no-repeat;
@@ -16,37 +16,42 @@ body.entrada {
 }
 
 .pagina-inicial {
-  width: min(100%, 52rem);
-  padding: 2rem;
+  width: 100%;
+  max-width: none; /* o main do global.css limita a 1200px */
+  padding: 0 1rem;
+  color: #fff8f0; /* claro nos dois temas: fica sempre sobre a foto escura */
+  line-height: normal;
   text-align: center;
 }
 
 .pagina-inicial .logo {
-  width: min(40vw, 14rem);
+  width: 20vw;
+  min-width: 10rem;
   margin-bottom: 1rem;
 }
 
 .pagina-inicial h1 {
   margin: 0 0 0.8rem;
-  color: #f6efe7; /* claro nos dois temas: fica sempre sobre a foto escura */
-  font-size: clamp(1.4rem, 3.4vw, 2.2rem);
-  line-height: 1.3;
+  color: inherit;
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  font-weight: 700;
 }
 
 .pagina-inicial p {
   margin: 0;
-  color: #d8cfc4; /* claro nos dois temas: fica sempre sobre a foto escura */
-  font-size: clamp(0.95rem, 2vw, 1.1rem);
+  color: inherit;
+  font-size: 1rem;
 }
 
 .pagina-inicial .botao {
   display: inline-block;
   margin-top: 2.5rem;
-  padding: 0.9rem 1.6rem;
-  border-radius: var(--raio-campo);
-  background: var(--cor-primaria);
-  color: var(--cor-sobre-cor);
-  font-size: 1.05rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: #d75b23;
+  color: #fff;
+  font-size: 1rem;
+  text-decoration: none;
 }
 
-.pagina-inicial .botao:hover { background: var(--cor-primaria-clara); color: var(--cor-sobre-cor); }
+.pagina-inicial .botao:hover { background: #c04f1c; color: #fff; }

@@ -30,7 +30,6 @@ function bloquearNaoDigito(evento) {
   }
 }
 const form = document.getElementById('form-login');
-const erro = document.getElementById('erro');
     const campoCpf = form.querySelector('input[name="cpf"]');
     campoCpf.addEventListener('input', formatarCpfProgressivo);
     campoCpf.addEventListener('keydown', bloquearNaoDigito);
@@ -39,16 +38,15 @@ adicionarOlhoSenha(form.querySelector('input[name="senha"]'));
 
 form.addEventListener('submit', async (evento) => {
   evento.preventDefault();
-  erro.textContent = '';
   botao.disabled = true;
 
   const dados = new FormData(form);
   try {
-    const usuario = await api('/autenticacao/login', {
+    await api('/autenticacao/login', {
       metodo: 'POST',
       corpo: { cpf: dados.get('cpf'), senha: dados.get('senha') },
     });
-    location.replace(usuario.deve_trocar_senha ? PAGINAS.trocarSenha : PAGINAS.inicio);
+    location.replace(PAGINAS.inicio);
   } catch (e) {
     toast_erro(e.message);
     botao.disabled = false;

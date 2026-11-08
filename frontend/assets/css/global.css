@@ -187,7 +187,12 @@ a { color: var(--cor-destaque); text-decoration: none; }
 
 h1, h2, h3 { font-family: var(--fonte); font-weight: 400; }
 
-:focus-visible { outline: 2px solid var(--cor-destaque); outline-offset: 3px; }
+/* Foco discreto: só aparece na navegação por teclado (clique com o mouse não mostra)
+   e fica colado ao elemento, sem o anel duplo. */
+:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--cor-destaque) 60%, transparent);
+  outline-offset: 1px;
+}
 
 ::selection { background: var(--cor-primaria); color: var(--cor-sobre-cor); }
 
@@ -213,7 +218,6 @@ h1, h2, h3 { font-family: var(--fonte); font-weight: 400; }
   gap: var(--espaco);
   padding: 0 2rem;
   background: var(--cor-superficie);
-  border-bottom: 2px solid var(--cor-borda);
 }
 
 .header-title {
@@ -248,12 +252,6 @@ h1, h2, h3 { font-family: var(--fonte); font-weight: 400; }
   align-items: center;
   gap: 0.5rem;
   margin-left: auto;
-}
-
-.cabecalho-usuario {
-  color: var(--cor-texto-suave);
-  font-size: 0.9rem;
-  white-space: nowrap;
 }
 
 /* Card da grade (protótipos). O painel de conteúdo usa .painel. */
@@ -428,6 +426,12 @@ input, select, textarea {
 
 input:focus, select:focus, textarea:focus { border-color: var(--cor-destaque); }
 
+/* Nos campos de texto a própria borda laranja já indica o foco. Caixas de seleção
+   mantêm o contorno, porque a borda delas não muda. */
+input:not([type="checkbox"]):not([type="radio"]):focus-visible,
+select:focus-visible,
+textarea:focus-visible { outline: none; }
+
 textarea { border-radius: var(--raio); resize: vertical; }
 
 /* Autofill do navegador não pode trocar o fundo do campo. */
@@ -579,7 +583,6 @@ body.tela-cheia { padding-top: 0; }
 @media (max-width: 600px) {
   :root { --altura-cabecalho: 5.5rem; }
   .app-header { padding: 0 1rem; }
-  .cabecalho-usuario { display: none; }
   /* Sem espaço para centralizar: o título entra no fluxo do flex, ocupa o que
      sobra ao lado dos botões e quebra em até duas linhas, sem sobrepô-los. */
   .header-title {
@@ -610,3 +613,35 @@ body.tela-cheia { padding-top: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* Campo de senha com botão de olho (campo-senha.js): login e cadastro de funcionários. */
+.campo-senha { position: relative; }
+
+.campo-senha input {
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 3rem;
+}
+
+.campo-senha .botao-senha {
+  position: absolute;
+  top: 50%;
+  right: 0.9rem;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: none;
+  border-radius: var(--raio);
+  background: transparent;
+  color: var(--cor-texto-suave);
+  font-size: 1rem;
+  line-height: 1; /* o <i> é inline e herdaria 1.5 do body, desalinhando o glifo */
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.campo-senha .botao-senha:hover { color: var(--cor-destaque); }

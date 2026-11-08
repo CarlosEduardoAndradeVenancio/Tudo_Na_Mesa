@@ -1,0 +1,45 @@
+/* Pagamentos: lista do dia (protótipo pagamentos.png). Tabela no desktop, cards no celular. */
+
+.filtro-data { display: flex; align-items: center; gap: 0.75rem; }
+.filtro-data label { margin: 0; }
+.filtro-data input { width: auto; margin: 0; }
+
+.dica-pagamento { max-width: 1200px; margin: 0.25rem auto 0; text-align: right; }
+
+.total-dia { margin: 1.25rem 0 1rem; font-size: 1.1rem; }
+.total-dia strong { color: var(--cor-destaque); }
+.total-dia span { color: var(--cor-texto-suave); font-size: 0.9rem; }
+
+.tabela-pagamentos-container { width: 100%; overflow-x: auto; }
+
+.tabela-pagamentos td { padding: 0.8rem 0.5rem; vertical-align: middle; }
+.tabela-pagamentos .valor { white-space: nowrap; }
+.tabela-pagamentos .ver { text-align: right; }
+.tabela-pagamentos .ver a { font-size: 1.15rem; }
+
+.lista-vazia { padding: 1.5rem 1rem; color: var(--cor-texto-suave); text-align: center; }
+
+@media (max-width: 700px) {
+  .tabela-pagamentos thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+  .tabela-pagamentos, .tabela-pagamentos tbody { display: block; }
+  .tabela-pagamentos tbody { display: grid; gap: 0.75rem; }
+
+  .tabela-pagamentos tr.pagamento {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.25rem 0.75rem;
+    padding: 0.9rem 1rem;
+    border-radius: var(--raio);
+    background: var(--cor-superficie);
+  }
+
+  .tabela-pagamentos tr.pagamento td { padding: 0; border: 0; }
+  .tabela-pagamentos tr.pagamento td[data-label]::before {
+    content: attr(data-label) ": ";
+    color: var(--cor-texto-suave);
+  }
+  .tabela-pagamentos .ver { grid-column: 2; grid-row: 1; }
+
+  .filtro-data { justify-content: center; }
+  .dica-pagamento { text-align: center; }
+}

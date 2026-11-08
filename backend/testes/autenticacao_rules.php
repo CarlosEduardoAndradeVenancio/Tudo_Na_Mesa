@@ -112,6 +112,31 @@ verificar(
     static fn (): ?string => autenticacao_validar_cpf('123456789012')
 );
 
+// --- Senha escolhida pelo administrador ------------------------------------------
+verificar(
+    'senha: 7 caracteres é recusada',
+    'A senha deve ter pelo menos 8 caracteres.',
+    static fn (): ?string => autenticacao_validar_senha('1234567')
+);
+
+verificar(
+    'senha: 8 caracteres é aceita',
+    null,
+    static fn (): ?string => autenticacao_validar_senha('12345678')
+);
+
+verificar(
+    'senha: vazia é recusada',
+    'A senha deve ter pelo menos 8 caracteres.',
+    static fn (): ?string => autenticacao_validar_senha('')
+);
+
+verificar(
+    'senha: acentos contam como um caractere cada',
+    'A senha deve ter pelo menos 8 caracteres.',
+    static fn (): ?string => autenticacao_validar_senha('ááááááá')
+);
+
 // --- Resumo --------------------------------------------------------------------
 echo "\n";
 echo $falhas === 0

@@ -65,7 +65,7 @@ git push -u origin feature/minha-tarefa    # enviar
 | --- | --- |
 | Erro estranho na API | `docker compose logs -f app` (o detalhe não aparece no navegador) |
 | 401 | Não está logado / sessão expirou |
-| 403 | Sem permissão, ou senha temporária não trocada |
+| 403 | Sem permissão |
 | 404 | Rota não existe — confira `routes.php` |
 | 405 | Método errado (GET × POST) |
 | 422 | Regra de negócio violada |

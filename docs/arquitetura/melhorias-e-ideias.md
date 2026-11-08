@@ -223,7 +223,7 @@ O front mostra cada mensagem ao lado do campo (`ErroApi` passaria a guardar `cam
 
 **Esforço** M · **Impacto** ⭐⭐ · **Quando** sprint 4
 
-**Hoje:** só os pedidos têm histórico (`pedido_historico`). Ações como **cancelar comanda**, **mudar preço**, **redefinir senha**, **inativar funcionário** ou **login com falha** não deixam rastro.
+**Hoje:** só os pedidos têm histórico (`pedido_historico`). Ações como **cancelar comanda**, **mudar preço**, **alterar a senha de um funcionário**, **inativar funcionário** ou **login com falha** não deixam rastro.
 
 **Proposta (esboço):** uma tabela genérica e um helper no núcleo:
 
@@ -946,7 +946,7 @@ O ambiente atual é de **desenvolvimento**. Para produção (esboço de um `comp
 | Senhas de exemplo | Senhas fortes e únicas; seed **sem** usuários de teste |
 | `docker compose up` manual | `restart: unless-stopped` (volta sozinho após queda de energia) |
 
-E um script de seed de produção que cria só o administrador inicial, com senha temporária.
+E um script de seed de produção que cria só o administrador inicial, com uma senha definida na instalação.
 
 ### O3. Monitorar se está no ar
 

@@ -28,3 +28,32 @@
   .card-mesa { min-height: 8rem; }
   .card-mesa h2 { font-size: 2.25rem; }
 }
+
+.card-mesa { position: relative; }
+
+.card-mesa .card-capacidade { color: var(--cor-texto-suave); font-size: 0.9rem; }
+
+.card-mesa .selo { align-self: center; margin-top: 0.6rem; }
+
+/* Botão de edição (só o administrador vê), no canto do card */
+.card-mesa .btn-editar-mesa {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 2rem;
+  height: 2rem;
+}
+
+.campo-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 400;
+}
+
+.campo-checkbox input { width: auto; margin: 0; }
+
+#dialog-mesa { max-width: 480px; }
+
+/* O atributo hidden precisa vencer os display: flex/inline-flex acima e do global.css. */
+#conteudo [hidden], #dialog-mesa [hidden] { display: none; }

@@ -22,13 +22,6 @@
       <button type="button" class="btn btn-novo" id="btn-novo-funcionario">+ Novo funcionário</button>
     </div>
 
-    <section id="senha-gerada" class="painel" hidden>
-      <h2>Senha temporária</h2>
-      <p>Anote e entregue ao funcionário. Ela não será exibida novamente.</p>
-      <output id="valor-senha" class="senha-temporaria"></output>
-      <button type="button" id="copiar-senha" class="btn btn-secundario">Copiar</button>
-    </section>
-
     <div id="lista-funcionarios" class="grade grade-funcionarios"></div>
   </main>
 
@@ -53,6 +46,13 @@
                  placeholder="000.000.000-00" required autocomplete="off">
         </div>
 
+        <div class="campo-grupo largo">
+          <label for="novo-senha">Senha</label>
+          <input id="novo-senha" name="senha" type="password" minlength="8" required
+                 autocomplete="new-password" aria-describedby="novo-senha-dica">
+          <p id="novo-senha-dica" class="campo-dica">Mínimo de 8 caracteres. Entregue a senha ao funcionário.</p>
+        </div>
+
         <fieldset class="funcoes largo">
           <legend>Funções</legend>
           <label><input type="checkbox" name="funcoes" value="garcom"> Garçom</label>
@@ -63,7 +63,6 @@
       </div>
 
       <p id="erro" class="erro" role="alert"></p>
-      <p id="aviso" class="aviso" role="status"></p>
 
       <div class="modal-botoes">
         <button type="button" class="btn btn-secundario" id="btn-cancelar-novo">Cancelar</button>
@@ -92,14 +91,17 @@
         <div class="campo-grupo largo">
           <label for="edit-cpf">CPF</label>
           <input name="cpf" id="edit-cpf" inputmode="numeric" maxlength="14"
-                 placeholder="000.000.000-00" readonly autocomplete="off" aria-describedby="edit-cpf-bloqueado">
-          <p id="edit-cpf-bloqueado" class="campo-dica">
-            <i class="fas fa-lock" aria-hidden="true"></i>
-            Só o Administrador Master pode alterar o CPF.
-          </p>
-          <p id="edit-cpf-aviso-login" class="campo-dica" hidden>
+                 placeholder="000.000.000-00" required autocomplete="off" aria-describedby="edit-cpf-aviso-login">
+          <p id="edit-cpf-aviso-login" class="campo-dica">
             O CPF é usado no login: ao alterar, o funcionário passa a entrar com o novo número.
           </p>
+        </div>
+
+        <div class="campo-grupo largo">
+          <label for="edit-senha">Nova senha</label>
+          <input name="senha" id="edit-senha" type="password" minlength="8"
+                 autocomplete="new-password" aria-describedby="edit-senha-dica">
+          <p id="edit-senha-dica" class="campo-dica">Deixe em branco para manter a senha atual.</p>
         </div>
 
         <fieldset class="funcoes largo">
@@ -124,7 +126,7 @@
     </form>
   </dialog>
 
-  <!-- Confirmação de ações (inativar/reativar, redefinir senha) -->
+  <!-- Confirmação de ações (inativar/reativar) -->
   <dialog id="dialog-confirmacao" aria-labelledby="dialog-confirmacao-titulo">
     <h2 id="dialog-confirmacao-titulo">Confirmar ação</h2>
     <p id="dialog-confirmacao-mensagem">Tem certeza que deseja prosseguir?</p>

@@ -8,20 +8,51 @@ declare(strict_types=1);
 // --- sistema -----------------------------------------------------
 rota('GET', '/saude', 'sistema_saude', PUBLICA);
 
-// --- autenticacao (HU01, HU12) -----------------------------------
-rota('POST', '/autenticacao/login',        'autenticacao_login',        PUBLICA);
-rota('POST', '/autenticacao/logout',       'autenticacao_logout',       LOGADO, liberadaComSenhaTemporaria: true);
-rota('GET',  '/autenticacao/me',           'autenticacao_me',           LOGADO, liberadaComSenhaTemporaria: true);
-rota('POST', '/autenticacao/trocar-senha', 'autenticacao_trocar_senha', LOGADO, liberadaComSenhaTemporaria: true);
+// --- autenticacao (HU01) -----------------------------------------
+rota('POST', '/autenticacao/login',  'autenticacao_login',  PUBLICA);
+rota('POST', '/autenticacao/logout', 'autenticacao_logout', LOGADO);
+rota('GET',  '/autenticacao/me',     'autenticacao_me',     LOGADO);
 
 // --- cardapio (HU02) ---------------------------------------------
-rota('GET', '/cardapio', 'cardapio_listar', LOGADO);
+rota('GET',  '/cardapio',                       'cardapio_listar',              LOGADO);
+rota('GET',  '/cardapio/gestao',                'cardapio_listar_gestao',       ['administrador']);
+rota('POST', '/cardapio/itens',                 'cardapio_cadastrar_item',      ['administrador']);
+rota('PUT',  '/cardapio/itens/{id}',            'cardapio_atualizar_item',      ['administrador']);
+rota('PUT',  '/cardapio/itens/{id}/adicionais', 'cardapio_definir_adicionais',  ['administrador']);
+rota('POST', '/cardapio/categorias',            'cardapio_cadastrar_categoria', ['administrador']);
+rota('PUT',  '/cardapio/categorias/{id}',       'cardapio_atualizar_categoria', ['administrador']);
 
 // --- funcionarios (HU09, HU12) -----------------------------------
-rota('GET',  '/funcionarios',                        'funcionarios_listar',    ['administrador']);
-rota('POST', '/funcionarios',                        'funcionarios_cadastrar', ['administrador']);
-rota('PUT',  '/funcionarios/{id}',                   'funcionarios_atualizar', ['administrador']);
-rota('POST', '/funcionarios/{id}/redefinir-senha',   'funcionarios_redefinir_senha', ['administrador']);
+rota('GET',  '/funcionarios',      'funcionarios_listar',    ['administrador']);
+rota('POST', '/funcionarios',      'funcionarios_cadastrar', ['administrador']);
+rota('PUT',  '/funcionarios/{id}', 'funcionarios_atualizar', ['administrador']);
+
+// --- mesas (HU13, RF10) ------------------------------------------
+rota('GET',  '/mesas',      'mesas_listar',    ['garcom', 'caixa']);
+rota('POST', '/mesas',      'mesas_cadastrar', ['administrador']);
+rota('PUT',  '/mesas/{id}', 'mesas_atualizar', ['administrador']);
+
+// --- comandas (HU04, HU10) ---------------------------------------
+// A retirada/balcão tem rota própria para o roteador garantir que só o caixa a abre (RF08).
+rota('GET',  '/comandas',          'comandas_listar',         ['garcom', 'caixa']);
+rota('POST', '/comandas',          'comandas_abrir',          ['garcom', 'caixa']);
+rota('POST', '/comandas/retirada', 'comandas_abrir_retirada', ['caixa']);
+rota('GET',  '/comandas/{id}',     'comandas_buscar',         ['garcom', 'caixa']);
+
+// --- pedidos (HU05, HU07) ---------------------------------------
+rota('GET',  '/comandas/{id}/pedidos', 'pedidos_listar_da_comanda', ['garcom', 'caixa']);
+rota('POST', '/comandas/{id}/pedidos', 'pedidos_anotar',            ['garcom', 'caixa']);
+rota('PUT',  '/pedidos/{id}',          'pedidos_editar',            ['garcom', 'caixa']);
+rota('POST', '/pedidos/{id}/cancelar', 'pedidos_cancelar',          ['garcom', 'caixa']);
+
+// --- cozinha (HU06, RF06) ----------------------------------------
+rota('GET',  '/cozinha/fila',                'cozinha_listar_fila',  ['cozinha']);
+rota('PUT',  '/cozinha/pedidos/{id}/status', 'cozinha_mudar_status', ['cozinha']);
+
+// --- pagamentos (HU08) -------------------------------------------
+rota('GET',  '/comandas/{id}/pagamento', 'pagamentos_buscar_comanda', ['garcom', 'caixa']);
+rota('POST', '/comandas/{id}/pagamento', 'pagamentos_fechar_comanda', ['caixa']);
+rota('GET',  '/pagamentos',              'pagamentos_listar',         ['caixa']);
 
 // Próximas rotas, por módulo (ver docs/arquitetura/especificacao.md, seção "Endpoints previstos"):
-//   mesas, reservas, comandas, pedidos, cozinha, pagamentos
+//   reservas

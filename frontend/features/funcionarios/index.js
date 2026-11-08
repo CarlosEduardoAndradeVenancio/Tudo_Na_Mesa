@@ -1,9 +1,10 @@
-// Tela: funcionários — cadastro (HU09), edição, ativação e senha temporária (HU12).
+// Tela: funcionários — cadastro (HU09), edição (inclusive CPF e senha, HU12) e ativação.
 // Lista em cards com filtro de ativos/inativos, no visual dos protótipos.
 
 import { api } from '/assets/js/api.js';
 import { abrirTela } from '/assets/js/layout.js';
 import { toast_sucesso, toast_erro } from '/assets/js/toast.js';
+import { adicionarOlhoSenha } from '/features/autenticacao/campo-senha.js';
 
 const usuario = await abrirTela('funcionarios');
 
@@ -29,10 +30,6 @@ function bloquearNaoDigito(evento) {
 const form         = document.getElementById('form-funcionario');
 const erroEdicao   = document.getElementById('erro-edicao');
 const erro         = document.getElementById('erro');
-const aviso        = document.getElementById('aviso');
-const blocoSenha   = document.getElementById('senha-gerada');
-const valorSenha   = document.getElementById('valor-senha');
-const botaoCopiar  = document.getElementById('copiar-senha');
 const lista        = document.getElementById('lista-funcionarios');
 const botao        = form.querySelector('button[type="submit"]');
 const dialogNovo   = document.getElementById('dialog-novo');
@@ -44,13 +41,13 @@ const formEditar   = document.getElementById('form-editar');
 const campoCpfCadastro = form.querySelector('input[name="cpf"]');
 campoCpfCadastro.addEventListener('input', formatarCpfProgressivo);
 campoCpfCadastro.addEventListener('keydown', bloquearNaoDigito);
+adicionarOlhoSenha(document.getElementById('novo-senha'));
 
 const ROTULOS_FUNCAO = {
   garcom: 'Garçom',
   caixa: 'Caixa',
   cozinha: 'Cozinha',
-  administrador: 'Administrador',
-  administrador_master: 'Administrador Master'
+  administrador: 'Administrador'
 };
 
 let funcionariosCarregados = [];
@@ -82,8 +79,6 @@ function mostrarLista(funcionarios, usuarioLogado) {
     return;
   }
 
-  const funcoesLogado = usuarioLogado ? (usuarioLogado.funcoes || []) : [];
-  const ehMaster = funcoesLogado.includes('administrador_master');
   const proprioId = usuarioLogado ? usuarioLogado.id : null;
 
   for (const funcionario of filtrados) {
@@ -106,19 +101,17 @@ function mostrarLista(funcionarios, usuarioLogado) {
     const acoes = document.createElement('div');
     acoes.className = 'card-acoes';
 
-    // O cadastro do Administrador Master só é editado por outro master (o backend também confere).
-    if (ehMaster || !funcionario.funcoes.includes('administrador_master')) {
-      const btnEditar = document.createElement('button');
-      btnEditar.innerHTML = '<i class="fas fa-edit" aria-hidden="true"></i>';
-      btnEditar.className = 'btn btn-secundario btn-redondo btn-alerta';
-      btnEditar.type = 'button';
-      btnEditar.title = 'Editar dados do funcionário';
-      btnEditar.setAttribute('aria-label', `Editar ${funcionario.nome} ${funcionario.sobrenome}`);
-      btnEditar.addEventListener('click', () => { carregarEdicao(funcionario); });
-      acoes.append(btnEditar);
-    }
+    const btnEditar = document.createElement('button');
+    btnEditar.innerHTML = '<i class="fas fa-edit" aria-hidden="true"></i>';
+    btnEditar.className = 'btn btn-secundario btn-redondo btn-alerta';
+    btnEditar.type = 'button';
+    btnEditar.title = 'Editar dados do funcionário';
+    btnEditar.setAttribute('aria-label', `Editar ${funcionario.nome} ${funcionario.sobrenome}`);
+    btnEditar.addEventListener('click', () => { carregarEdicao(funcionario); });
+    acoes.append(btnEditar);
 
-    if (ehMaster && (funcionario.id_funcionario !== proprioId)) {
+    // Ninguém inativa o próprio cadastro (o backend também confere).
+    if (funcionario.id_funcionario !== proprioId) {
       const btnToggle = document.createElement('button');
       btnToggle.innerHTML = funcionario.ativo
         ? '<i class="fas fa-ban" aria-hidden="true"></i>'
@@ -146,34 +139,6 @@ function mostrarLista(funcionarios, usuarioLogado) {
         }
       });
       acoes.append(btnToggle);
-    }
-
-    if (ehMaster) {
-      const btnRedefinir = document.createElement('button');
-      btnRedefinir.innerHTML = '<i class="fas fa-key" aria-hidden="true"></i>';
-      btnRedefinir.className = 'btn btn-secundario btn-redondo btn-alerta';
-      btnRedefinir.type = 'button';
-      btnRedefinir.title = 'Gerar uma nova senha temporária';
-      btnRedefinir.setAttribute('aria-label', `Redefinir senha de ${funcionario.nome} ${funcionario.sobrenome}`);
-      btnRedefinir.addEventListener('click', async () => {
-        const nomeCompleto = `${funcionario.nome} ${funcionario.sobrenome}`;
-        const confirmado = await mostrarConfirmacao(
-          'Confirmar redefinição',
-          `Tem certeza que deseja gerar uma nova senha temporária para ${nomeCompleto}?`
-        );
-        if (!confirmado) return;
-        try {
-          const resultado = await api(`/funcionarios/${funcionario.id_funcionario}/redefinir-senha`, {
-            metodo: 'POST',
-          });
-          valorSenha.textContent = resultado.senha_temporaria;
-          blocoSenha.hidden = false;
-          toast_sucesso(`Senha temporária redefinida para ${funcionario.nome} ${funcionario.sobrenome}. Entregue a senha.`);
-        } catch (e) {
-          toast_erro('Erro ao redefinir senha: ' + e.message);
-        }
-      });
-      acoes.append(btnRedefinir);
     }
 
     const dados = document.createElement('p');
@@ -248,11 +213,6 @@ async function carregarFuncionarios() {
   mostrarLista(funcionariosCarregados, usuario);
 }
 
-// Filtros ativos/inativos: só o administrador_master vê quem está desativado (HU09);
-// o administrador comum vê apenas os ativos, sem os botões de filtro.
-const filtrosPeloMaster = (usuario.funcoes || []).includes('administrador_master');
-document.querySelector('.filtros').hidden = !filtrosPeloMaster;
-
 for (const botaoFiltro of document.querySelectorAll('.filtros [data-filtro]')) {
   botaoFiltro.addEventListener('click', () => {
     filtroAtual = botaoFiltro.dataset.filtro;
@@ -267,8 +227,6 @@ for (const botaoFiltro of document.querySelectorAll('.filtros [data-filtro]')) {
 btnNovo.addEventListener('click', () => {
   form.reset();
   erro.textContent = '';
-  aviso.textContent = '';
-  blocoSenha.hidden = true;
   botao.disabled = false;
   dialogNovo.showModal();
 });
@@ -277,14 +235,11 @@ btnCancelarNovo.addEventListener('click', () => {
   dialogNovo.close();
   form.reset();
   erro.textContent = '';
-  aviso.textContent = '';
 });
 
 form.addEventListener('submit', async (evento) => {
   evento.preventDefault();
   erro.textContent = '';
-  aviso.textContent = '';
-  blocoSenha.hidden = true;
   botao.disabled = true;
 
   const dados = new FormData(form);
@@ -299,42 +254,26 @@ form.addEventListener('submit', async (evento) => {
   const nome = dados.get('nome');
 
   try {
-    const criado = await api('/funcionarios', {
+    await api('/funcionarios', {
       metodo: 'POST',
       corpo: {
         nome,
         sobrenome: dados.get('sobrenome'),
         cpf: dados.get('cpf'),
+        senha: dados.get('senha'),
         funcoes,
       },
     });
 
     form.reset();
     dialogNovo.close();
-    valorSenha.textContent = criado.senha_temporaria;
-    blocoSenha.hidden = false;
-    toast_sucesso(`Funcionário ${nome} cadastrado. Entregue a senha temporária.`);
+    toast_sucesso(`Funcionário ${nome} cadastrado.`);
     await carregarFuncionarios();
   } catch (e) {
     toast_erro(e.message);
     erro.textContent = e.message;
   } finally {
     botao.disabled = false;
-  }
-});
-
-botaoCopiar.addEventListener('click', async () => {
-  try {
-    await navigator.clipboard.writeText(valorSenha.textContent);
-    botaoCopiar.textContent = 'Copiado!';
-    setTimeout(() => { botaoCopiar.textContent = 'Copiar'; }, 2000);
-  } catch {
-    const selecao = window.getSelection();
-    const intervalo = document.createRange();
-    intervalo.selectNodeContents(valorSenha);
-    selecao.removeAllRanges();
-    selecao.addRange(intervalo);
-    aviso.textContent = 'Selecione o texto e copie manualmente.';
   }
 });
 
@@ -368,25 +307,20 @@ if (campoCpfEdicao) {
   campoCpfEdicao.addEventListener('keydown', bloquearNaoDigito);
 }
 
-const ehMasterLogado = (usuario.funcoes || []).includes('administrador_master');
-let funcionarioEmEdicao = null;
-
-// O HTML já vem bloqueado: só o Administrador Master libera o CPF (o backend também confere).
-if (ehMasterLogado) {
-  campoCpfEdicao.readOnly = false;
-  campoCpfEdicao.setAttribute('aria-describedby', 'edit-cpf-aviso-login');
-  document.getElementById('edit-cpf-bloqueado').hidden = true;
-  document.getElementById('edit-cpf-aviso-login').hidden = false;
-}
+const campoSenhaEdicao = document.getElementById('edit-senha');
+adicionarOlhoSenha(campoSenhaEdicao);
+const campoAtivoEdicao = document.getElementById('edit-ativo');
 
 function carregarEdicao(funcionario) {
-  funcionarioEmEdicao = funcionario;
   if (erroEdicao) erroEdicao.textContent = '';
   document.getElementById('edit-id').value = funcionario.id_funcionario;
   document.getElementById('edit-nome').value = funcionario.nome;
   document.getElementById('edit-sobrenome').value = funcionario.sobrenome;
-  document.getElementById('edit-cpf').value = formatarCpf(funcionario.cpf);
-  document.getElementById('edit-ativo').checked = funcionario.ativo;
+  campoCpfEdicao.value = formatarCpf(funcionario.cpf);
+  campoSenhaEdicao.value = '';
+  campoAtivoEdicao.checked = funcionario.ativo;
+  // Ninguém inativa o próprio cadastro (o backend também confere).
+  campoAtivoEdicao.disabled = funcionario.id_funcionario === usuario.id;
 
   const checkboxes = formEditar.querySelectorAll('input[name="funcoes"]');
   checkboxes.forEach(cb => {
@@ -410,11 +344,10 @@ formEditar.addEventListener('submit', async (evento) => {
   const sobrenome = document.getElementById('edit-sobrenome').value.trim();
   const funcoes = Array.from(formEditar.querySelectorAll('input[name="funcoes"]:checked'))
     .map(cb => cb.value);
-  const ativo = document.getElementById('edit-ativo').checked;
+  const ativo = campoAtivoEdicao.checked;
+  const senha = campoSenhaEdicao.value;
 
-  // O Administrador Master não tem caixinha: a função dele é mantida pelo backend.
-  const alvoEhMaster = funcionarioEmEdicao.funcoes.includes('administrador_master');
-  if (funcoes.length === 0 && !alvoEhMaster) {
+  if (funcoes.length === 0) {
     if (erroEdicao) erroEdicao.textContent = 'Selecione pelo menos uma função.';
     return;
   }
@@ -422,9 +355,10 @@ formEditar.addEventListener('submit', async (evento) => {
   try {
     await api(`/funcionarios/${id}`, {
       metodo: 'PUT',
-      corpo: ehMasterLogado
+      // Senha em branco não é enviada: o backend mantém a atual.
+      corpo: senha === ''
         ? { nome, sobrenome, cpf: campoCpfEdicao.value, funcoes, ativo }
-        : { nome, sobrenome, funcoes, ativo },
+        : { nome, sobrenome, cpf: campoCpfEdicao.value, senha, funcoes, ativo },
     });
     dialogEditar.close();
     formEditar.reset();
