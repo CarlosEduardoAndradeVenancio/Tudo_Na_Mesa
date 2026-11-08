@@ -21,7 +21,6 @@ CREATE TABLE funcionarios (
     sobrenome         VARCHAR(100) NOT NULL,
     cpf               CHAR(11)     NOT NULL,                -- só dígitos; é o login (UC01)
     senha_hash        VARCHAR(255) NOT NULL,                -- password_hash(), nunca a senha pura
-    deve_trocar_senha BOOLEAN      NOT NULL DEFAULT FALSE,  -- TRUE após cadastro/redefinição pelo administrador
     ativo             BOOLEAN      NOT NULL DEFAULT TRUE,
     criado_em         DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     atualizado_em     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -32,7 +31,7 @@ CREATE TABLE funcionarios (
 -- Um funcionário pode acumular funções; as permissões são a soma delas (RN02).
 CREATE TABLE funcionario_funcoes (
     id_funcionario INT UNSIGNED NOT NULL,
-    funcao         ENUM('garcom', 'caixa', 'cozinha', 'administrador', 'administrador_master') NOT NULL,
+    funcao         ENUM('garcom', 'caixa', 'cozinha', 'administrador') NOT NULL,
     PRIMARY KEY (id_funcionario, funcao),
     CONSTRAINT fk_funcionario_funcoes_funcionario
         FOREIGN KEY (id_funcionario) REFERENCES funcionarios (id_funcionario)
@@ -78,12 +77,13 @@ CREATE TABLE item_adicionais_permitidos (
 -- ---------------------------------------------------------------
 -- Mesas e reservas
 -- ---------------------------------------------------------------
--- A situação (livre/ocupada/reservada) NÃO é armazenada: ver vw_situacao_mesas.
+-- A situação reservada/livre é derivada; só a ocupação é armazenada: ver vw_situacao_mesas.
 CREATE TABLE mesas (
     id_mesa    INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     numero     SMALLINT UNSIGNED NOT NULL,                   -- número exibido no salão
     capacidade SMALLINT UNSIGNED NOT NULL,
     ativa      BOOLEAN           NOT NULL DEFAULT TRUE,  -- FALSE = fora de uso (RF12); não indica ocupação
+    ocupada    BOOLEAN           NOT NULL DEFAULT FALSE, -- TRUE = em uso (RF03, RF10); não indica reserva
     CONSTRAINT uq_mesas_numero UNIQUE (numero),
     CONSTRAINT ck_mesas_capacidade CHECK (capacidade > 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -92,7 +92,6 @@ CREATE TABLE mesas (
 CREATE TABLE reservas (
     id_reserva         INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     nome_cliente       VARCHAR(100)      NOT NULL,
-    telefone_cliente   VARCHAR(20)       NULL,
     inicio_em          DATETIME          NOT NULL,
     fim_em             DATETIME          NOT NULL,           -- previsão de encerramento (RF03)
     quantidade_pessoas SMALLINT UNSIGNED NOT NULL,
@@ -147,9 +146,11 @@ CREATE TABLE comandas (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------
--- Situação das mesas (calculada no momento da consulta — ADR 0004)
--- Prioridade: inativa > ocupada (comanda aberta) > reservada (reserva cobrindo agora) > livre.
+-- A ocupação é armazenada em mesas.ocupada e atualizada pelo sistema.
+-- A situação exibida combina ativa, ocupada e reservas vigentes.
+-- Prioridade: inativa > ocupada > reservada > livre.
 -- ---------------------------------------------------------------
+
 CREATE VIEW vw_situacao_mesas AS
 SELECT
     m.id_mesa,
@@ -157,15 +158,14 @@ SELECT
     m.capacidade,
     CASE
         WHEN NOT m.ativa THEN 'inativa'
+        WHEN m.ocupada THEN 'ocupada'
         WHEN EXISTS (
-            SELECT 1 FROM comandas c
-             WHERE c.id_mesa = m.id_mesa AND c.status = 'aberta'
-        ) THEN 'ocupada'
-        WHEN EXISTS (
-            SELECT 1 FROM reserva_mesas rm
-              JOIN reservas r ON r.id_reserva = rm.id_reserva
-             WHERE rm.id_mesa = m.id_mesa
-               AND NOW() >= r.inicio_em AND NOW() < r.fim_em
+            SELECT 1
+            FROM reserva_mesas rm
+            JOIN reservas r ON r.id_reserva = rm.id_reserva
+            WHERE rm.id_mesa = m.id_mesa
+              AND NOW() >= r.inicio_em
+              AND NOW() < r.fim_em
         ) THEN 'reservada'
         ELSE 'livre'
     END AS situacao
@@ -177,11 +177,10 @@ CREATE TABLE pedidos (
     id_comanda       INT UNSIGNED NOT NULL,
     status           ENUM('pendente', 'em_preparo', 'pronto', 'entregue', 'cancelado')
                      NOT NULL DEFAULT 'pendente',
-    observacao       VARCHAR(255) NULL,
     criado_em        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     id_func_criacao  INT UNSIGNED NOT NULL,
     atualizado_em    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    id_func_atualiza INT UNSIGNED NOT NULL,
+    id_func_atualiza INT UNSIGNED,
     CONSTRAINT fk_pedidos_comanda
         FOREIGN KEY (id_comanda) REFERENCES comandas (id_comanda),
     CONSTRAINT fk_pedidos_func_criacao
