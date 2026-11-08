@@ -140,6 +140,38 @@
             color: #f98000;
         }
 
+        .detalhes-pagamento p {
+            color: #dedede;
+            line-height: 1.5;
+            margin: 0.4rem 0;
+        }
+
+        .detalhes-pagamento strong {
+            color: #f98000;
+        }
+
+        .titulo-pedidos-comanda {
+            color: #f98000;
+            font-size: 1.1rem;
+            margin: 1.2rem 0 0.5rem;
+            border-top: 1px solid #252525;
+            padding-top: 0.8rem;
+        }
+
+        .lista-pedidos-comanda {
+            list-style-type: disc;
+            margin: 0;
+            padding-left: 1.2rem;
+            color: #dedede;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .lista-pedidos-comanda li {
+            font-size: 0.9rem;
+            margin-bottom: 0.3rem;
+        }
+
         @media (max-width: 600px) {
             body {
                 padding-top: 7rem;
@@ -194,6 +226,8 @@
                 </svg>
                 Adicionar novo pagamento
             </button>
+
+            <button type="button" class="btn-relatorio" onclick="window.location.href='relatorio-pags.html'">Gerar Relatório</button>
         </div>
 
         <section class="tabela-pagamentos-container" aria-label="Lista de pagamentos">
@@ -217,6 +251,12 @@
             <h2 id="modal-titulo"></h2>
             <div id="detalhes-pagamento" class="detalhes-pagamento" hidden></div>
             <form id="form-pagamento" hidden>
+                <div class="campo-grupo">
+                    <label for="comanda-pagamento">Comanda</label>
+                    <select id="comanda-pagamento" name="comanda" required>
+                        <option value="">Selecione uma comanda</option>
+                    </select>
+                </div>
                 <div class="campo-grupo">
                     <label for="data-pagamento">Data</label>
                     <input type="date" id="data-pagamento" name="data" required>
