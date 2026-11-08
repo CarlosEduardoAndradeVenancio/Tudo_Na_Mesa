@@ -13,7 +13,7 @@ body.tela-cheia { background: var(--cor-fundo); }
   max-width: none;
   line-height: normal;
   text-align: center;
-}.autenticacao
+}
 
 .autenticacao .logo {
   width: 25vw;
