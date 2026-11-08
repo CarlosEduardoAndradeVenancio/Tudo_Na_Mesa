@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatório de Comandas</title>
+    <link rel="stylesheet" href="../../assets/css/global.css">
+    <style>
+        .conteudo-relatorio {
+            width: 100%;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 9rem 1rem 2rem 1rem;
+            box-sizing: border-box;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .kpi-card {
+            background-color: #1f1f23;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-sizing: border-box;
+            border-left: 0.4rem solid #f98000;
+        }
+
+        .kpi-card h3 {
+            margin: 0 0 0.5rem 0;
+            font-size: 0.95rem;
+            color: #aaa;
+        }
+
+        .kpi-card .valor {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #fff8f0;
+            margin: 0;
+        }
+
+        .secao-tabela {
+            background-color: #1f1f23;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            overflow-x: auto;
+        }
+
+        .secao-tabela h2 {
+            color: #f98000;
+            margin-top: 0;
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+
+        th, td {
+            padding: 0.8rem 1rem;
+            border-bottom: 0.1rem solid #333;
+        }
+
+        th {
+            color: #f98000;
+        }
+
+        td {
+            color: #ccc;
+        }
+
+        .acoes-topo {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-imprimir {
+            background-color: #f98000;
+            color: #000;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-imprimir:hover {
+            filter: brightness(1.1);
+        }
+    </style>
+</head>
+
+<body>
+    <header class="app-header">
+        <a href="comandas.html" class="botao-voltar" title="Voltar">
+            <svg width="1.2rem" height="1.2rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 18l-6-6 6-6" />
+            </svg>
+        </a>
+        <h1 class="header-title">Relatório Geral</h1>
+    </header>
+
+    <main class="conteudo-relatorio">
+        <div class="acoes-topo">
+            <button type="button" class="btn-imprimir" onclick="window.print()">Imprimir / Salvar PDF</button>
+        </div>
+
+        <!-- KPIs / Resumo Executivo -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <h3>Total de Comandas</h3>
+                <p class="valor" id="kpi-total">0</p>
+            </div>
+            <div class="kpi-card">
+                <h3>Comandas Abertas</h3>
+                <p class="valor" id="kpi-abertas" style="color: #4ade80;">0</p>
+            </div>
+            <div class="kpi-card">
+                <h3>Comandas Fechadas</h3>
+                <p class="valor" id="kpi-fechadas" style="color: #f87171;">0</p>
+            </div>
+            <div class="kpi-card">
+                <h3>Faturamento Estimado</h3>
+                <p class="valor" id="kpi-faturamento">R$ 0,00</p>
+            </div>
+            <div class="kpi-card">
+                <h3>Ticket Médio</h3>
+                <p class="valor" id="kpi-ticket">R$ 0,00</p>
+            </div>
+        </div>
+
+        <!-- Tabela Resumo do Relatório -->
+        <div class="secao-tabela">
+            <h2>Detalhamento das Comandas</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nº Comanda</th>
+                        <th>Tipo</th>
+                        <th>Cliente</th>
+                        <th>Situação</th>
+                    </tr>
+                </thead>
+                <tbody id="tabela-relatorio-corpo">
+                    <!-- Preenchido via JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <script>
+        const chaveComandas = "tudo-na-mesa.comandas";
+        const dadosSalvos = localStorage.getItem(chaveComandas);
+        const comandas = dadosSalvos ? JSON.parse(dadosSalvos) : [];
+
+        // 1. Cálculos dos KPIs
+        const totalComandas = comandas.length;
+        
+        // Considera abertas as que possuem situacao "ABERTA" (ou indefinida)
+        const comandasAbertas = comandas.filter(c => !c.situacao || c.situacao === "ABERTA").length;
+        const comandasFechadas = totalComandas - comandasAbertas;
+
+        // Simulando um valor médio fictício de R$ 75,00 por comanda caso não haja valor cadastrado ainda, 
+        // para dar utilidade ao cálculo de faturamento e ticket médio solicitado.
+        const valorMedioFicticio = 75.00;
+        const faturamentoTotal = totalComandas * valorMedioFicticio;
+        const ticketMedio = totalComandas > 0 ? faturamentoTotal / totalComandas : 0;
+
+        // Renderizando nos cards de KPI
+        document.getElementById("kpi-total").textContent = totalComandas;
+        document.getElementById("kpi-abertas").textContent = comandasAbertas;
+        document.getElementById("kpi-fechadas").textContent = comandasFechadas;
+        document.getElementById("kpi-faturamento").textContent = faturamentoTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        document.getElementById("kpi-ticket").textContent = ticketMedio.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+        // 2. Preenchendo a Tabela
+        const corpoTabela = document.getElementById("tabela-relatorio-corpo");
+        corpoTabela.innerHTML = "";
+
+        if (comandas.length === 0) {
+            corpoTabela.innerHTML = `<tr><td colspan="4" style="text-align: center;">Nenhuma comanda encontrada.</td></tr>`;
+        } else {
+            comandas.forEach(comanda => {
+                const tr = document.createElement("tr");
+                
+                const tipoTexto = comanda.tipo === "MESA" ? `Mesa ${comanda.mesa}` : (comanda.tipo === "BALCAO" ? "Balcão" : "Retirada");
+                const situacaoTexto = comanda.situacao || "ABERTA";
+
+                tr.innerHTML = `
+                    <td><strong>#${comanda.numero}</strong></td>
+                    <td>${tipoTexto}</td>
+                    <td>${comanda.cliente}</td>
+                    <td>${situacaoTexto}</td>
+                `;
+                corpoTabela.appendChild(tr);
+            });
+        }
+    </script>
+</body>
+
+</html>

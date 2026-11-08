@@ -23,35 +23,60 @@
 
         .busca-comandas {
             display: flex;
+            flex-direction: row;
+            align-items: flex-end;
+            gap: 0.5rem;
+        }
+
+        .busca-comandas button {
+            height: 3rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .caixa-pesquisa {
+            font-size: 1rem;
+            display: flex;
             flex-direction: column;
             gap: 0.5rem;
         }
 
-        .botao-comanda {
-            display: inline-block;
-            padding: .75rem 1rem;
-            border-radius: .5rem;
-            background: #f98000;
-            color: #000;
-            text-decoration: none;
-        }
 
         #btn-buscar {
             background-color: #f98000;
             border: none;
             color: #000;
             font-weight: bold;
-            padding: 0.7rem 1.2rem;
-            border-radius: 0.5rem;
+            padding: 0.2rem 1.5rem;
+            border-radius: 1.5rem;
             cursor: pointer;
         }
 
         #busca-comanda {
             padding: 0.7rem;
-            border: 1px solid #444;
-            border-radius: 0.5rem;
-            background-color: #1f1f23;
-            color: white;
+            height: 3rem;
+            border: white 1rem;
+            border-radius: 1.5rem;
+            background-color: white;
+            color: #1f1f23;
+        }
+
+        .conteudo-comandas {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 9rem 1rem 2rem 1rem;
+            /* Adicionado 9rem no topo */
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+            gap: 2rem;
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 0 2rem 2rem 2rem;
+            box-sizing: border-box;
         }
 
         .form-nova-comanda {
@@ -100,18 +125,18 @@
     </header>
 
     <main class="conteudo-comandas">
-
-        <div class="acoes-comandas">
-            <div class="nova-comanda">
-                <button class="botao-comanda" title="Adicionar comanda" onclick="abrirModalNovaComanda()">Nova comanda</button>
+        <div class="linha-controles">
+            <div class="acoes">
+                <button type="button" class="btn-novo" onclick="abrirModalNovaComanda()">+ Nova comanda</button>
+                <button type="button" class="btn-relatorio" onclick="window.location.href='relatorio.html'">Gerar Relatório</button>
             </div>
-
             <div class="busca-comandas">
-                <label for="busca-comanda">
-                    Procurar comanda
-                </label>
-
-                <input type="number" id="busca-comanda" placeholder="Número da comanda" min="1">
+                <div class="caixa-pesquisa">
+                    <label for="busca-comanda">
+                        Procurar comanda
+                    </label>
+                    <input type="number" id="busca-comanda" placeholder="Número da comanda" min="1">
+                </div>
 
                 <button type="button" id="btn-buscar">
                     Buscar
@@ -156,6 +181,7 @@
         </div>
 
         <!-- Modal: nova comanda -->
+        <!-- Modal: nova comanda -->
         <div id="modal-nova" class="modal-overlay">
             <form id="form-nova-comanda" class="modal-conteudo form-editar-comanda">
                 <h2>Nova comanda</h2>
@@ -175,7 +201,7 @@
                     </select>
                 </div>
 
-                <div class="campo-grupo" id="grupo-mesa" hidden>
+                <div class="campo-grupo" id="grupo-mesa-nova" hidden>
                     <label for="mesa-comanda">Número da mesa:</label>
                     <input type="number" id="mesa-comanda" name="mesa" min="1" step="1">
                 </div>

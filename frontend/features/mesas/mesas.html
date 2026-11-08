@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 
 <head>
     <meta charset="UTF-8">
@@ -9,17 +9,11 @@
     <script src="../../assets/js/mesas.js" defer></script>
 
     <style>
-        /* Ajuste estrutural da página de mesas */
         body {
             display: block;
-            /* Remove o centralizador global vertical que quebrava o topo */
             padding-top: 140px;
-            /* Compensa o espaço do cabeçalho fixo */
         }
 
-
-
-        /* Container que junta os filtros e o botão de nova mesa */
         .linha-controles {
             display: flex;
             align-items: center;
@@ -33,15 +27,30 @@
             gap: 1rem;
         }
 
+        .filtros {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
 
+        .input-data-filtro {
+            background-color: #1f1f23;
+            color: #fff;
+            border: 0.1rem solid #555;
+            padding: 0.7rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.95rem;
+            outline: none;
+            cursor: pointer;
+        }
 
         .acoes {
             display: flex;
             align-items: center;
-
+            gap: 0.8rem;
         }
 
-        /* Organização do Grid de Mesas */
         .grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
@@ -63,15 +72,13 @@
             }
         }
 
-
-
-
         .card {
             height: 10rem;
             display: flex;
             justify-content: center;
             flex-direction: column;
             text-align: center;
+            cursor: pointer;
         }
 
         .card h2 {
@@ -82,8 +89,9 @@
             color: black;
         }
 
-        .form-editar {
-            padding: 20%;
+        .card p.info-reserva {
+            font-size: 0.8rem;
+            margin-top: 0.4rem;
         }
     </style>
 </head>
@@ -91,7 +99,6 @@
 <body>
     <header class="app-header">
         <a href="../telaprincipal/inicio.html" class="botao-voltar" title="Voltar">
-            <!-- Ícone de seta em SVG -->
             <svg width="1.2rem" height="1.2rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
                 stroke-linecap="round" stroke-linejoin="round">
                 <path d="M15 18l-6-6 6-6" />
@@ -102,6 +109,9 @@
 
     <div class="linha-controles">
         <div class="filtros">
+            <!-- Filtro de Data -->
+            <input type="date" id="filtro-data" class="input-data-filtro" onchange="filtrarPorData(this.value)">
+
             <button onclick="mudarFiltro('livres', this)">Mesas livres</button>
             <button onclick="mudarFiltro('reservas', this)" class="ativo">Reservas</button>
             <button onclick="mudarFiltro('ocupadas', this)">Mesas ocupadas</button>
@@ -109,14 +119,15 @@
 
         <div class="acoes">
             <button type="button" class="btn-novo" onclick="abrirModalNovo()">+ Nova Mesa</button>
+            <button type="button" class="btn-novo" onclick="abrirModalReserva()">+ Nova Reserva</button>
         </div>
     </div>
 
-    <!-- O ID e a classe grid unificados para evitar conflitos de CSS -->
     <div id="lista-mesas" class="grid"></div>
 
+    <!-- Modal Editar Mesa (Agora alternando apenas entre livre e ocupada) -->
     <div id="modal-editar" class="modal-overlay">
-        <form name="form-editar" method="post" action=" " onsubmit="salvarEdicao(); return false;">
+        <form name="form-editar" method="post" action="" onsubmit="salvarEdicao(); return false;">
             <div class="modal-conteudo">
                 <h2 id="modal-titulo">Editar Mesa</h2>
 
@@ -124,25 +135,24 @@
                     <label for="select-status">Status da Mesa:</label>
                     <select id="select-status" onchange="verificarStatusReserva()">
                         <option value="livres">Mesa livre</option>
-                        <option value="reservas">Reserva</option>
                         <option value="ocupadas">Mesa ocupada</option>
                     </select>
                 </div>
 
                 <div class="campo-grupo" id="grupo-cliente" style="display: none;">
                     <label for="input-cliente">Nome do Cliente:</label>
-                    <input type="text" id="input-cliente" placeholder="Digite o nome do cliente">
+                    <input type="text" id="input-cliente" placeholder="Nome do cliente" readonly>
                 </div>
 
                 <div class="modal-botoes">
-                    <button class="btn-cancelar" onclick="fecharModal()">Cancelar</button>
-                    <button type="submit" class="btn-salvar" onclick="salvarEdicao()">Salvar</button>
+                    <button type="button" class="btn-cancelar" onclick="fecharModal()">Cancelar</button>
+                    <button type="submit" class="btn-salvar">Salvar</button>
                 </div>
             </div>
         </form>
     </div>
 
-    <!-- Modal para CADASTRAR mesas -->
+    <!-- Modal Cadastrar Nova Mesa -->
     <div id="modal-novo" class="modal-overlay">
         <div class="modal-conteudo">
             <form name="form-novo" method="post" action="" onsubmit="salvarNovaMesa(); return false;">
@@ -165,6 +175,49 @@
                 <div class="modal-botoes">
                     <button type="button" class="btn-cancelar" onclick="fecharModalNovo()">Cancelar</button>
                     <button type="submit" class="btn-salvar">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Cadastrar Nova Reserva -->
+    <div id="modal-reserva" class="modal-overlay">
+        <div class="modal-conteudo">
+            <form name="form-reserva" method="post" action="" onsubmit="salvarNovaReserva(); return false;">
+                <h2>Nova Reserva</h2>
+
+                <div class="campo-grupo">
+                    <label for="reserva-mesa">Número da Mesa:</label>
+                    <select id="reserva-mesa" required></select>
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="reserva-responsavel">Nome do Responsável:</label>
+                    <input type="text" id="reserva-responsavel" placeholder="Digite o nome do responsável" required>
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="reserva-data">Data:</label>
+                    <input type="date" id="reserva-data" required>
+                </div>
+
+                <div style="display: flex; gap: 1rem;">
+                    <div class="campo-grupo" style="flex: 1;">
+                        <label for="reserva-entrada">Horário de Entrada:</label>
+                        <input type="time" id="reserva-entrada" required>
+                    </div>
+
+                    <div class="campo-grupo" style="flex: 1;">
+                        <label for="reserva-saida">Previsão de Saída:</label>
+                        <input type="time" id="reserva-saida" required>
+                    </div>
+                </div>
+
+                <p id="msg-erro-reserva" style="color: red; display: none;"></p>
+
+                <div class="modal-botoes">
+                    <button type="button" class="btn-cancelar" onclick="fecharModalReserva()">Cancelar</button>
+                    <button type="submit" class="btn-salvar">Salvar Reserva</button>
                 </div>
             </form>
         </div>

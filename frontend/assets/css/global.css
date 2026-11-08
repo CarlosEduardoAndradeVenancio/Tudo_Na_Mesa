@@ -176,6 +176,20 @@ a {
   filter: brightness(1.1);
 }
 
+.btn-relatorio {
+  gap: 1rem;
+  padding: 0.8rem 1.5rem;
+  border: none;
+  border-radius: 2rem;
+  background-color: #000;
+  border: #f98000;
+  color: #f98000;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
 
 
 
