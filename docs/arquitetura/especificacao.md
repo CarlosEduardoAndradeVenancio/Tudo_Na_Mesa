@@ -96,7 +96,7 @@ erDiagram
 
 | Regra | Como é garantida |
 | --- | --- |
-| **Situação da mesa** (RF10) | Lida da view `vw_situacao_mesas`: *inativa* > *ocupada* > *reservada* (reserva cobrindo o instante atual) > *livre*. Comanda de retirada não ocupa mesa (RF08). Desde o commit `4226a8e`, *ocupada* vem da coluna `mesas.ocupada`, e não mais das comandas abertas; nenhum código grava essa coluna ainda (ver [D5](decisoes-para-revisar.md)). |
+| **Situação da mesa** (RF10) | Calculada pela view `vw_situacao_mesas`: *inativa* > *ocupada* (comanda aberta) > *reservada* (reserva cobrindo o instante atual) > *livre*. Comanda de retirada não ocupa mesa (RF08). |
 | **RN01 / CA04 — ordem das comandas** | `ORDER BY numero da mesa, nome_cliente` na listagem de comandas abertas; comandas de balcão no fim. |
 | **RN02 — várias funções** | Linhas em `funcionario_funcoes`; um login só, permissões somadas. |
 | **RN03 — preço histórico** | `pedido_itens` e `pedido_item_adicionais` copiam o **preço** do cardápio no momento do pedido. O nome vem de `itens_cardapio` por `JOIN`: renomear um item muda o nome nos pedidos antigos. |
@@ -152,7 +152,7 @@ Segue o plano de sprints da documentação; cada etapa entrega algo que já roda
 | --- | --- | --- |
 | 1 | Nova tabela `comandas` (tipo `mesa`/`retirada`, mesa opcional, cliente, status `aberta`/`encerrada`, abertura/encerramento); `pedidos` ganha `id_comanda` e perde `numero_comanda`/`numero_mesa` | HU04/CA04 e HU10: abrir a comanda antes do primeiro pedido, com cliente e status (ADR 0005) |
 | 2 | `pagamentos` aponta para a comanda (1:1); `pedidos` perde `id_pagamento`; `data`+`hora` viram `pago_em` | O pagamento quita e encerra a comanda |
-| 3 | `mesas`: ganha `id_mesa` (o `numero` vira único), `capacidade`, `ativa` e `ocupada`; perde `status_ocupacao` | RF12/HU13; trocar o número da mesa não quebra referências. A situação é lida da view (RF10, ADR 0004); `ocupada` foi acrescentada em `4226a8e` e está em revisão ([D5](decisoes-para-revisar.md)) |
+| 3 | `mesas`: ganha `id_mesa` (o `numero` vira único), `capacidade` e `ativa`; perde `status_ocupacao` | Situação derivada (RF10, ADR 0004); RF12/HU13; trocar o número da mesa não quebra referências |
 | 4 | `reservas`: `data`+`horario_inicio` viram `inicio_em`/`fim_em` (DATETIME); ganha `criado_em`; sem `status` (a desistência exclui a reserva) | RN05 precisa de início e término; reserva que passa da meia-noite |
 | 5 | `reser_mesa` vira `reserva_mesas`, com PK própria (`id_reserva_mesa`), `UNIQUE (id_reserva, id_mesa)` e `ON DELETE CASCADE` | Mesma associação N:N; excluir a reserva remove os vínculos |
 | 6 | Nova `funcionario_funcoes`; `funcionarios` perde `funcao` e `id_gerente` | RN02/CA08: várias funções; ninguém usa o gerente |

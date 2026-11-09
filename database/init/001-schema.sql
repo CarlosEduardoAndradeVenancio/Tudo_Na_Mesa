@@ -77,13 +77,12 @@ CREATE TABLE item_adicionais_permitidos (
 -- ---------------------------------------------------------------
 -- Mesas e reservas
 -- ---------------------------------------------------------------
--- A situação reservada/livre é derivada; só a ocupação é armazenada: ver vw_situacao_mesas.
+-- A situação (livre/ocupada/reservada) NÃO é armazenada: ver vw_situacao_mesas.
 CREATE TABLE mesas (
     id_mesa    INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     numero     SMALLINT UNSIGNED NOT NULL,                   -- número exibido no salão
     capacidade SMALLINT UNSIGNED NOT NULL,
     ativa      BOOLEAN           NOT NULL DEFAULT TRUE,  -- FALSE = fora de uso (RF12); não indica ocupação
-    ocupada    BOOLEAN           NOT NULL DEFAULT FALSE, -- TRUE = em uso (RF03, RF10); não indica reserva
     CONSTRAINT uq_mesas_numero UNIQUE (numero),
     CONSTRAINT ck_mesas_capacidade CHECK (capacidade > 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -146,11 +145,9 @@ CREATE TABLE comandas (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------
--- A ocupação é armazenada em mesas.ocupada e atualizada pelo sistema.
--- A situação exibida combina ativa, ocupada e reservas vigentes.
--- Prioridade: inativa > ocupada > reservada > livre.
+-- Situação das mesas (calculada no momento da consulta — ADR 0004)
+-- Prioridade: inativa > ocupada (comanda aberta) > reservada (reserva cobrindo agora) > livre.
 -- ---------------------------------------------------------------
-
 CREATE VIEW vw_situacao_mesas AS
 SELECT
     m.id_mesa,
@@ -158,7 +155,12 @@ SELECT
     m.capacidade,
     CASE
         WHEN NOT m.ativa THEN 'inativa'
-        WHEN m.ocupada THEN 'ocupada'
+        WHEN EXISTS (
+            SELECT 1
+            FROM comandas c
+            WHERE c.id_mesa = m.id_mesa
+              AND c.status = 'aberta'
+        ) THEN 'ocupada'
         WHEN EXISTS (
             SELECT 1
             FROM reserva_mesas rm

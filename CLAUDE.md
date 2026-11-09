@@ -62,7 +62,7 @@ Multi-page, ES modules, no bundler. Each screen is `frontend/features/<tela>/ind
 
 - PK `id_<entidade>`; FKs reuse the referenced PK name; named constraints `uq_`/`ck_`/`fk_`/`idx_`. Lowercase ENUM values.
 - Nothing is deleted: entities are deactivated (`ativo`/`ativa`) or change `status`. Only exception: a reserva is deleted when the client gives up (no `status`; `ON DELETE CASCADE` on `reserva_mesas`). Comandas are only `aberta`/`encerrada` (no cancelling).
-- Derived values are never stored: mesa situation comes from the view `vw_situacao_mesas` (inativa > ocupada > reservada > livre; but see D5 in `docs/arquitetura/decisoes-para-revisar.md`: the view now reads a stored `mesas.ocupada` that no code writes yet); pedido/comanda totals are computed with `SUM` in SQL (money is `DECIMAL(10,2)`; `float` only for display).
+- Derived values are never stored: mesa situation comes from the view `vw_situacao_mesas` (inativa > ocupada (open comanda) > reservada > livre); pedido/comanda totals are computed with `SUM` in SQL (money is `DECIMAL(10,2)`; `float` only for display).
 - `pedido_itens` / `pedido_item_adicionais` copy the **price** at order time (RN03); the name comes from `itens_cardapio` by `JOIN`. Item-level cancel is the `cancelado` flag. Edits/cancellations write `pedido_historico` with a mandatory `motivo` (enforced by CHECK).
 - Login is by CPF, stored as 11 digits only (`autenticacao_normalizar_cpf` strips formatting).
 - Multi-write operations (payment + closing comanda, reservations, transfer) must use `transacao()`; availability checks (RN05 reservation overlap: `inicio_novo < fim_existente AND fim_novo > inicio_existente`) need `SELECT ... FOR UPDATE` inside the transaction.

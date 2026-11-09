@@ -504,7 +504,7 @@ O schema completo fica em `database/init/001-schema.sql`, comentado. O diagrama 
 | `funcionarios` · `funcionario_funcoes` | Quem usa o sistema e suas funções (várias por pessoa) |
 | `categorias` · `itens_cardapio` | O cardápio: produtos e adicionais, com preço **atual** |
 | `item_adicionais_permitidos` | Quais adicionais combinam com cada produto |
-| `mesas` | Mesas físicas (número, capacidade, ativa, ocupada; ver D5 em [Decisões para revisar](../arquitetura/decisoes-para-revisar.md)) |
+| `mesas` | Mesas físicas (número, capacidade, ativa) |
 | `reservas` · `reserva_mesas` | Reservas, cada uma com uma ou mais mesas |
 | `comandas` | O consumo de um cliente (`mesa` ou `retirada`/balcão), de aberta a encerrada (não há cancelamento) |
 | `pedidos` · `pedido_itens` · `pedido_item_adicionais` | O que foi pedido, com o preço **copiado** (o nome vem do cardápio) |
@@ -532,7 +532,7 @@ Por que dar **nome** às restrições? Para traduzir erros do banco em mensagens
 
 **1. Nada é apagado.** Funcionário, item, categoria e mesa têm `ativo`/`ativa`; comandas e pedidos mudam de `status`. A única exceção é a reserva: na desistência ela é excluída (não tem `status`) e o `ON DELETE CASCADE` remove as linhas de `reserva_mesas`. Apagar quebraria o histórico (o pedido de ontem aponta para o item que você apagaria) e as chaves estrangeiras impedem isso de propósito.
 
-**2. Valores calculados não viram coluna.** Total do pedido, total da comanda e situação da mesa são **calculados na hora** (a situação *ocupada* está em revisão: ver D5 em [Decisões para revisar](../arquitetura/decisoes-para-revisar.md)). Um valor gravado precisaria ser atualizado em todo lugar que o afeta e, um dia, ficaria errado.
+**2. Valores calculados não viram coluna.** Total do pedido, total da comanda e situação da mesa são **calculados na hora**. Um valor gravado precisaria ser atualizado em todo lugar que o afeta e, um dia, ficaria errado.
 
 ```sql
 -- Total de uma comanda: soma dos itens não cancelados de pedidos não cancelados
@@ -555,13 +555,13 @@ Faça contas de dinheiro **no SQL** (`DECIMAL` é exato). No PHP, `0.1 + 0.2` d�
 
 ```sql
 SELECT numero, situacao FROM vw_situacao_mesas ORDER BY numero;
--- 1 ocupada   ← mesas.ocupada = TRUE (ver D5: deveria refletir comanda aberta)
+-- 1 ocupada   ← há comanda aberta
 -- 2 reservada ← há reserva cobrindo agora
 -- 3 livre
 -- 6 inativa
 ```
 
-Prioridade: **inativa > ocupada > reservada > livre**. Enquanto *ocupada* era derivada das comandas abertas, transferir uma comanda (RF13) era só mudar `comandas.id_mesa`. Com a coluna `mesas.ocupada` (commit `4226a8e`), abrir, encerrar e transferir comanda precisariam atualizá-la; a decisão está pendente no D5.
+Prioridade: **inativa > ocupada > reservada > livre**. Transferir uma comanda (RF13) é só mudar `comandas.id_mesa`: a situação das duas mesas se recalcula sozinha.
 
 ### 6.5 Alterando o schema
 

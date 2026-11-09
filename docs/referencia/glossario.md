@@ -43,7 +43,7 @@ Mesa física do salão, identificada por número e capacidade. Pode ser inativad
 _Evitar_: Comanda
 
 **Situação da mesa**:
-Livre, ocupada, reservada ou inativa. É lida da view `vw_situacao_mesas`: *inativa* e *ocupada* vêm das colunas `ativa` e `ocupada` da mesa, *reservada* das reservas vigentes (a coluna `ocupada` está em revisão: ver D5 em [Decisões para revisar](../arquitetura/decisoes-para-revisar.md)).
+Livre, ocupada, reservada ou inativa. É **calculada** pela view `vw_situacao_mesas` a partir das comandas abertas e das reservas vigentes, nunca gravada.
 _Evitar_: Status de ocupação
 
 **Reserva**:

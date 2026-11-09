@@ -12,4 +12,4 @@
 
 **Consequências:** a situação nunca fica desatualizada e a transferência de comanda não precisa "liberar" a mesa antiga. A consulta da situação é um pouco mais cara, mas é irrelevante no volume de uma pizzaria.
 
-**Atualização (2026-11-09):** o commit `4226a8e` acrescentou a coluna `mesas.ocupada`, e a view passou a ler *ocupada* dela, o que contraria esta decisão. Nenhum código grava a coluna ainda. Manter esta ADR (remover a coluna) ou substituí-la por uma nova está pendente no D5 de [Decisões para revisar](../decisoes-para-revisar.md).
+**Atualização (2026-11-09):** o commit `4226a8e` acrescentou a coluna `mesas.ocupada` e fez a view ler *ocupada* dela, mas nenhum código a gravava. A coluna foi removida e a decisão desta ADR foi mantida (D5 em [Decisões para revisar](../decisoes-para-revisar.md)).
