@@ -504,11 +504,11 @@ O schema completo fica em `database/init/001-schema.sql`, comentado. O diagrama 
 | `funcionarios` · `funcionario_funcoes` | Quem usa o sistema e suas funções (várias por pessoa) |
 | `categorias` · `itens_cardapio` | O cardápio: produtos e adicionais, com preço **atual** |
 | `item_adicionais_permitidos` | Quais adicionais combinam com cada produto |
-| `mesas` | Mesas físicas (número, capacidade, ativa) |
+| `mesas` | Mesas físicas (número, capacidade, ativa, ocupada; ver D5 em [Decisões para revisar](../arquitetura/decisoes-para-revisar.md)) |
 | `reservas` · `reserva_mesas` | Reservas, cada uma com uma ou mais mesas |
-| `comandas` | O consumo de um cliente (mesa ou balcão), de aberta a encerrada/cancelada |
-| `pedidos` · `pedido_itens` · `pedido_item_adicionais` | O que foi pedido, com nome e preço **copiados** |
-| `pedido_historico` | Auditoria: edições, cancelamentos (com motivo) e mudanças de status |
+| `comandas` | O consumo de um cliente (`mesa` ou `retirada`/balcão), de aberta a encerrada (não há cancelamento) |
+| `pedidos` · `pedido_itens` · `pedido_item_adicionais` | O que foi pedido, com o preço **copiado** (o nome vem do cardápio) |
+| `pedido_historico` | Auditoria: edições e cancelamentos (com motivo). Mudança de status não entra: só a última fica em `pedidos.id_func_atualiza`/`atualizado_em` |
 | `pagamentos` | O recebimento que encerra a comanda |
 | `vw_situacao_mesas` (view) | Situação de cada mesa calculada na hora |
 
@@ -530,9 +530,9 @@ Por que dar **nome** às restrições? Para traduzir erros do banco em mensagens
 
 ### 6.3 Quatro princípios do modelo
 
-**1. Nada é apagado.** Funcionário, item, categoria e mesa têm `ativo`/`ativa`; comandas, pedidos e reservas mudam de `status`. Apagar quebraria o histórico (o pedido de ontem aponta para o item que você apagaria) e as chaves estrangeiras impedem isso de propósito.
+**1. Nada é apagado.** Funcionário, item, categoria e mesa têm `ativo`/`ativa`; comandas e pedidos mudam de `status`. A única exceção é a reserva: na desistência ela é excluída (não tem `status`) e o `ON DELETE CASCADE` remove as linhas de `reserva_mesas`. Apagar quebraria o histórico (o pedido de ontem aponta para o item que você apagaria) e as chaves estrangeiras impedem isso de propósito.
 
-**2. Valores calculados não viram coluna.** Total do pedido, total da comanda e situação da mesa são **calculados na hora**. Um valor gravado precisaria ser atualizado em todo lugar que o afeta e, um dia, ficaria errado.
+**2. Valores calculados não viram coluna.** Total do pedido, total da comanda e situação da mesa são **calculados na hora** (a situação *ocupada* está em revisão: ver D5 em [Decisões para revisar](../arquitetura/decisoes-para-revisar.md)). Um valor gravado precisaria ser atualizado em todo lugar que o afeta e, um dia, ficaria errado.
 
 ```sql
 -- Total de uma comanda: soma dos itens não cancelados de pedidos não cancelados
@@ -547,21 +547,21 @@ SELECT COALESCE(SUM(pi.quantidade * (pi.preco_unitario + COALESCE(ad.soma, 0))),
 
 Faça contas de dinheiro **no SQL** (`DECIMAL` é exato). No PHP, `0.1 + 0.2` dá `0.30000000000000004`.
 
-**3. O pedido guarda cópias (RN03).** Ao anotar um pedido, `nome_item` e `preco_unitario` são **copiados** do cardápio. Se o preço mudar amanhã, o pedido de hoje continua com o valor certo.
+**3. O pedido guarda o preço (RN03).** Ao anotar um pedido, `preco_unitario` é **copiado** do cardápio (no item e em cada adicional). Se o preço mudar amanhã, o pedido de hoje continua com o valor certo. O **nome** não é copiado: vem de `itens_cardapio` por `JOIN`, então renomear um item muda o nome nos pedidos antigos.
 
-**4. O banco também defende as regras.** Além do PHP, `CHECK`s impedem dados impossíveis, como comanda de balcão com mesa, comanda cancelada sem motivo ou cancelamento de pedido sem justificativa. Se um bug no PHP tentar gravar isso, o banco recusa.
+**4. O banco também defende as regras.** Além do PHP, `CHECK`s impedem dados impossíveis, como comanda de retirada com mesa, comanda encerrada sem quem encerrou, pagamento de valor zero ou edição/cancelamento de pedido sem justificativa. Se um bug no PHP tentar gravar isso, o banco recusa.
 
 ### 6.4 Situação da mesa: a view
 
 ```sql
 SELECT numero, situacao FROM vw_situacao_mesas ORDER BY numero;
--- 1 ocupada   ← há comanda aberta
--- 2 reservada ← há reserva confirmada cobrindo agora
+-- 1 ocupada   ← mesas.ocupada = TRUE (ver D5: deveria refletir comanda aberta)
+-- 2 reservada ← há reserva cobrindo agora
 -- 3 livre
 -- 6 inativa
 ```
 
-Prioridade: **inativa > ocupada > reservada > livre**. Transferir uma comanda (RF13) é só mudar `comandas.id_mesa`: a situação das duas mesas se recalcula sozinha.
+Prioridade: **inativa > ocupada > reservada > livre**. Enquanto *ocupada* era derivada das comandas abertas, transferir uma comanda (RF13) era só mudar `comandas.id_mesa`. Com a coluna `mesas.ocupada` (commit `4226a8e`), abrir, encerrar e transferir comanda precisariam atualizá-la; a decisão está pendente no D5.
 
 ### 6.5 Alterando o schema
 
@@ -1003,7 +1003,7 @@ function reservas_travar_mesas(array $idsMesas): array
     );
 }
 
-/** RN05: números das mesas com reserva confirmada que se sobrepõe ao período. */
+/** RN05: números das mesas com reserva que se sobrepõe ao período (a desistência exclui a reserva). */
 function reservas_mesas_em_conflito(array $idsMesas, string $inicio, string $fim): array
 {
     $linhas = consultar(
@@ -1012,7 +1012,6 @@ function reservas_mesas_em_conflito(array $idsMesas, string $inicio, string $fim
            JOIN reserva_mesas rm ON rm.id_reserva = r.id_reserva
            JOIN mesas m          ON m.id_mesa     = rm.id_mesa
           WHERE rm.id_mesa IN (" . reservas_marcadores($idsMesas) . ")
-            AND r.status = 'confirmada'
             AND ? < r.fim_em      -- começa antes de a outra terminar
             AND ? > r.inicio_em   -- e termina depois de a outra começar
           ORDER BY m.numero",

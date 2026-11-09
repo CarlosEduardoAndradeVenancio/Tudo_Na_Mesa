@@ -5,7 +5,7 @@ Linguagem do sistema interno de gestão da pizzaria Pizzaland. Estas definiçõe
 ## Atendimento
 
 **Comanda**:
-Registro do consumo de uma pessoa, aberto com o nome do cliente antes de qualquer pedido e encerrado quando é paga (ou cancelada). Pode ser de mesa ou de balcão.
+Registro do consumo de uma pessoa, aberto com o nome do cliente antes de qualquer pedido e encerrado quando é paga; não há cancelamento de comanda. Pode ser de mesa ou de balcão (no banco, `tipo = 'retirada'`).
 _Evitar_: Conta, ficha, mesa
 
 **Comanda de balcão**:
@@ -21,7 +21,7 @@ Etapa do pedido: pendente, em preparo, pronto, entregue ou cancelado.
 _Evitar_: Situação do pedido
 
 **Item de pedido**:
-Uma quantidade de um item do cardápio dentro de um pedido, com nome e preço copiados no momento da inclusão (RN03).
+Uma quantidade de um item do cardápio dentro de um pedido, com o preço copiado no momento da inclusão (RN03). O nome é sempre o atual do cardápio.
 _Evitar_: Produto vendido
 
 **Adicional**:
@@ -43,11 +43,11 @@ Mesa física do salão, identificada por número e capacidade. Pode ser inativad
 _Evitar_: Comanda
 
 **Situação da mesa**:
-Livre, ocupada, reservada ou inativa. É **calculada** a partir das comandas abertas e das reservas vigentes, nunca gravada.
+Livre, ocupada, reservada ou inativa. É lida da view `vw_situacao_mesas`: *inativa* e *ocupada* vêm das colunas `ativa` e `ocupada` da mesa, *reservada* das reservas vigentes (a coluna `ocupada` está em revisão: ver D5 em [Decisões para revisar](../arquitetura/decisoes-para-revisar.md)).
 _Evitar_: Status de ocupação
 
 **Reserva**:
-Compromisso de uma ou mais mesas para um cliente, com início, término previsto e quantidade de pessoas. Pode ser cancelada.
+Compromisso de uma ou mais mesas para um cliente, com início, término previsto e quantidade de pessoas. Na desistência, a reserva é excluída (não tem status).
 _Evitar_: Agendamento, ocupação
 
 **Transferência**:

@@ -40,7 +40,7 @@ Toda decisão técnica troca uma coisa por outra: ganhamos simplicidade e pagamo
 | 16 | [Política de segurança (CSP)](#16-csp-rígida--csp-flexível-ou-nenhuma) | Rígida, sem inline | Flexível / nenhuma | 🟢 Fácil |
 | 17 | [Evolução do banco](#17-scripts-de-criação--down--v--migrations) | Scripts de criação + `down -v` | Migrations | 🟡 Médio |
 | 18 | [Valores calculados](#18-calcular-na-hora--gravar-em-colunas) | Calcular na hora | Gravar em colunas | 🟡 Médio |
-| 19 | [Preço no pedido](#19-copiar-nome-e-preço-no-pedido--sempre-consultar-o-cardápio) | Cópia no pedido | Consultar o cardápio | 🔴 Difícil |
+| 19 | [Preço no pedido](#19-copiar-o-preço-no-pedido--sempre-consultar-o-cardápio) | Cópia do preço no pedido | Consultar o cardápio | 🔴 Difícil |
 | 20 | [Exclusão](#20-inativar--apagar) | Inativar / status | `DELETE` | 🟡 Médio |
 | 21 | [Chaves primárias](#21-chave-artificial--chave-natural) | Artificiais (`id_mesa`) | Naturais (`numero`) | 🔴 Difícil |
 | 22 | [Listas fixas](#22-enum--tabela-de-domínio) | `ENUM` | Tabela de domínio | 🟢 Fácil |
@@ -406,18 +406,18 @@ No MariaDB, a mesma garantia exige transação + `SELECT ... FOR UPDATE` no PHP 
 
 ---
 
-### 19. Copiar nome e preço no pedido × sempre consultar o cardápio
+### 19. Copiar o preço no pedido × sempre consultar o cardápio
 
-**Escolhemos:** `pedido_itens` guarda `nome_item` e `preco_unitario` copiados no momento do pedido (RN03).
+**Escolhemos:** `pedido_itens` e `pedido_item_adicionais` guardam o `preco_unitario` copiado no momento do pedido (RN03). O nome **não** é copiado (commit `91e43cd`): vem de `itens_cardapio` por `JOIN`.
 
 | | Copiar (nosso) | Só referenciar o item |
 | --- | --- | --- |
 | Mudar o preço afeta pedidos antigos | ❌ Não | ✅ Sim (errado: contraria a RN03) |
-| Renomear um item muda o histórico | Não | Sim |
+| Renomear um item muda o histórico | Sim (o nome não é copiado) | Sim |
 | Dados duplicados | Sim (intencional) | Não |
 | Alternativa intermediária | — | Tabela de histórico de preços com vigência (complexa) |
 
-Este é um caso em que **duplicar é o correto**: o pedido é um registro do que foi vendido, e não um reflexo do cardápio atual.
+Este é um caso em que **duplicar é o correto**: o pedido é um registro do que foi vendido, e não um reflexo do cardápio atual. Para o nome, o grupo aceitou o reflexo do cardápio atual (D1 em [Decisões para revisar](decisoes-para-revisar.md)); voltar a copiá-lo custa duas colunas e um `down -v`.
 
 ---
 
@@ -470,7 +470,7 @@ O mesmo raciocínio vale para não usar o **CPF** como chave de `funcionarios`.
 
 ### 23. Regras no PHP e no banco × só no PHP
 
-**Escolhemos:** validar no `rules.php` **e** ter `CHECK`/`UNIQUE` no banco (ex.: comanda cancelada exige motivo).
+**Escolhemos:** validar no `rules.php` **e** ter `CHECK`/`UNIQUE` no banco (ex.: edição ou cancelamento de pedido exige motivo em `pedido_historico`).
 
 | | Os dois (nosso) | Só PHP | Só banco |
 | --- | --- | --- | --- |
@@ -565,18 +565,18 @@ Como cada pessoa já tem a **sua** comanda (RN04), a divisão entre clientes já
 
 ### 29. Testes manuais × testes automatizados
 
-**Escolhemos:** por enquanto, validação manual pelos critérios de aceitação (CAs).
+**Escolhemos:** testes das regras puras com `verificar()` em PHP puro (`backend/testes/<modulo>_rules.php`, um arquivo por módulo) e validação manual pelos critérios de aceitação (CAs) para telas, queries e endpoints.
 
-| | Manual (nosso, por enquanto) | `assert` simples nas regras | PHPUnit + testes de API |
+| | Só manual | Script simples nas regras (nosso, junto com o manual) | PHPUnit + testes de API |
 | --- | --- | --- | --- |
 | Custo para começar | Zero | Um script em PHP puro | Composer + configuração |
 | Pega regressões (algo que funcionava e quebrou) | ❌ Só se alguém retestar tudo | ✅ Nas regras | ✅ Em tudo |
 | Combina com "sem bibliotecas" | ✅ | ✅ | ❌ |
 | Bom para | Telas e fluxos | RN05, RN06, cálculos de total | Projetos maiores |
 
-**O preço que pagamos:** a cada sprint, alguém precisa testar de novo o que já funcionava, e na prática isso não acontece.
+**O preço que pagamos:** queries, permissões e telas continuam sem teste automático; a cada sprint alguém precisa retestar esses fluxos à mão. E sem CI ninguém é obrigado a rodar os testes antes do merge.
 
-**Quando rever:** a partir da **sprint 3** (pedidos), quando as regras ficam mais complexas. Como `rules.php` só contém funções puras, um teste simples custa pouco:
+**Quando rever:** ao montar o CI, e se aparecerem bugs de SQL ou de permissão: aí vale um teste de fumaça da API. O formato que usamos (ver `backend/testes/cardapio_rules.php`) é parecido com este exemplo original:
 
 ```php
 // Ilustrativo — testes/reservas.php, usando a função de exemplo do guia (seção 9)
@@ -616,7 +616,7 @@ Em resumo, o que **sabemos** que poderia ser melhor, com a sugestão para cada p
 | --- | --- | --- | --- |
 | Permissões de tela duplicadas (decisão 15) | Baixo | `/autenticacao/me` devolve as telas permitidas | Quando for conveniente |
 | Sem migrations (decisão 17) | Alto **em produção** | Migrations numeradas sobre o `001-schema.sql` | Antes da primeira instalação real |
-| Sem testes automatizados (decisão 29) | Médio | `assert` nas regras + `php -l` no CI | Sprint 3 |
+| Testes só das regras e sem CI (decisão 29) | Médio | Rodar `backend/testes/*.php` e `php -l` no CI; teste de fumaça da API | Próxima sprint |
 | Edição simultânea de pedido (decisão 24) | Médio | Coluna `versao` (trava otimista) | Na HU07 |
 | Pizza meio a meio (decisão 25) | Alto se a pizzaria usar | Decidir com o grupo e modelar sabores | Antes da HU05 |
 | Pagamento com duas formas (decisão 26) | Baixo | Remover o `UNIQUE` + saldo | Se a pizzaria pedir |

@@ -129,7 +129,7 @@ protótipo não tinha imagem própria para ela.
 | Protótipo | Aqui | Motivo |
 | --- | --- | --- |
 | Mesa com status editável | Situação somente leitura | RF10: a situação é calculada pela view `vw_situacao_mesas`. |
-| Comanda com tipo `RETIRADA` | Só `mesa` e `balcao` | Decisão 7 da especificação: um único tipo de balcão. |
+| Comanda com tipos de balcão separados | Só `mesa` e `retirada` | Decisão 7 da especificação: um único tipo para balcão e online (`retirada`). |
 | Campo "Número da comanda" | Número gerado pelo sistema | Decisão 7: o número é o `id_comanda`; evita duplicidade. |
 | Status "Não iniciado/Em andamento/Finalizado" | `pendente/em_preparo/pronto/entregue` | Decisão 9: nomes do RF06. |
 | Dados em `localStorage` | Dados em memória | Evita parecer persistência real e não suja o navegador. |

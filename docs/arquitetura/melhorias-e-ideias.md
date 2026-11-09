@@ -171,7 +171,7 @@ function pedidos_pode_editar(string $status): bool
 }
 ```
 
-O fluxo inteiro fica visível em 7 linhas, e é exatamente o tipo de função que se testa com [Q1](#q1-testes-das-regras-sem-bibliotecas). O mesmo padrão serve para comandas (`aberta → encerrada | cancelada`) e reservas.
+O fluxo inteiro fica visível em 7 linhas, e é exatamente o tipo de função que se testa com [Q1](#q1-testes-das-regras-sem-bibliotecas). O mesmo padrão serve para comandas (`aberta → encerrada`).
 
 ---
 
@@ -223,7 +223,7 @@ O front mostra cada mensagem ao lado do campo (`ErroApi` passaria a guardar `cam
 
 **Esforço** M · **Impacto** ⭐⭐ · **Quando** sprint 4
 
-**Hoje:** só os pedidos têm histórico (`pedido_historico`). Ações como **cancelar comanda**, **mudar preço**, **alterar a senha de um funcionário**, **inativar funcionário** ou **login com falha** não deixam rastro.
+**Hoje:** só os pedidos têm histórico (`pedido_historico`). Ações como **mudar preço**, **alterar a senha de um funcionário**, **inativar funcionário** ou **login com falha** não deixam rastro.
 
 **Proposta (esboço):** uma tabela genérica e um helper no núcleo:
 
@@ -455,6 +455,8 @@ O UC03 FA01 fala em item **esgotado**. Usar `ativo = FALSE` para isso mistura du
 
 **Esforço** P · **Impacto** ⭐⭐⭐ · **Quando** sprint 1 (e um teste a cada regra nova)
 
+> **Situação (2026-11-09): feito, com outro formato.** Cada módulo tem o seu arquivo `backend/testes/<modulo>_rules.php` (autenticacao, cardapio, comandas, cozinha, funcionarios, mesas, pagamentos e pedidos), com a própria função `verificar()` e código de saída 0/1. Não existe o `executar.php` abaixo; rode cada arquivo com `docker compose exec app php /var/www/backend/testes/<arquivo>`. O que segue fica como referência do desenho original.
+
 **Por que agora:** a arquitetura já separa as regras em funções puras (`rules.php`). Testá-las custa pouco e pega o tipo de erro mais caro do projeto: uma regra de negócio que quebra sem ninguém perceber.
 
 **Proposta:** um executor mínimo em `backend/testes/executar.php`, que carrega só os `rules.php` (não precisa de banco nem de servidor):
@@ -561,7 +563,7 @@ jobs:
           done
 
       - name: Testes das regras
-        run: php backend/testes/executar.php
+        run: for f in backend/testes/*.php; do php "$f" || exit 1; done
 
       - name: Subir a aplicação e conferir a API
         run: |
@@ -716,18 +718,19 @@ SELECT forma_pagamento, COUNT(*) AS comandas, SUM(valor_total) AS total
   FROM pagamentos
  WHERE pago_em >= ? AND pago_em < ? + INTERVAL 1 DAY
  GROUP BY forma_pagamento WITH ROLLUP;
--- pix 2 156.00 · cartao 1 93.00 · NULL 3 249.00
+-- pix 2 156.00 · cartao_credito 1 93.00 · NULL 3 249.00
 ```
 
 ```sql
 -- Itens mais vendidos no dia (só comandas encerradas, sem itens/pedidos cancelados)
-SELECT pi.nome_item, SUM(pi.quantidade) AS unidades, SUM(pi.quantidade * pi.preco_unitario) AS faturamento
+SELECT i.nome, SUM(pi.quantidade) AS unidades, SUM(pi.quantidade * pi.preco_unitario) AS faturamento
   FROM pedido_itens pi
+  JOIN itens_cardapio i ON i.id_item = pi.id_item   -- o nome não é copiado no pedido
   JOIN pedidos p  ON p.id_pedido  = pi.id_pedido AND p.status <> 'cancelado'
   JOIN comandas c ON c.id_comanda = p.id_comanda AND c.status = 'encerrada'
  WHERE pi.cancelado = FALSE
    AND c.encerrada_em >= ? AND c.encerrada_em < ? + INTERVAL 1 DAY
- GROUP BY pi.nome_item
+ GROUP BY pi.id_item, i.nome
  ORDER BY unidades DESC
  LIMIT 10;
 ```
