@@ -130,3 +130,10 @@ Os commits `91e43cd` (`refactor(banco): simplifica o schema V2`) e `4226a8e` (`r
 | F9 | Comanda **sem consumo** continua sem saída: o pagamento exige valor > 0 (422) e não existe cancelamento de comanda (D2). | Depende da decisão D2. | Voltar com o cancelamento de comanda. | pendente |
 | F10 | `GET /pagamentos` é só do caixa (e do administrador), igual a `TELAS.pagamentos`. | A HU11 cita "administrador ou caixa". | — | pendente |
 
+
+## Interface — função no cabeçalho
+
+| # | O que foi feito | Por quê | Alternativa | Status |
+| --- | --- | --- | --- | --- |
+| I1 | O cabeçalho mostra a **função** de quem está logado, como texto simples, à esquerda do botão de tema. Com mais de uma função, aparecem todas ("Garçom · Caixa"). Os rótulos das funções passaram para `navegacao.js` (`ROTULOS_FUNCAO`/`rotuloFuncoes`), usados também pela tela de funcionários. | Pedido do usuário. | Mostrar o nome em vez de (ou junto com) a função. | pendente |
+| I2 | Até 800px o título deixa de ser centralizado e entra no fluxo do cabeçalho (antes isso era só até 600px), porque entre 600px e 800px ele cobria a função. Quando falta espaço, o título ("Olá, nome!") tem prioridade: não encolhe abaixo da maior palavra e a função é que termina em reticências (até 600px ela também fica limitada a 6rem). | Não sobrepor título e função; o título é o principal. | Esconder a função quando não couber. | pendente |

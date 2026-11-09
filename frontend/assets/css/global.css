@@ -254,6 +254,13 @@ h1, h2, h3 { font-family: var(--fonte); font-weight: 400; }
   margin-left: auto;
 }
 
+/* Função de quem está logado (layout.js), à esquerda do botão de tema */
+.cabecalho-funcao-texto {
+  color: var(--cor-texto-suave);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 /* Card da grade (protótipos). O painel de conteúdo usa .painel. */
 .card {
   flex: 1 1 12rem;
@@ -580,26 +587,40 @@ dialog { scrollbar-width: none; }
 /* Telas de entrada (landing, login, troca de senha): sem cabeçalho fixo */
 body.tela-cheia { padding-top: 0; }
 
-@media (max-width: 600px) {
-  :root { --altura-cabecalho: 5.5rem; }
-  .app-header { padding: 0 1rem; }
-  /* Sem espaço para centralizar: o título entra no fluxo do flex, ocupa o que
-     sobra ao lado dos botões e quebra em até duas linhas, sem sobrepô-los. */
+/* Sem espaço para centralizar (o título cobriria a função do funcionário):
+   o título entra no fluxo do flex, ocupa o que sobra ao lado dos botões e
+   quebra em até duas linhas, sem sobrepô-los. */
+@media (max-width: 800px) {
   .header-title {
     position: static;
     transform: none;
-    flex: 1;
-    min-width: 0;
+    /* Prioridade do título ("Olá, nome!"): não encolhe abaixo da maior palavra;
+       quem cede espaço é a função do funcionário, que termina em reticências. */
+    flex: 1 0 min-content;
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     overflow: hidden;
-    font-size: 1.25rem;
     line-height: 1.2;
     text-align: left;
     white-space: normal;
   }
-  .cabecalho-acoes { flex: none; }
+  .cabecalho-acoes { flex: 0 1 auto; min-width: 0; }
+  .cabecalho-funcao-texto {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 600px) {
+  :root { --altura-cabecalho: 5.5rem; }
+  .app-header { padding: 0 1rem; }
+  .header-title { font-size: 1.25rem; }
+  .cabecalho-funcao-texto {
+    max-width: 6rem;
+    font-size: 0.85rem;
+  }
   .form-grid { grid-template-columns: 1fr; }
   .grade-mesas { max-width: 100%; }
   .linha-controles { flex-direction: column; align-items: stretch; }

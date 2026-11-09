@@ -22,6 +22,19 @@ export const TELAS = {
   funcionarios: { titulo: 'Funcionários', descricao: 'Cadastro, funções e senhas',         funcoes: ['administrador'],   imagem: '/assets/img/funcionario.png' },
 };
 
+// Nome de cada função para exibição (cabeçalho, cadastro de funcionários).
+export const ROTULOS_FUNCAO = {
+  garcom: 'Garçom',
+  caixa: 'Caixa',
+  cozinha: 'Cozinha',
+  administrador: 'Administrador',
+};
+
+/** Funções do funcionário por extenso, separadas por " · " (ex.: "Garçom · Caixa"). */
+export function rotuloFuncoes(funcoes) {
+  return funcoes.map((funcao) => ROTULOS_FUNCAO[funcao] ?? funcao).join(' · ');
+}
+
 export function caminhoDaTela(chave) {
   return `/features/${chave}/`;
 }

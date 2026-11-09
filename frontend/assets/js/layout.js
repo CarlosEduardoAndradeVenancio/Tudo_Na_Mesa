@@ -5,7 +5,7 @@
 import { api } from '/assets/js/api.js';
 import '/assets/js/barra-modal.js';
 import { exigirLogin } from '/assets/js/guard.js';
-import { PAGINAS, TELAS } from '/assets/js/navegacao.js';
+import { PAGINAS, TELAS, rotuloFuncoes } from '/assets/js/navegacao.js';
 import { criarBotaoTema } from '/assets/js/tema.js';
 import '/assets/js/toast.js';
 
@@ -24,7 +24,7 @@ export async function abrirTela(chave) {
 
 /**
  * Cabeçalho fixo no visual dos protótipos: voltar à esquerda, título central
- * e nome do funcionário + Sair à direita. A tela inicial não mostra o voltar.
+ * e função do funcionário + tema + Sair à direita. A tela inicial não mostra o voltar.
  */
 export function montarCabecalho(usuario, tela, chave = '') {
   const cabecalho = document.getElementById('cabecalho');
@@ -55,6 +55,11 @@ export function montarCabecalho(usuario, tela, chave = '') {
   const acoes = document.createElement('div');
   acoes.className = 'cabecalho-acoes';
 
+  // Função de quem está logado, à esquerda do botão de tema.
+  const funcao = document.createElement('span');
+  funcao.className = 'cabecalho-funcao-texto';
+  funcao.textContent = rotuloFuncoes(usuario.funcoes);
+
   const botaoTema = criarBotaoTema();
 
   const sair = document.createElement('button');
@@ -73,7 +78,7 @@ export function montarCabecalho(usuario, tela, chave = '') {
     location.replace(PAGINAS.login);
   });
 
-  acoes.append(botaoTema, sair);
+  acoes.append(funcao, botaoTema, sair);
   elementos.push(acoes);
 
   cabecalho.replaceChildren(...elementos);

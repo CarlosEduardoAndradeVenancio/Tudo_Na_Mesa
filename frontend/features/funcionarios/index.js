@@ -3,6 +3,7 @@
 
 import { api } from '/assets/js/api.js';
 import { abrirTela } from '/assets/js/layout.js';
+import { rotuloFuncoes } from '/assets/js/navegacao.js';
 import { toast_sucesso, toast_erro } from '/assets/js/toast.js';
 import { adicionarOlhoSenha } from '/features/autenticacao/campo-senha.js';
 
@@ -42,13 +43,6 @@ const campoCpfCadastro = form.querySelector('input[name="cpf"]');
 campoCpfCadastro.addEventListener('input', formatarCpfProgressivo);
 campoCpfCadastro.addEventListener('keydown', bloquearNaoDigito);
 adicionarOlhoSenha(document.getElementById('novo-senha'));
-
-const ROTULOS_FUNCAO = {
-  garcom: 'Garçom',
-  caixa: 'Caixa',
-  cozinha: 'Cozinha',
-  administrador: 'Administrador'
-};
 
 let funcionariosCarregados = [];
 let filtroAtual = 'ativos';
@@ -90,9 +84,7 @@ function mostrarLista(funcionarios, usuarioLogado) {
 
     const funcoes = document.createElement('p');
     funcoes.className = 'card-funcoes';
-    funcoes.textContent = funcionario.funcoes
-      .map((funcao) => ROTULOS_FUNCAO[funcao] ?? funcao)
-      .join(' · ');
+    funcoes.textContent = rotuloFuncoes(funcionario.funcoes);
 
     const selo = document.createElement('span');
     selo.className = `selo ${funcionario.ativo ? 'selo-sucesso' : 'selo-neutro'}`;
