@@ -1,72 +1,42 @@
-/* Tela inicial: grade de cards com ícone, no visual do protótipo. */
+/* Tela inicial: grade de cards com ícone, como na branch frontend (telaprincipal/inicio.html). */
 
-.inicio {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: calc(100vh - var(--altura-cabecalho));
-}
-
-.inicio .grade { width: 100%; }
-
-.atalho {
+/* A grade fica centralizada na vertical e na horizontal. */
+body {
+  margin: 0;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
+  justify-content: center;
   align-items: center;
-  padding: 3rem 1.5rem;
+}
+
+.grid {
+  display: flex;
+  justify-content: center;
+  flex-direction: row;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  max-width: 75rem;
+  width: 100%;
+  margin: 0 auto;
   text-align: center;
 }
 
-/* Os PNGs do protótipo são pretos; o filtro os pinta com --cor-icone (#cf1322).
-   Vale só para as imagens PNG: os ícones de fonte (FA) usam `color`. */
-img.atalho-icone {
+.card {
+  padding-top: 3rem;
+  padding-bottom: 3rem;
+}
+
+.card h2 {
+  padding-top: 1rem;
+}
+
+/* Os PNGs são pretos: o filtro os pinta de laranja (--cor-destaque); no hover voltam ao preto. */
+.card img {
   width: 50%;
-  max-width: 5rem;
-  height: auto;
-  margin-bottom: 0.75rem;
-  filter: brightness(0) saturate(100%) invert(14%) sepia(100%) saturate(3172%) hue-rotate(346deg) brightness(100%) contrast(100%);
+  filter: brightness(0) saturate(100%) invert(54%) sepia(91%) saturate(1437%) hue-rotate(1deg) brightness(102%) contrast(102%);
 }
 
-/* No modo escuro, a referência é o laranja de --cor-icone (#f47216). */
-[data-theme="dark"] img.atalho-icone {
-  filter: brightness(0) saturate(100%) invert(44%) sepia(98%) saturate(1201%) hue-rotate(353deg) brightness(100%) contrast(92%);
-}
-
-i.atalho-icone {
-  width: auto;
-  margin-bottom: 0.75rem;
-  font-size: 3rem;
-  color: var(--cor-icone);
-  filter: none;
-}
-
-.atalho h2 {
-  padding-top: 0.5rem;
-  font-size: 1.5rem;
-}
-
-.atalho p { margin-top: 0.35rem; }
-
-/* No hover, o PNG aprofunda para --cor-icone-escura; os ícones FA usam a
-   própria variável. Filtro não lê variável: mudou a cor, recalcule aqui. */
-a.atalho:hover img.atalho-icone,
-a.atalho:focus-visible img.atalho-icone {
-  filter: brightness(0) saturate(100%) invert(8%) sepia(96%) saturate(5101%) hue-rotate(349deg) brightness(94%) contrast(97%);
-}
-
-[data-theme="dark"] a.atalho:hover img.atalho-icone,
-[data-theme="dark"] a.atalho:focus-visible img.atalho-icone {
-  filter: brightness(0) saturate(100%) invert(37%) sepia(86%) saturate(2314%) hue-rotate(7deg) brightness(95%) contrast(92%);
-}
-
-a.atalho:hover i.atalho-icone,
-a.atalho:focus-visible i.atalho-icone { color: var(--cor-icone-escura); }
-
-/* O calendário das Reservas é o ícone de traço mais fino da grade;
-   um tamanho um pouco maior equilibra a rectângulo visual dos demais. */
-i.fa-calendar-days.atalho-icone { font-size: 5rem; }
-
-@media (max-width: 600px) {
-  .inicio { align-items: flex-start; }
-  .atalho { padding: 2rem 1rem; }
+.card:hover img {
+  filter: brightness(0);
 }

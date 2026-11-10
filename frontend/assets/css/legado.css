@@ -1,0 +1,670 @@
+/* LEGADO: CSS antigo, usado só pelas telas ainda não portadas da branch frontend.
+   Quando todas usarem /assets/css/global.css, apague este arquivo.
+   Estilos base do TudoNaMesa — identidade visual dos protótipos (telas-front).
+   Dois temas: claro (vermelho + branco suave) e escuro (laranja + preto suave),
+   via [data-theme="dark"] em <html>, controlado por assets/js/tema.js.
+   Use as variáveis abaixo em vez de cores soltas.
+   A CSP do Apache bloqueia <style> e style="" — todo estilo mora em arquivo. */
+@import url('/assets/fa/css/all.min.css');
+@import url('/assets/css/toast.css');
+
+@font-face {
+  font-family: 'Questrial';
+  src: url('/assets/fonts/Questrial-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Tema claro: branco suave (nunca #fff) com vermelho vivo nas ações */
+  --cor-fundo: #f5f2ee;            /* Fundo da página */
+  --cor-superficie: #fbf9f6;       /* Cartões, campos e cabeçalho */
+  --cor-superficie-2: #eee9e3;     /* Painéis secundários */
+  --cor-borda: #e0d9d1;            /* Borda sutil */
+  --cor-borda-forte: #c7bdb2;      /* Borda de contraste */
+
+  --cor-texto: #231917;            /* Texto principal */
+  --cor-texto-suave: #655852;      /* Descrições e legendas */
+
+  /* Acento */
+  --cor-destaque: #cf1322;         /* Títulos e links */
+  --cor-primaria: #cf1322;         /* Botões e seleções principais */
+  --cor-primaria-clara: #b80f1d;   /* Hover (no claro escurece, para o texto manter contraste) */
+  --cor-primaria-escura: #9c0c18;  /* Pressionado / ênfase */
+  --cor-sobre-cor: #fbf9f6;        /* Texto sobre botões, toasts e demais fundos saturados */
+
+  --cor-icone: #cf1322;            /* Ícones de atalho (PNG e fonte) */
+  --cor-icone-escura: #9c0c18;
+
+  /* Estados */
+  --cor-sucesso: #077a3b;
+  --cor-sucesso-escura: #066a33;   /* Hover */
+  --cor-alerta: #f59f00;           /* Âmbar vivo: como fundo, pede texto escuro */
+  --cor-alerta-escura: #e08e00;    /* Hover */
+  --cor-sobre-alerta: #231917;     /* Texto sobre o âmbar */
+  --cor-alerta-texto: #a84800;     /* Âmbar como texto: precisa ser mais escuro para ler */
+  --cor-perigo: #c70039;           /* Carmim vivo: não se confunde com o vermelho das ações */
+  --cor-perigo-clara: #a3002f;     /* Hover */
+  --cor-perigo-texto: #c70039;
+  --cor-sobre-perigo: #fbf9f6;     /* Texto sobre o carmim */
+  --cor-erro: #c70039;
+
+  /* Selos do tema claro (no escuro o fundo é transparente) */
+  --cor-selo-sucesso-fundo: #e3f3e9;
+  --cor-selo-sucesso-borda: #a9d9bc;
+  --cor-selo-alerta-fundo: #fbecd9;
+  --cor-selo-alerta-borda: #eccb9f;
+  --cor-selo-info-fundo: #fde5e6;
+  --cor-selo-info-borda: #f3b6ba;
+  --cor-selo-perigo-fundo: #f8e0e7;
+  --cor-selo-perigo-borda: #e5b1c0;
+
+  --cor-veu: rgba(35, 25, 23, 0.6);   /* Fundo atrás dos diálogos */
+  --cor-veu-tom: rgb(35, 25, 23);     /* O mesmo véu, para a faixa da barra da página */
+  --cor-veu-forca: 60%;
+  --cor-sombra: rgba(35, 25, 23, 0.4);
+
+  /* Formas e espaçamento */
+  --raio: 0.8rem;
+  --raio-campo: 1.5rem;
+  --raio-pilula: 999px;
+  --raio-barra: 1rem; /* Border radius para barra de scroll do navegador */
+  --espaco: 1rem;
+  --altura-cabecalho: 8rem;
+
+  /* Tipografia */
+  --fonte: 'Questrial', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+}
+
+/* Tema escuro: preto suave (nunca #000) com laranja vivo nas ações */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --cor-fundo: #151210;            /* Fundo da página */
+  --cor-superficie: #1f1a17;       /* Cartões e cabeçalho */
+  --cor-superficie-2: #2a2420;     /* Campos e painéis secundários */
+  --cor-borda: #3a332d;            /* Borda sutil */
+  --cor-borda-forte: #544a41;      /* Borda de contraste */
+
+  --cor-texto: #f6efe7;
+  --cor-texto-suave: #bfb2a5;
+
+  --cor-destaque: #f47216;
+  --cor-primaria: #f47216;
+  --cor-primaria-clara: #ff8a3d;
+  --cor-primaria-escura: #d95f0a;
+  --cor-sobre-cor: #171210;        /* Sobre laranja, texto escuro: o claro ficaria em cerca de 3:1 */
+
+  --cor-icone: #f47216;
+  --cor-icone-escura: #d95f0a;
+
+  --cor-sucesso: #1fc463;
+  --cor-sucesso-escura: #3fd47d;   /* Hover (no escuro clareia) */
+  --cor-alerta:  #ffb300;           /* Âmbar: não se confunde com o laranja das ações */
+  --cor-alerta-escura: #ffc233;
+  --cor-sobre-alerta: #171210;
+  --cor-alerta-texto: #ffb300;
+  --cor-perigo: #f0352b;
+  --cor-perigo-clara: #f6564d;
+  --cor-perigo-texto: #ff5a50;     /* O vermelho do fundo fica abaixo de 4,5:1 como texto */
+  --cor-sobre-perigo: #171210;
+  --cor-erro: #f0352b;
+
+  --cor-veu: rgba(21, 18, 16, 0.75);
+  --cor-veu-tom: rgb(21, 18, 16);
+  --cor-veu-forca: 75%;
+  --cor-sombra: rgba(21, 18, 16, 0.6);
+}
+
+/* Ajustes pontuais do modo escuro em componentes com cor literal */
+[data-theme="dark"] .app-header {
+  background-color: var(--cor-superficie);
+}
+
+[data-theme="dark"] input,
+[data-theme="dark"] select,
+[data-theme="dark"] textarea {
+  background-color: var(--cor-superficie-2);
+  color: var(--cor-texto);
+}
+
+[data-theme="dark"] input:-webkit-autofill,
+[data-theme="dark"] input:-webkit-autofill:hover,
+[data-theme="dark"] input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px var(--cor-superficie-2) inset;
+  -webkit-text-fill-color: var(--cor-texto);
+  caret-color: var(--cor-texto);
+}
+
+[data-theme="dark"] .btn-secundario {
+  background-color: var(--cor-superficie-2);
+  color: var(--cor-texto);
+}
+
+[data-theme="dark"] .btn-secundario:hover {
+  background-color: var(--cor-borda);
+}
+
+/* No escuro, .btn-secundario tem especificidade maior que .btn-sucesso etc.;
+   quando combinados no markup, a cor do estado precisa vencer. */
+[data-theme="dark"] .btn-secundario.btn-sucesso { background-color: var(--cor-sucesso); color: var(--cor-sobre-cor); }
+[data-theme="dark"] .btn-secundario.btn-sucesso:hover { background-color: var(--cor-sucesso-escura); color: var(--cor-sobre-cor); }
+[data-theme="dark"] .btn-secundario.btn-perigo { background-color: var(--cor-perigo); color: var(--cor-sobre-perigo); }
+[data-theme="dark"] .btn-secundario.btn-perigo:hover { background-color: var(--cor-perigo-clara); color: var(--cor-sobre-perigo); }
+[data-theme="dark"] .btn-secundario.btn-alerta { background-color: var(--cor-alerta); color: var(--cor-sobre-alerta); }
+[data-theme="dark"] .btn-secundario.btn-alerta:hover { background-color: var(--cor-alerta-escura); color: var(--cor-sobre-alerta); }
+
+/* Botão de tema flutuante para telas sem cabeçalho (abertura / login) */
+.botao-tema-flutuante {
+  position: fixed;
+  top: 1.25rem;
+  right: 1.25rem;
+  z-index: 100;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding-top: var(--altura-cabecalho);
+  font-family: var(--fonte);
+  font-size: 1rem;
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  line-height: 1.5;
+}
+
+main {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--espaco) var(--espaco) 2rem;
+}
+
+a { color: var(--cor-destaque); text-decoration: none; }
+
+h1, h2, h3 { font-family: var(--fonte); font-weight: 400; }
+
+/* Foco discreto: só aparece na navegação por teclado (clique com o mouse não mostra)
+   e fica colado ao elemento, sem o anel duplo. */
+:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--cor-destaque) 60%, transparent);
+  outline-offset: 1px;
+}
+
+::selection { background: var(--cor-primaria); color: var(--cor-sobre-cor); }
+
+/* Esconde visualmente, mantém para leitores de tela */
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Cabeçalho fixo comum (montado por assets/js/layout.js) */
+.app-header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 10;
+  height: var(--altura-cabecalho);
+  display: flex;
+  align-items: center;
+  gap: var(--espaco);
+  padding: 0 2rem;
+  background: var(--cor-superficie);
+}
+
+.header-title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  color: var(--cor-destaque);
+  font-size: clamp(1.6rem, 4vw, 2.5rem);
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.botao-voltar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--cor-superficie-2);
+  border: 1px solid var(--cor-borda);
+  color: var(--cor-texto);
+  transition: background 0.15s ease;
+}
+.botao-voltar:hover { background: var(--cor-borda); color: var(--cor-destaque); }
+
+.cabecalho-acoes {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+/* Função de quem está logado (layout.js), à esquerda do botão de tema */
+.cabecalho-funcao-texto {
+  color: var(--cor-texto-suave);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Card da grade (protótipos). O painel de conteúdo usa .painel. */
+.card {
+  flex: 1 1 12rem;
+  max-width: 15rem;
+  margin: 0;
+  padding: 1.5rem;
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  color: var(--cor-texto);
+}
+
+a.card { transition: border-color 0.2s ease, background 0.2s ease; }
+a.card:hover,
+a.card:focus-visible { border-color: var(--cor-destaque); }
+
+.card h2 {
+  margin: 0;
+  color: var(--cor-destaque);
+  font-size: 1.5rem;
+}
+
+.card p {
+  margin: 0.5rem 0 0;
+  color: var(--cor-texto-suave);
+  font-size: 0.9rem;
+}
+
+.painel {
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  padding: 1.5rem;
+  margin-bottom: var(--espaco);
+}
+
+/* Grade de cards */
+.grade {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.5rem;
+  max-width: 75rem;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.grade-mesas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.75rem;
+  max-width: 80%;
+  margin: 0 auto;
+}
+
+/* Filtros + botão de ação */
+.linha-controles {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco);
+  flex-wrap: wrap;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto 2rem;
+  padding: 0 var(--espaco);
+}
+
+.filtros {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 0 auto;
+}
+
+.filtros button {
+  padding: 0.8rem 1.5rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-superficie);
+  color: var(--cor-texto-suave);
+  font: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.filtros button:hover { border-color: var(--cor-borda-forte); color: var(--cor-texto); }
+
+.filtros button.ativo {
+  border-color: var(--cor-primaria);
+  background: var(--cor-primaria);
+  color: var(--cor-sobre-cor);
+  font-weight: 700;
+}
+
+/* Botões */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.3rem;
+  border: 0;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-primaria);
+  color: var(--cor-sobre-cor);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s ease, filter 0.15s ease;
+}
+.btn:hover { background: var(--cor-primaria-clara); }
+.btn:disabled { opacity: 0.6; cursor: wait; }
+
+.btn-novo { white-space: nowrap; }
+
+.btn-secundario {
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  border: 1px solid var(--cor-borda-forte);
+}
+.btn-secundario:hover { background: var(--cor-superficie-2); color: var(--cor-texto); }
+
+.btn-sucesso { background: var(--cor-sucesso); color: var(--cor-sobre-cor); }
+.btn-sucesso:hover { background: var(--cor-sucesso-escura); color: var(--cor-sobre-cor); }
+
+.btn-perigo { background: var(--cor-perigo); color: var(--cor-sobre-perigo); }
+.btn-perigo:hover { background: var(--cor-perigo-clara); color: var(--cor-sobre-perigo); }
+
+.btn-alerta { background: var(--cor-alerta); color: var(--cor-sobre-alerta); }
+.btn-alerta:hover { background: var(--cor-alerta-escura); color: var(--cor-sobre-alerta); }
+
+/* Combinados com .btn-secundario, a borda bege apagaria a cor do estado. */
+.btn-secundario.btn-sucesso,
+.btn-secundario.btn-perigo,
+.btn-secundario.btn-alerta { border-color: transparent; }
+
+/* Botões de estado podem ser combinados com .btn-secundario no markup;
+   nessas combinações, a cor do estado vence (inclusive no hover e no
+   modo escuro — as regras [data-theme="dark"] são declaradas depois
+   para vencerem por igual-especificidade + ordem). */
+
+.btn-redondo {
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border-radius: 50%;
+  flex: none;
+}
+
+/* Formulários */
+label { display: block; margin-bottom: 0.75rem; font-weight: 600; }
+
+input, select, textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--cor-borda-forte);
+  border-radius: var(--raio-campo);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  font: inherit;
+  font-size: 1rem;
+}
+
+input:focus, select:focus, textarea:focus { border-color: var(--cor-destaque); }
+
+/* Nos campos de texto a própria borda laranja já indica o foco. Caixas de seleção
+   mantêm o contorno, porque a borda delas não muda. */
+input:not([type="checkbox"]):not([type="radio"]):focus-visible,
+select:focus-visible,
+textarea:focus-visible { outline: none; }
+
+textarea { border-radius: var(--raio); resize: vertical; }
+
+/* Autofill do navegador não pode trocar o fundo do campo. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px var(--cor-superficie) inset;
+  -webkit-text-fill-color: var(--cor-texto);
+  caret-color: var(--cor-texto);
+}
+
+input[type="checkbox"], input[type="radio"] {
+  width: auto;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--cor-primaria);
+}
+
+.campo-grupo { margin-bottom: 1.25rem; }
+.campo-grupo label { margin-bottom: 0.5rem; color: var(--cor-texto); font-size: 0.9rem; }
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem 1rem;
+}
+
+.form-grid .campo-grupo { margin: 0; }
+.form-grid .largo { grid-column: 1 / -1; }
+
+/* Diálogo (modal) — visual do protótipo sobre o <dialog> nativo */
+dialog {
+  width: min(92vw, 32rem);
+  max-height: 90vh;
+  padding: 2rem;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  overflow-y: auto;
+}
+
+dialog::backdrop { background: var(--cor-veu); }
+
+dialog h2 {
+  margin: 0 0 1.5rem;
+  color: var(--cor-destaque);
+  font-size: 1.8rem;
+  text-align: center;
+}
+
+.modal-botoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.8rem;
+  margin-top: 2rem;
+}
+
+.modal-botoes .btn { flex: 1 1 auto; }
+
+/* Tabelas */
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 0.5rem; text-align: left; border-bottom: 1px solid var(--cor-borda); }
+th { color: var(--cor-destaque); font-weight: 400; }
+
+/* Mensagens e selos */
+.erro { color: var(--cor-perigo-texto); min-height: 1.5em; margin: 0 0 0.75rem; }
+.aviso { color: var(--cor-sucesso); min-height: 1.5em; margin: 0 0 0.75rem; }
+
+.selo {
+  display: inline-block;
+  padding: 0.1rem 0.7rem;
+  border: 1px solid currentColor;
+  border-radius: var(--raio-pilula);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.selo-sucesso { color: var(--cor-sucesso); background-color: var(--cor-selo-sucesso-fundo); border-color: var(--cor-selo-sucesso-borda); }
+.selo-alerta { color: var(--cor-alerta-texto); background-color: var(--cor-selo-alerta-fundo); border-color: var(--cor-selo-alerta-borda); }
+.selo-info { color: var(--cor-destaque); background-color: var(--cor-selo-info-fundo); border-color: var(--cor-selo-info-borda); }
+.selo-perigo { color: var(--cor-perigo-texto); background-color: var(--cor-selo-perigo-fundo); border-color: var(--cor-selo-perigo-borda); }
+.selo-neutro { color: var(--cor-texto-suave); background-color: var(--cor-superficie-2); border-color: var(--cor-borda); }
+
+/* No modo escuro, os selos voltam ao visual com fundo transparente
+   (os fundos acima são pensados para o tema claro). */
+[data-theme="dark"] .selo-sucesso,
+[data-theme="dark"] .selo-alerta,
+[data-theme="dark"] .selo-info,
+[data-theme="dark"] .selo-perigo,
+[data-theme="dark"] .selo-neutro {
+  background-color: transparent;
+  border-color: currentColor;
+}
+
+/* Barra de rolagem na cor de destaque do tema (Chrome, Edge, Brave, Safari).
+   A borda transparente deixa uma folga em volta da pílula. */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner { background: var(--cor-fundo); }
+::-webkit-scrollbar-thumb {
+  background: var(--cor-primaria) padding-box;
+  border: 1px solid transparent;
+  border-radius: var(--raio-barra);
+}
+::-webkit-scrollbar-thumb:hover { background-color: var(--cor-primaria-clara); }
+::-webkit-scrollbar-thumb:active { background-color: var(--cor-primaria-escura); }
+
+/* O ::backdrop do diálogo não cobre a barra da página, e o Chromium não a repinta se
+   só a cor mudar. Com o diálogo aberto a barra sai, e o espaço dela (reservado pelo
+   gutter, para a tela não pular) recebe o véu. Só nas telas com cabeçalho: nas de
+   entrada, o gutter viraria uma faixa ao lado da foto de fundo. */
+:root:has(#cabecalho) { scrollbar-gutter: stable; }
+:root:has(dialog[open]) {
+  overflow: hidden;
+  background: color-mix(in srgb, var(--cor-veu-tom) var(--cor-veu-forca), var(--cor-fundo));
+}
+
+/* Nos diálogos, a barra nativa sai: o CSS não limita a altura dela. O indicador de
+   altura fixa é desenhado por assets/js/barra-modal.js, com o visual da barra da
+   página: 8px de largura, 1px de folga em cada lado da pílula e trilho sem cor. */
+dialog { scrollbar-width: none; }
+
+.barra-modal {
+  position: fixed;
+  width: 8px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.barra-modal-pilula {
+  width: 6px;
+  height: 96px;
+  margin-left: 1px;
+  border-radius: var(--raio-barra);
+  background: var(--cor-primaria);
+}
+.barra-modal-pilula:hover { background: var(--cor-primaria-clara); }
+.barra-modal-pilula:active { background: var(--cor-primaria-escura); }
+
+/* Firefox não tem os seletores acima. As propriedades padrão ficam só aqui porque,
+   no Chrome, usá-las desliga os ::-webkit-scrollbar. */
+@supports not selector(::-webkit-scrollbar) {
+  html { scrollbar-width: thin; scrollbar-color: var(--cor-primaria) var(--cor-fundo); }
+}
+
+/* Telas de entrada (landing, login, troca de senha): sem cabeçalho fixo */
+body.tela-cheia { padding-top: 0; }
+
+/* Sem espaço para centralizar (o título cobriria a função do funcionário):
+   o título entra no fluxo do flex, ocupa o que sobra ao lado dos botões e
+   quebra em até duas linhas, sem sobrepô-los. */
+@media (max-width: 800px) {
+  .header-title {
+    position: static;
+    transform: none;
+    /* Prioridade do título ("Olá, nome!"): não encolhe abaixo da maior palavra;
+       quem cede espaço é a função do funcionário, que termina em reticências. */
+    flex: 1 0 min-content;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    line-height: 1.2;
+    text-align: left;
+    white-space: normal;
+  }
+  .cabecalho-acoes { flex: 0 1 auto; min-width: 0; }
+  .cabecalho-funcao-texto {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 600px) {
+  :root { --altura-cabecalho: 5.5rem; }
+  .app-header { padding: 0 1rem; }
+  .header-title { font-size: 1.25rem; }
+  .cabecalho-funcao-texto {
+    max-width: 6rem;
+    font-size: 0.85rem;
+  }
+  .form-grid { grid-template-columns: 1fr; }
+  .grade-mesas { max-width: 100%; }
+  .linha-controles { flex-direction: column; align-items: stretch; }
+  .linha-controles .filtros { justify-content: center; }
+  .linha-controles .btn-novo { align-self: stretch; }
+  dialog { padding: 1.25rem; }
+  .modal-botoes { flex-direction: column; }
+  .modal-botoes .btn { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* Campo de senha com botão de olho (campo-senha.js): login e cadastro de funcionários. */
+.campo-senha { position: relative; }
+
+.campo-senha input {
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 3rem;
+}
+
+.campo-senha .botao-senha {
+  position: absolute;
+  top: 50%;
+  right: 0.9rem;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: none;
+  border-radius: var(--raio);
+  background: transparent;
+  color: var(--cor-texto-suave);
+  font-size: 1rem;
+  line-height: 1; /* o <i> é inline e herdaria 1.5 do body, desalinhando o glifo */
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.campo-senha .botao-senha:hover { color: var(--cor-destaque); }

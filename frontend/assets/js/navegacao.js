@@ -1,4 +1,4 @@
-// Mapa das telas do sistema: QUEM pode abrir cada uma e qual ícone a representa.
+// Mapa das telas do sistema: QUEM pode abrir cada uma e qual imagem a representa no início.
 // É a mesma regra das rotas da API (backend/src/routes.php); o backend é quem protege de verdade,
 // aqui só evitamos mostrar uma tela que a pessoa não poderia usar.
 
@@ -8,21 +8,21 @@ export const PAGINAS = {
 };
 
 // Chave = pasta em /features/. funcoes vazio = qualquer funcionário logado. O administrador acessa tudo.
+// A ordem é a dos cards da tela inicial (a mesma da branch frontend).
 // menu: false = não aparece na tela inicial (é aberta a partir de outra tela).
-// voltarPara: destino do botão voltar (padrão: início).
-// imagem: ícone em /assets/img; icone: classe do Font Awesome (quando não há imagem).
+// voltarPara: destino do botão voltar (padrão: início). imagem: ícone em /assets/img.
 export const TELAS = {
-  inicio:       { titulo: 'Início',       descricao: '',                                   funcoes: [],                  menu: false, voltar: false },
-  comandas:     { titulo: 'Comandas',     descricao: 'Abrir e acompanhar comandas',        funcoes: ['garcom', 'caixa'], imagem: '/assets/img/order.png' },
-  pedidos:      { titulo: 'Comanda',      descricao: 'Detalhe da comanda e seus pedidos',  funcoes: ['garcom', 'caixa'], menu: false, voltarPara: '/features/comandas/', imagem: '/assets/img/order.png' },
-  mesas:        { titulo: 'Mesas',        descricao: 'Mesas livres, ocupadas e reservadas', funcoes: ['garcom', 'caixa'], imagem: '/assets/img/dining-table.png' },
-  cozinha:      { titulo: 'Cozinha',      descricao: 'Fila de pedidos e status',           funcoes: ['cozinha'],         imagem: '/assets/img/chef.png' },
-  pagamentos:   { titulo: 'Pagamentos',   descricao: 'Fechar comandas e histórico',        funcoes: ['caixa'],           imagem: '/assets/img/save-money.png' },
-  cardapio:     { titulo: 'Cardápio',     descricao: 'Itens, preços e categorias',         funcoes: [],                  imagem: '/assets/img/menu.png' },
-  funcionarios: { titulo: 'Funcionários', descricao: 'Cadastro, funções e senhas',         funcoes: ['administrador'],   imagem: '/assets/img/funcionario.png' },
+  inicio:       { titulo: 'Início',       funcoes: [],                  menu: false, voltar: false },
+  mesas:        { titulo: 'Mesas',        funcoes: ['garcom', 'caixa'], imagem: '/assets/img/dining-table.png' },
+  comandas:     { titulo: 'Comandas',     funcoes: ['garcom', 'caixa'], imagem: '/assets/img/order.png' },
+  pedidos:      { titulo: 'Comanda',      funcoes: ['garcom', 'caixa'], menu: false, voltarPara: '/features/comandas/' },
+  funcionarios: { titulo: 'Funcionários', funcoes: ['administrador'],   imagem: '/assets/img/funcionario.png' },
+  cozinha:      { titulo: 'Cozinha',      funcoes: ['cozinha'],         imagem: '/assets/img/chef.png' },
+  pagamentos:   { titulo: 'Pagamentos',   funcoes: ['caixa'],           imagem: '/assets/img/save-money.png' },
+  cardapio:     { titulo: 'Cardápio',     funcoes: [],                  imagem: '/assets/img/menu.png' },
 };
 
-// Nome de cada função para exibição (cabeçalho, cadastro de funcionários).
+// Nome de cada função para exibição (cadastro de funcionários).
 export const ROTULOS_FUNCAO = {
   garcom: 'Garçom',
   caixa: 'Caixa',

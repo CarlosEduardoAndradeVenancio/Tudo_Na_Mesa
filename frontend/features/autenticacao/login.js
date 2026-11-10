@@ -1,43 +1,19 @@
-// Tela de login (HU01 / UC01): CPF e senha.
+// Tela de login (HU01 / UC01): CPF e senha. O backend aceita o CPF com ou sem pontuação.
 import { api } from '/assets/js/api.js';
 import { PAGINAS } from '/assets/js/navegacao.js';
-import { toast_erro } from '/assets/js/toast.js';
-import { adicionarOlhoSenha } from '/features/autenticacao/campo-senha.js';
-import { criarBotaoTema } from '/assets/js/tema.js';
 
-// Adiciona botão de alternar tema no canto superior
-const botaoTema = criarBotaoTema();
-botaoTema.classList.add('botao-tema-flutuante');
-document.body.append(botaoTema);
-
-
-function formatarCpfProgressivo(evento) {
-  const input = evento.target;
-  const valor = input.value.replace(/\D/g, '');
-  let formatado = '';
-  for (let i = 0; i < valor.length && i < 11; i++) {
-    if (i === 3 || i === 6) formatado += '.';
-    if (i === 9) formatado += '-';
-    formatado += valor[i];
-  }
-  input.value = formatado;
-}
-
-function bloquearNaoDigito(evento) {
-  if (evento.key && evento.key.length === 1 && !/[0-9]/.test(evento.key) &&
-      !evento.ctrlKey && !evento.metaKey && !evento.altKey) {
-    evento.preventDefault();
-  }
-}
 const form = document.getElementById('form-login');
-    const campoCpf = form.querySelector('input[name="cpf"]');
-    campoCpf.addEventListener('input', formatarCpfProgressivo);
-    campoCpf.addEventListener('keydown', bloquearNaoDigito);
 const botao = form.querySelector('button');
-adicionarOlhoSenha(form.querySelector('input[name="senha"]'));
+const msgErro = document.getElementById('msg-erro');
+
+function mostrarErro(texto) {
+  msgErro.textContent = texto;
+  msgErro.hidden = !texto;
+}
 
 form.addEventListener('submit', async (evento) => {
   evento.preventDefault();
+  mostrarErro('');
   botao.disabled = true;
 
   const dados = new FormData(form);
@@ -48,7 +24,7 @@ form.addEventListener('submit', async (evento) => {
     });
     location.replace(PAGINAS.inicio);
   } catch (e) {
-    toast_erro(e.message);
+    mostrarErro(e.message);
     botao.disabled = false;
   }
 });

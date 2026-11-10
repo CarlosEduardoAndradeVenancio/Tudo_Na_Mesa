@@ -135,5 +135,17 @@ Os commits `91e43cd` (`refactor(banco): simplifica o schema V2`) e `4226a8e` (`r
 
 | # | O que foi feito | Por quê | Alternativa | Status |
 | --- | --- | --- | --- | --- |
-| I1 | O cabeçalho mostra a **função** de quem está logado, como texto simples, à esquerda do botão de tema. Com mais de uma função, aparecem todas ("Garçom · Caixa"). Os rótulos das funções passaram para `navegacao.js` (`ROTULOS_FUNCAO`/`rotuloFuncoes`), usados também pela tela de funcionários. | Pedido do usuário. | Mostrar o nome em vez de (ou junto com) a função. | pendente |
-| I2 | Até 800px o título deixa de ser centralizado e entra no fluxo do cabeçalho (antes isso era só até 600px), porque entre 600px e 800px ele cobria a função. Quando falta espaço, o título ("Olá, nome!") tem prioridade: não encolhe abaixo da maior palavra e a função é que termina em reticências (até 600px ela também fica limitada a 6rem). | Não sobrepor título e função; o título é o principal. | Esconder a função quando não couber. | pendente |
+| I1 | O cabeçalho mostra a **função** de quem está logado, como texto simples, à esquerda do botão de tema. Com mais de uma função, aparecem todas ("Garçom · Caixa"). Os rótulos das funções passaram para `navegacao.js` (`ROTULOS_FUNCAO`/`rotuloFuncoes`), usados também pela tela de funcionários. | Pedido do usuário. | Mostrar o nome em vez de (ou junto com) a função. | substituída por J2 |
+| I2 | Até 800px o título deixa de ser centralizado e entra no fluxo do cabeçalho (antes isso era só até 600px), porque entre 600px e 800px ele cobria a função. Quando falta espaço, o título ("Olá, nome!") tem prioridade: não encolhe abaixo da maior palavra e a função é que termina em reticências (até 600px ela também fica limitada a 6rem). | Não sobrepor título e função; o título é o principal. | Esconder a função quando não couber. | substituída por J2 |
+
+## Interface — telas portadas da branch `frontend` (branch `dev-frontend`)
+
+Cada tela passa a ficar igual à da branch `frontend`, adaptada às regras do projeto e sem nada a mais.
+
+| # | O que foi feito | Por quê | Alternativa | Status |
+| --- | --- | --- | --- | --- |
+| J1 | O CSS antigo virou `assets/css/legado.css` e só as telas **ainda não portadas** o usam; o `global.css` novo é o da branch `frontend` com as cores em variáveis. `layout.js` ainda importa `toast.js` e `barra-modal.js` só por causa delas. Quando todas forem portadas, apagar `legado.css` (e o que só ele usa). | Portar uma tela por vez sem quebrar as outras. | Trocar o CSS de uma vez e conviver com telas quebradas. | pendente |
+| J2 | O cabeçalho ficou igual ao do protótipo: só voltar (seta SVG) e título. Saíram a função do funcionário, o botão de tema e o **Sair**, então **não há como deslogar pela interface** (a rota `POST /autenticacao/logout` continua). | Decisão do usuário ("igual ao protótipo"). | Manter só o Sair. | pendente |
+| J3 | Tema claro removido (`tema.js` apagado): tudo é escuro, como no protótipo. | O protótipo só tem o tema escuro. | — | pendente |
+| J4 | Login: sem máscara de CPF, sem botão de olho na senha e sem toast; o erro da API aparece num `<p class="msg-erro">` vermelho acima do Enviar (o mesmo padrão dos modais do protótipo). O form tem `method="post"` como no protótipo, para a senha nunca ir na URL se o envio acontecer antes do JS carregar. | O protótipo não tem esses extras; algum aviso de erro é necessário. | — | pendente |
+| J5 | Início: cards só com ícone e título, na ordem do protótipo (Mesas, Comandas, Funcionários, Cozinha, Pagamentos, Cardápio); o campo `descricao` saiu de `TELAS`. O filtro por função continua: cada um vê só as telas que pode abrir (CA01), ao contrário do protótipo, que mostra todas. | Regra de acesso do sistema. | — | pendente |

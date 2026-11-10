@@ -427,7 +427,7 @@ O menu da tela inicial é montado a partir desse objeto: cada funcionário vê s
 | `api.js` | `api(caminho, { metodo, corpo })`. Única forma de chamar o backend. Erros viram `ErroApi` (`.message`, `.status`, `.codigo`). 401 → vai para o login |
 | `navegacao.js` | `TELAS` (quem abre cada tela), `PAGINAS` (login, início...), `podeAcessar()`, `redirecionar()` |
 | `guard.js` | `exigirLogin(funcoes)`: confere login e função via `/autenticacao/me` |
-| `layout.js` | `abrirTela('chave')`: guard + título da aba + cabeçalho com nome e botão Sair |
+| `layout.js` | `abrirTela('chave')`: guard + título da aba + cabeçalho (voltar e título) |
 | `polling.js` | `iniciarPolling(funcao, 3000)`: repete a função a cada 3 s, pausa com a aba escondida |
 
 Por que `redirecionar()` devolve uma promessa que nunca termina? `location.replace()` **não para** o JavaScript: sem isso, a tela continuaria carregando dados por alguns milissegundos antes de trocar de página.
