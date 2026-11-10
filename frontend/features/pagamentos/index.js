@@ -1,106 +1,232 @@
-// Tela: pagamentos — lista dos pagamentos de um dia (padrão: hoje) e o total recebido.
-// HU08: o recebimento em si é feito no detalhe da comanda ("Fechar conta"); o "Adicionar novo
-// pagamento" leva às comandas abertas. O olho abre a comanda paga com seus pedidos.
-// A fazer: HU11 (histórico com filtros e comandas encerradas).
-
+// Tela de pagamentos (HU08): lista dos pagamentos de hoje, "Adicionar novo pagamento" (fecha a conta
+// de uma comanda aberta) e detalhes de cada pagamento com os pedidos da comanda.
+// Pagar grava o pagamento e encerra a comanda na mesma transação (POST /comandas/{id}/pagamento).
+// A data é a do momento do pagamento (o sistema grava) e o valor é o total da comanda: os dois
+// campos ficam só para leitura. O backend recusa (409) se o total mudou desde que a tela o leu.
 import { api } from '/assets/js/api.js';
 import { abrirTela } from '/assets/js/layout.js';
-import { toast_erro } from '/assets/js/toast.js';
+import { formatarData, formatarValor, nomeComanda, NOMES_FORMAS, textoAtendimento } from '/features/pagamentos/comum.js';
 
-await abrirTela('pagamentos'); // quem pode abrir: assets/js/navegacao.js
+await abrirTela('pagamentos');
 
-const campoData = document.getElementById('data');
-const lista = document.getElementById('lista-pagamentos');
+const listaPagamentos = document.getElementById('lista-pagamentos');
+const modeloLinhaPagamento = document.getElementById('modelo-linha-pagamento');
+const modalPagamento = document.getElementById('modal-pagamento');
+const formPagamento = document.getElementById('form-pagamento');
+const detalhesPagamento = document.getElementById('detalhes-pagamento');
+const botaoSalvarPagamento = document.getElementById('btn-salvar-pagamento');
+const tituloModalPagamento = document.getElementById('modal-titulo');
+const selectComanda = document.getElementById('comanda-pagamento');
+const inputData = document.getElementById('data-pagamento');
+const inputValor = document.getElementById('valor-pagamento');
+const mensagem = document.getElementById('mensagem-pagamento');
 
-const formatoReal = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
-const doisDigitos = (n) => String(n).padStart(2, '0');
-const tresDigitos = (n) => String(n).padStart(3, '0');
-
-const NOMES_FORMAS = {
-  dinheiro: 'Dinheiro',
-  pix: 'PIX',
-  cartao_credito: 'Cartão de crédito',
-  cartao_debito: 'Cartão de débito',
-};
+let pagamentos = [];
+let comandasDisponiveis = []; // comandas abertas com consumo: { id_comanda, ..., total }
 
 function hoje() {
   const agora = new Date();
-  return `${agora.getFullYear()}-${doisDigitos(agora.getMonth() + 1)}-${doisDigitos(agora.getDate())}`;
+  const dois = (n) => String(n).padStart(2, '0');
+  return `${agora.getFullYear()}-${dois(agora.getMonth() + 1)}-${dois(agora.getDate())}`;
 }
 
-function celula(texto, rotulo, classe = '') {
-  const td = document.createElement('td');
-  td.textContent = texto;
-  if (rotulo) td.dataset.label = rotulo;
-  if (classe) td.className = classe;
-  return td;
-}
+// ---------- Lista ----------
 
-function criarLinha(pagamento) {
-  const tr = document.createElement('tr');
-  tr.className = 'pagamento';
+function renderizarPagamentos() {
+  listaPagamentos.replaceChildren();
 
-  const pagoEm = new Date(pagamento.pago_em);
-  const atendimento = pagamento.tipo === 'mesa'
-    ? `Mesa ${tresDigitos(pagamento.numero_mesa)} · ${pagamento.nome_cliente}`
-    : `Balcão · ${pagamento.nome_cliente}`;
+  if (pagamentos.length === 0) {
+    const linhaVazia = document.createElement('tr');
+    const celulaVazia = document.createElement('td');
+    celulaVazia.className = 'pagamentos-vazios';
+    celulaVazia.colSpan = 5;
+    celulaVazia.textContent = 'Nenhum pagamento cadastrado.';
+    linhaVazia.append(celulaVazia);
+    listaPagamentos.append(linhaVazia);
+    return;
+  }
 
-  const ver = document.createElement('td');
-  ver.className = 'ver';
-  const link = document.createElement('a');
-  link.href = `/features/pedidos/?comanda=${pagamento.id_comanda}`;
-  link.title = `Ver a comanda ${tresDigitos(pagamento.id_comanda)}`;
-  link.setAttribute('aria-label', link.title);
-  const olho = document.createElement('i');
-  olho.className = 'fas fa-eye';
-  olho.setAttribute('aria-hidden', 'true');
-  link.append(olho);
-  ver.append(link);
+  for (const pagamento of pagamentos) {
+    const linha = modeloLinhaPagamento.content.firstElementChild.cloneNode(true);
+    linha.querySelector('.pagamento-id').textContent = nomeComanda(pagamento.id_comanda);
+    linha.querySelector('.pagamento-data').textContent = formatarData(pagamento.pago_em);
+    linha.querySelector('.pagamento-valor').textContent = formatarValor(pagamento.valor_total);
+    linha.querySelector('.pagamento-forma').textContent = NOMES_FORMAS[pagamento.forma_pagamento];
 
-  tr.append(
-    celula(`Comanda ${tresDigitos(pagamento.id_comanda)}`, ''),
-    celula(atendimento, 'Atendimento'),
-    celula(`${doisDigitos(pagoEm.getHours())}:${doisDigitos(pagoEm.getMinutes())}`, 'Hora'),
-    celula(NOMES_FORMAS[pagamento.forma_pagamento] ?? pagamento.forma_pagamento, 'Forma'),
-    celula(formatoReal.format(pagamento.valor_total), 'Valor', 'valor'),
-    celula(pagamento.recebido_por, 'Recebido por'),
-    ver,
-  );
-  return tr;
-}
+    const botaoVisualizar = linha.querySelector('.pagamento-visualizar');
+    botaoVisualizar.setAttribute('aria-label', `Ver detalhes do pagamento ${pagamento.id_pagamento}`);
+    botaoVisualizar.addEventListener('click', () => abrirDetalhesPagamento(pagamento));
 
-function linhaDeAviso(texto) {
-  const tr = document.createElement('tr');
-  const td = document.createElement('td');
-  td.colSpan = 7;
-  td.className = 'lista-vazia';
-  td.textContent = texto;
-  tr.append(td);
-  return tr;
-}
-
-async function carregar() {
-  lista.replaceChildren(linhaDeAviso('Carregando pagamentos…'));
-  try {
-    const dados = await api(`/pagamentos?data=${encodeURIComponent(campoData.value)}`);
-    document.getElementById('total-dia').textContent = formatoReal.format(dados.total);
-    const quantidade = dados.pagamentos.length;
-    document.getElementById('quantidade-dia').textContent =
-      quantidade === 1 ? '(1 pagamento)' : `(${quantidade} pagamentos)`;
-
-    lista.replaceChildren(...(quantidade === 0
-      ? [linhaDeAviso('Nenhum pagamento neste dia.')]
-      : dados.pagamentos.map(criarLinha)));
-  } catch (e) {
-    lista.replaceChildren(linhaDeAviso(`Não foi possível carregar os pagamentos: ${e.message}`));
-    toast_erro(e.message);
+    listaPagamentos.append(linha);
   }
 }
 
-campoData.value = hoje();
-campoData.max = hoje();
-campoData.addEventListener('change', () => {
-  if (campoData.value) carregar();
+async function carregarPagamentos() {
+  ({ pagamentos } = await api('/pagamentos'));
+  renderizarPagamentos();
+}
+
+// ---------- Modal: adicionar pagamento ----------
+
+/** Comandas abertas com o total de cada uma; comanda sem consumo não pode ser paga e fica de fora. */
+async function carregarComandasDisponiveis() {
+  const { comandas } = await api('/comandas');
+  const totais = await Promise.all(comandas.map((c) => api(`/comandas/${c.id_comanda}/pedidos`)));
+  comandasDisponiveis = comandas
+    .map((comanda, i) => ({ ...comanda, total: totais[i].total }))
+    .filter((comanda) => comanda.total > 0);
+}
+
+function popularSelectComandas() {
+  const primeira = document.createElement('option');
+  primeira.value = '';
+  primeira.textContent = 'Selecione uma comanda';
+  selectComanda.replaceChildren(primeira);
+
+  for (const comanda of comandasDisponiveis) {
+    const option = document.createElement('option');
+    option.value = String(comanda.id_comanda);
+    option.textContent = `${nomeComanda(comanda.id_comanda)} - ${textoAtendimento(comanda)} - `
+      + `${comanda.nome_cliente} (${formatarValor(comanda.total)})`;
+    selectComanda.append(option);
+  }
+}
+
+// Atualiza o valor automaticamente quando uma comanda é selecionada
+selectComanda.addEventListener('change', () => {
+  const comanda = comandasDisponiveis.find((c) => String(c.id_comanda) === selectComanda.value);
+  inputValor.value = comanda ? comanda.total.toFixed(2) : '';
 });
 
-await carregar();
+async function abrirModalPagamento() {
+  tituloModalPagamento.textContent = 'Adicionar pagamento';
+  detalhesPagamento.hidden = true;
+  formPagamento.hidden = false;
+  botaoSalvarPagamento.hidden = false;
+  formPagamento.reset();
+  inputData.value = hoje();
+  mensagem.textContent = '';
+  modalPagamento.classList.add('aberto');
+  modalPagamento.setAttribute('aria-hidden', 'false');
+
+  try {
+    await carregarComandasDisponiveis();
+  } catch (e) {
+    mensagem.textContent = e.message;
+  }
+  popularSelectComandas();
+  selectComanda.focus();
+}
+
+formPagamento.addEventListener('submit', async (evento) => {
+  evento.preventDefault();
+  if (!formPagamento.reportValidity()) return;
+
+  const comanda = comandasDisponiveis.find((c) => String(c.id_comanda) === selectComanda.value);
+  if (!comanda) return;
+
+  botaoSalvarPagamento.disabled = true;
+  try {
+    await api(`/comandas/${comanda.id_comanda}/pagamento`, {
+      metodo: 'POST',
+      corpo: { forma_pagamento: new FormData(formPagamento).get('forma'), valor_total: comanda.total },
+    });
+  } catch (e) {
+    mensagem.textContent = e.message;
+    return;
+  } finally {
+    botaoSalvarPagamento.disabled = false;
+  }
+
+  fecharModalPagamento();
+  await carregarPagamentos();
+});
+
+// ---------- Modal: detalhes ----------
+
+/** "2x Calabresa + Borda de catupiry — R$ 112,00" (itens cancelados não entram). */
+function textoItem(item) {
+  const adicionais = item.adicionais.length > 0 ? ` + ${item.adicionais.map((a) => a.nome).join(', ')}` : '';
+  return `${item.quantidade}x ${item.nome}${adicionais} — ${formatarValor(item.total)}`;
+}
+
+async function abrirDetalhesPagamento(pagamento) {
+  tituloModalPagamento.textContent = `Pagamento ${pagamento.id_pagamento}`;
+  formPagamento.hidden = true;
+  botaoSalvarPagamento.hidden = true;
+  detalhesPagamento.hidden = false;
+  detalhesPagamento.replaceChildren();
+
+  const dadosDetalhes = [
+    ['Comanda', nomeComanda(pagamento.id_comanda)],
+    ['Data', formatarData(pagamento.pago_em)],
+    ['Valor', formatarValor(pagamento.valor_total)],
+    ['Forma de pagamento', NOMES_FORMAS[pagamento.forma_pagamento]],
+  ];
+
+  for (const [rotulo, valor] of dadosDetalhes) {
+    const paragrafo = document.createElement('p');
+    const destaque = document.createElement('strong');
+    destaque.textContent = `${rotulo}: `;
+    paragrafo.append(destaque, document.createTextNode(valor));
+    detalhesPagamento.append(paragrafo);
+  }
+
+  const tituloPedidos = document.createElement('h3');
+  tituloPedidos.textContent = 'Histórico de Pedidos da Comanda';
+  tituloPedidos.className = 'titulo-pedidos-comanda';
+
+  const listaPedidos = document.createElement('ul');
+  listaPedidos.className = 'lista-pedidos-comanda';
+  detalhesPagamento.append(tituloPedidos, listaPedidos);
+
+  modalPagamento.classList.add('aberto');
+  modalPagamento.setAttribute('aria-hidden', 'false');
+  document.getElementById('btn-fechar-pagamento').focus();
+
+  let itens = [];
+  try {
+    const { pedidos } = await api(`/comandas/${pagamento.id_comanda}/pedidos`);
+    itens = pedidos.flatMap((pedido) => pedido.itens).filter((item) => !item.cancelado);
+  } catch (e) {
+    const erro = document.createElement('li');
+    erro.textContent = e.message;
+    listaPedidos.append(erro);
+    return;
+  }
+
+  if (itens.length === 0) {
+    const itemLista = document.createElement('li');
+    itemLista.textContent = 'Nenhum pedido registrado nesta comanda.';
+    listaPedidos.append(itemLista);
+    return;
+  }
+
+  for (const item of itens) {
+    const itemLista = document.createElement('li');
+    itemLista.textContent = textoItem(item);
+    listaPedidos.append(itemLista);
+  }
+}
+
+// ---------- Fechar ----------
+
+function fecharModalPagamento() {
+  modalPagamento.classList.remove('aberto');
+  modalPagamento.setAttribute('aria-hidden', 'true');
+}
+
+document.getElementById('btn-adicionar-pagamento').addEventListener('click', abrirModalPagamento);
+document.getElementById('btn-fechar-pagamento').addEventListener('click', fecharModalPagamento);
+
+modalPagamento.addEventListener('click', (evento) => {
+  if (evento.target === modalPagamento) fecharModalPagamento();
+});
+
+document.addEventListener('keydown', (evento) => {
+  if (evento.key === 'Escape' && modalPagamento.classList.contains('aberto')) {
+    fecharModalPagamento();
+  }
+});
+
+await carregarPagamentos();

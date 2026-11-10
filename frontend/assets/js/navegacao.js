@@ -7,7 +7,7 @@ export const PAGINAS = {
   inicio: '/features/inicio/',
 };
 
-// Chave = pasta em /features/. funcoes vazio = qualquer funcionário logado. O administrador acessa tudo.
+// Chave = pasta em /features/ (telas secundárias, como o relatório, usam um nome próprio). funcoes vazio = qualquer funcionário logado. O administrador acessa tudo.
 // A ordem é a dos cards da tela inicial (a mesma da branch frontend).
 // menu: false = não aparece na tela inicial (é aberta a partir de outra tela).
 // voltarPara: destino do botão voltar (padrão: início). imagem: ícone em /assets/img.
@@ -19,6 +19,7 @@ export const TELAS = {
   funcionarios: { titulo: 'Funcionários', funcoes: ['administrador'],   imagem: '/assets/img/funcionario.png' },
   cozinha:      { titulo: 'Cozinha',      funcoes: ['cozinha'],         imagem: '/assets/img/chef.png' },
   pagamentos:   { titulo: 'Pagamentos',   funcoes: ['caixa'],           imagem: '/assets/img/save-money.png' },
+  'relatorio-pagamentos': { titulo: 'Relatório de Pagamentos', funcoes: ['caixa'], menu: false, voltarPara: '/features/pagamentos/' },
   cardapio:     { titulo: 'Cardápio',     funcoes: [],                  imagem: '/assets/img/menu.png' },
 };
 

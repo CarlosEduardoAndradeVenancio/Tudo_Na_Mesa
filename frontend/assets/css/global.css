@@ -33,6 +33,9 @@
   --cor-destaque-claro: #ff9a1f;                /* Hover dos botões laranja da cozinha */
   --cor-cinza-claro: #707070;                   /* Hover dos botões cinza (#555) */
   --cor-texto-tabela: #dedede;                  /* Texto das tabelas */
+  --cor-linha-tabela: #252525;                  /* Linha entre as linhas das tabelas */
+  --cor-linha-relatorio: #333;                  /* Linhas das tabelas dos relatórios */
+  --cor-destaque-hover-icone: #ffad42;          /* Hover de ícones laranja (olho dos pagamentos) */
   --cor-botao: #d75b23;         /* .botao (abertura) */
   --cor-sobre-botao: #fff;
 
