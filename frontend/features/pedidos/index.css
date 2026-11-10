@@ -22,8 +22,14 @@
 .app-header .header-title {
   position: static;
   transform: none;
+  max-width: none;
   font-size: 2.2rem;
   line-height: 1.2;
+}
+
+/* O título e o subtítulo não passam por baixo do botão voltar. */
+.header-title-container {
+  max-width: calc(100% - 9rem);
 }
 
 .subtitulo-topo {
@@ -355,6 +361,42 @@ input.item-obs {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+@media (max-width: 600px) {
+  .app-header .header-title {
+    font-size: 1.6rem;
+  }
+
+  .subtitulo-topo {
+    white-space: normal;
+  }
+
+  .conteudo-detalhes {
+    padding: 9rem 1rem 2rem;
+  }
+
+  .tabela-pedidos th,
+  .tabela-pedidos td {
+    padding: 0.8rem 0.6rem;
+  }
+
+  .acoes-linha {
+    gap: 0.4rem;
+  }
+
+  .grid-categorias {
+    gap: 0.6rem;
+  }
+
+  .card-categoria {
+    padding: 1rem 0.5rem;
+  }
+
+  .btn-voltar-modal {
+    top: 1.5rem;
+    left: 1.25rem;
+  }
 }
 
 .btn-voltar-modal {

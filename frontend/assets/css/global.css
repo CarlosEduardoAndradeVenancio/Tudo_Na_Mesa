@@ -296,3 +296,36 @@ a {
 .msg-erro {
   color: var(--cor-erro);
 }
+
+/* ===== Responsividade ===== */
+
+/* O título nunca passa por cima do botão voltar nem sai da tela. */
+.header-title {
+  max-width: calc(100% - 9rem);
+  text-align: center;
+}
+
+/* Modal mais alto que a janela rola por dentro em vez de ficar cortado. */
+.modal-conteudo {
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+}
+
+@media (max-width: 600px) {
+  .app-header {
+    padding: 1rem;
+  }
+
+  .header-title {
+    font-size: 1.6rem;
+  }
+
+  /* Cards em duas colunas no celular. */
+  .card {
+    flex-basis: 9rem;
+  }
+
+  .modal-conteudo {
+    padding: 1.5rem 1.25rem;
+  }
+}

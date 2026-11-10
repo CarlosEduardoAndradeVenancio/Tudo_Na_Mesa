@@ -143,3 +143,22 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* Celular: cards em duas colunas iguais; nomes longos quebram linha em vez de alargar o card. */
+@media (max-width: 600px) {
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+
+  .card {
+    max-width: none;
+    padding: 1rem;
+  }
+
+  .card h2 {
+    font-size: 1.15rem;
+    overflow-wrap: anywhere;
+  }
+}

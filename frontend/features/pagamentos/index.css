@@ -165,4 +165,15 @@ body {
     padding-right: 0.25rem;
     padding-left: 0.25rem;
   }
+
+  /* A coluna do olho precisa caber o título "Ações". */
+  .tabela-pagamentos th:nth-child(4),
+  .tabela-pagamentos td:nth-child(4) {
+    width: 23%;
+  }
+
+  .tabela-pagamentos th:nth-child(5),
+  .tabela-pagamentos td:nth-child(5) {
+    width: 14%;
+  }
 }

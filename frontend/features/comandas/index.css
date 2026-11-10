@@ -63,3 +63,24 @@
   color: var(--cor-rotulo);
   line-height: 1.5;
 }
+
+/* Celular: busca e cards na largura toda, cards em duas colunas. */
+@media (max-width: 600px) {
+  .grid {
+    padding: 0 0 2rem;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  }
+
+  .card {
+    max-width: none;
+  }
+
+  .busca-comandas {
+    width: 100%;
+  }
+
+  .caixa-pesquisa {
+    flex: 1;
+  }
+}

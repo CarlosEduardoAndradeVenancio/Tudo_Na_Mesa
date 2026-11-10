@@ -101,3 +101,18 @@ td {
 .kpi-card .valor.negativo {
   color: var(--cor-kpi-negativo);
 }
+
+@media (max-width: 600px) {
+  .conteudo-relatorio {
+    padding-top: 8rem;
+  }
+
+  .secao-tabela {
+    padding: 1rem;
+  }
+
+  th,
+  td {
+    padding: 0.6rem 0.5rem;
+  }
+}

@@ -36,7 +36,12 @@ p {
   text-align: center;
 }
 
+.pagina-inicial {
+  padding: 0 1rem;
+}
+
 .pagina-inicial img {
   width: 20%;
+  min-width: 9rem;
   margin-bottom: 1rem;
 }

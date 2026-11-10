@@ -1,37 +1,29 @@
 /* Tela de cardápio, como na branch frontend (cardapio/cardapio.html). */
 
-/* Os filtros ficam centralizados; o botão "+ Novo item" fica à esquerda sem tirá-los do centro. */
+/* "+ Novo item" à esquerda e os filtros logo depois, na largura da grade (quebram linha se faltar espaço). */
 .linha-controles {
   display: flex;
   align-items: center;
-  justify-content: center;
-  position: relative;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 15px;
   width: 100%;
+  max-width: 80%;
+  margin: 10rem auto 0;
   padding: 1rem 2rem;
-  margin-top: 10rem;
 }
 
 .filtros {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
   gap: 15px;
 }
 
 .acoes {
-  position: absolute;
-  left: 245px;
-  right: auto;
+  order: -1;
 }
 
-@media (max-width: 600px) {
-  .linha-controles {
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  .acoes {
-    position: static;
-  }
-}
 
 .grid {
   display: grid;
@@ -208,5 +200,20 @@
 @media (max-width: 480px) {
   .form-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Celular: controles e grade na largura toda, cards em duas colunas. */
+@media (max-width: 600px) {
+  .linha-controles {
+    max-width: 100%;
+    padding: 1rem;
+  }
+
+  .grid {
+    max-width: 100%;
+    padding: 1.5rem 1rem;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
   }
 }

@@ -50,6 +50,26 @@ body {
   }
 }
 
+@media (max-width: 600px) {
+  .linha-controles {
+    padding: 0 1rem;
+  }
+
+  .grid {
+    max-width: 100%;
+    padding: 0 1rem 2rem;
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  }
+
+  .card {
+    height: 7rem;
+  }
+
+  .card h2 {
+    font-size: 2.2rem;
+  }
+}
+
 .card {
   height: 10rem;
   display: flex;
