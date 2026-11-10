@@ -30,6 +30,9 @@
   --cor-desativado-texto: #777;
   --cor-textarea-fundo: #121214;                /* Textarea (descrição do item) */
   --cor-textarea-borda: #444;
+  --cor-destaque-claro: #ff9a1f;                /* Hover dos botões laranja da cozinha */
+  --cor-cinza-claro: #707070;                   /* Hover dos botões cinza (#555) */
+  --cor-texto-tabela: #dedede;                  /* Texto das tabelas */
   --cor-botao: #d75b23;         /* .botao (abertura) */
   --cor-sobre-botao: #fff;
 

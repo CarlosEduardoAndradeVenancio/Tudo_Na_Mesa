@@ -1,96 +1,136 @@
-/* Cozinha: tabela no desktop e cards no celular (mesmo desenho do protótipo). */
+/* Tela da cozinha, como na branch frontend (cozinha/status_cozinha.html). */
 
-.tabela-cozinha-container {
-  width: 100%;
-  max-width: 1200px;
+body {
+  padding-top: 9rem;
+}
+
+.cozinha-pagina {
+  width: min(94vw, 1200px);
   margin: 0 auto;
+  padding-bottom: clamp(1.5rem, 4vh, 3rem);
+}
+
+.lista-pedidos,
+.tabela-pedidos-container {
+  padding-top: 1.5rem;
+  width: 100%;
+}
+
+.tabela-pedidos-container {
   overflow-x: auto;
 }
 
-.tabela-cozinha {
+.tabela-pedidos {
   width: 100%;
+  border-collapse: collapse;
   table-layout: fixed;
-}
-
-.tabela-cozinha th {
-  padding: 0.75rem 1rem;
-  color: var(--cor-destaque);
-  font-size: 1.05rem;
   text-align: left;
 }
 
-.tabela-cozinha th:nth-child(1) { width: 24%; }
-.tabela-cozinha th:nth-child(2) { width: 13%; }
-.tabela-cozinha th:nth-child(3) { width: 33%; }
-.tabela-cozinha th:nth-child(4) { width: 14%; }
-.tabela-cozinha th:nth-child(5) { width: 16%; }
+.tabela-pedidos th {
+  padding: 0.75rem clamp(0.5rem, 1.5vw, 1.25rem);
+  color: var(--cor-destaque);
+  font-size: clamp(1rem, 1.8vw, 1.35rem);
+  font-weight: bold;
+}
 
-.tabela-cozinha th:not(:first-child),
-.tabela-cozinha td:not(:first-child) { text-align: center; }
+.tabela-pedidos th:first-child,
+.tabela-pedidos td:first-child {
+  width: 48%;
+}
 
-.tabela-cozinha td {
-  padding: 0.9rem 1rem;
+.tabela-pedidos th:nth-child(2),
+.tabela-pedidos td:nth-child(2) {
+  width: 12%;
+}
+
+.tabela-pedidos th:nth-child(3),
+.tabela-pedidos td:nth-child(3),
+.tabela-pedidos th:nth-child(4),
+.tabela-pedidos td:nth-child(4) {
+  width: 20%;
+}
+
+.tabela-pedidos th:not(:first-child),
+.tabela-pedidos td:not(:first-child) {
+  text-align: center;
+}
+
+.tabela-pedidos td {
+  padding: clamp(0.65rem, 1.5vw, 1rem) clamp(0.5rem, 1.5vw, 1.25rem);
+  color: var(--cor-texto-tabela);
   vertical-align: top;
-  border-bottom: 1px solid var(--cor-borda);
 }
 
 .pedido-nome {
   margin: 0;
-  font-size: 1.1rem;
+  font-size: clamp(1rem, 1.7vw, 1.25rem);
 }
 
-.pedido-alterado { font-size: 0.75rem; vertical-align: middle; }
-
-.pedido-cliente {
-  margin: 0.15rem 0 0;
-  color: var(--cor-texto-suave);
-  font-size: 0.85rem;
+.pedido-itens {
+  margin: 0.25rem 0 0;
+  padding-left: 2.1rem;
+  line-height: 1.35;
 }
 
-.pedido-atendimento { font-size: 0.95rem; }
-
-.pedido-itens ul {
+.pedido-status {
   margin: 0;
-  padding-left: 1.2rem;
-  font-size: 0.92rem;
-  line-height: 1.45;
-  text-align: left;
 }
 
-.pedido-acao .btn {
-  padding: 0.55rem 0.9rem;
-  font-size: 0.9rem;
-  white-space: normal;
+.pedido-finalizar {
+  border: 0;
+  border-radius: 2rem;
+  max-width: 100%;
+  padding: 0.4rem clamp(0.65rem, 1.5vw, 1.1rem);
+  background: var(--cor-destaque);
+  color: var(--cor-sobre-botao);
+  font: inherit;
+  font-size: clamp(0.9rem, 1.5vw, 1.1rem);
+  line-height: 1.15;
+  cursor: pointer;
 }
 
-.pedido-fim { color: var(--cor-texto-suave); }
-
-.pedido-hora {
-  display: block;
-  margin-top: 0.15rem;
-  color: var(--cor-texto-suave);
-  font-size: 0.8rem;
+.pedido-finalizar:hover,
+.pedido-finalizar:focus-visible {
+  background: var(--cor-destaque-claro);
 }
 
-.item-adicionais,
-.item-observacao {
-  display: block;
-  color: var(--cor-texto-suave);
-  font-size: 0.85rem;
+/* Botões cinza: Iniciar e Entregar */
+.pedido-iniciar {
+  background: var(--cor-borda);
 }
 
-.item-observacao { font-style: italic; }
+.pedido-iniciar:hover,
+.pedido-iniciar:focus-visible {
+  background: var(--cor-cinza-claro);
+}
 
-.lista-vazia {
-  padding: 1.5rem 1rem !important;
-  color: var(--cor-texto-suave);
+.pedido-finalizar[hidden] {
+  display: none;
+}
+
+.pedido-finalizar:focus-visible,
+.cozinha-filtros button:focus-visible {
+  outline: 2px solid var(--cor-sobre-botao);
+  outline-offset: 3px;
+}
+
+.pedidos-vazios {
+  margin: 1rem 0;
+  color: var(--cor-rotulo);
+  text-align: center;
+}
+
+.pedidos-vazios-celula {
   text-align: center !important;
 }
 
-.lista-vazia p { margin: 0; }
-
 @media (max-width: 700px) {
-  .tabela-cozinha thead {
+  .cozinha-pagina {
+    width: calc(100% - 1.5rem);
+  }
+
+  .tabela-pedidos thead {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -102,51 +142,37 @@
     border: 0;
   }
 
-  .tabela-cozinha,
-  .tabela-cozinha tbody { display: block; }
-
-  .tabela-cozinha tbody {
+  .tabela-pedidos tbody {
     display: grid;
     gap: 0.75rem;
   }
 
-  .tabela-cozinha tr.pedido {
+  .tabela-pedidos tr.pedido {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 0.5rem 0.75rem;
-    padding: 0.9rem 1rem;
-    border-radius: var(--raio);
+    gap: 0.5rem;
+    padding: 0.75rem;
+    border-radius: 0.75rem;
     background: var(--cor-superficie);
   }
 
-  .tabela-cozinha tr.pedido td {
+  .tabela-pedidos tr.pedido td {
     width: auto;
-    padding: 0;
-    border: 0;
+    padding: 0.35rem;
     text-align: left;
   }
 
-  .tabela-cozinha tr.pedido td:first-child,
-  .tabela-cozinha tr.pedido td:nth-child(3),
-  .tabela-cozinha tr.pedido td:last-child { grid-column: 1 / -1; }
+  .tabela-pedidos tr.pedido td:first-child,
+  .tabela-pedidos tr.pedido td:last-child {
+    grid-column: 1 / -1;
+  }
 
-  .tabela-cozinha tr.pedido td[data-label]:not(:first-child)::before {
+  .tabela-pedidos tr.pedido td:not(:first-child)::before {
     content: attr(data-label) ": ";
     color: var(--cor-texto-suave);
   }
 
-  .tabela-cozinha tr.pedido td:last-child::before { content: none; }
-
-  .tabela-cozinha tr.pedido td.lista-vazia {
-    grid-column: 1 / -1;
-    text-align: center;
-  }
-
-  .pedido-acao .btn { width: 100%; }
-
-  .cozinha-filtros { gap: 0.5rem; }
-  .cozinha-filtros button {
-    padding: 0.6rem 0.9rem;
-    font-size: 0.9rem;
+  .tabela-pedidos tr.pedido td:last-child::before {
+    content: none;
   }
 }

@@ -1,36 +1,51 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="dark">
+<html lang="pt-BR">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cozinha — TudoNaMesa</title>
-  <link rel="icon" href="/favicon.ico" sizes="48x48">
-  <link rel="icon" href="/assets/img/favicon.png" type="image/png" sizes="192x192">
-  <link rel="stylesheet" href="/assets/css/legado.css">
+  <link rel="stylesheet" href="/assets/css/global.css">
   <link rel="stylesheet" href="/features/cozinha/index.css">
 </head>
 <body>
-  <header id="cabecalho"></header>
+  <main class="cozinha-pagina">
+    <header id="cabecalho"></header>
 
-  <main id="conteudo">
-    <div class="linha-controles">
-      <div class="filtros" id="filtros-cozinha" role="group" aria-label="Filtrar pedidos por status"></div>
+    <div class="filtros cozinha-filtros">
+      <button type="button" data-filtro="nao-iniciado">Não iniciado</button>
+      <button type="button" data-filtro="em-andamento" class="ativo">Em andamento</button>
+      <button type="button" data-filtro="finalizado">Finalizados</button>
     </div>
 
-    <section class="tabela-cozinha-container" aria-label="Pedidos da cozinha">
-      <table class="tabela-cozinha">
-        <thead>
-          <tr>
-            <th scope="col">Pedido</th>
-            <th scope="col">Atendimento</th>
-            <th scope="col">Itens</th>
-            <th scope="col">Status</th>
-            <th scope="col">Ação</th>
-          </tr>
-        </thead>
-        <tbody id="lista-pedidos" aria-live="polite"></tbody>
-      </table>
+    <section class="lista-pedidos" aria-label="Pedidos da cozinha">
+      <div class="tabela-pedidos-container">
+        <table class="tabela-pedidos">
+          <thead>
+            <tr>
+              <th scope="col">Pedidos</th>
+              <th scope="col">Mesa</th>
+              <th scope="col">Status</th>
+              <th scope="col">Ação</th>
+            </tr>
+          </thead>
+          <tbody id="lista-pedidos" aria-live="polite"></tbody>
+        </table>
+      </div>
     </section>
+
+    <template id="modelo-linha-pedido">
+      <tr class="pedido">
+        <td class="pedido-detalhes">
+          <h2 class="pedido-nome"></h2>
+          <ul class="pedido-itens"></ul>
+        </td>
+        <td class="pedido-mesa" data-label="Mesa"></td>
+        <td class="pedido-status" data-label="Status"></td>
+        <td class="pedido-acao">
+          <button class="pedido-finalizar" type="button"></button>
+        </td>
+      </tr>
+    </template>
   </main>
 
   <script type="module" src="/features/cozinha/index.js"></script>
