@@ -1,150 +1,92 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="dark">
+<html lang="pt-BR">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Funcionários — TudoNaMesa</title>
-  <link rel="icon" href="/favicon.ico" sizes="48x48">
-  <link rel="icon" href="/assets/img/favicon.png" type="image/png" sizes="192x192">
-  <link rel="stylesheet" href="/assets/css/legado.css">
+  <link rel="stylesheet" href="/assets/css/global.css">
   <link rel="stylesheet" href="/features/funcionarios/index.css">
 </head>
 <body>
   <header id="cabecalho"></header>
 
-  <main id="conteudo">
+  <main class="main-content">
     <div class="linha-controles">
-      <div class="filtros" role="group" aria-label="Filtrar funcionários">
+      <div class="filtros">
         <button type="button" data-filtro="ativos" class="ativo">Funcionários ativos</button>
         <button type="button" data-filtro="inativos">Funcionários inativos</button>
       </div>
 
-      <button type="button" class="btn btn-novo" id="btn-novo-funcionario">+ Novo funcionário</button>
+      <div class="acoes">
+        <button type="button" class="btn-novo" id="btn-novo">+ Novo funcionário</button>
+      </div>
     </div>
 
-    <div id="lista-funcionarios" class="grade grade-funcionarios"></div>
+    <div id="lista-funcionarios" class="grid"></div>
   </main>
 
-  <!-- Cadastro de funcionário -->
-  <dialog id="dialog-novo" aria-labelledby="dialog-novo-titulo">
-    <h2 id="dialog-novo-titulo">Novo funcionário</h2>
-    <form id="form-funcionario">
-      <div class="form-grid">
-        <div class="campo-grupo">
-          <label for="novo-nome">Nome</label>
-          <input id="novo-nome" name="nome" maxlength="60" required autocomplete="off">
+  <!-- Modal usado tanto para CADASTRAR quanto para EDITAR -->
+  <div id="modal-editar" class="modal-overlay">
+    <div class="modal-conteudo">
+      <form id="form-funcionario" method="post">
+        <h2 id="modal-titulo">Novo Funcionário</h2>
+
+        <div class="form-grid">
+          <div class="campo-grupo largo">
+            <label for="input-nome">Nome do Funcionário:</label>
+            <input type="text" id="input-nome" placeholder="Digite o nome completo">
+          </div>
+
+          <div class="campo-grupo">
+            <label for="input-cpf">CPF:</label>
+            <input type="text" id="input-cpf" placeholder="000.000.000-00" maxlength="14" inputmode="numeric">
+          </div>
+
+          <div class="campo-grupo">
+            <label for="input-senha">Senha:</label>
+            <input type="password" id="input-senha" placeholder="Digite a senha">
+          </div>
+
+          <div class="campo-grupo">
+            <label for="input-funcao">Função:</label>
+            <select id="input-funcao">
+              <option value="garcom">Garçom</option>
+              <option value="caixa">Caixa</option>
+              <option value="cozinha">Cozinha</option>
+              <option value="administrador">Administrador</option>
+            </select>
+          </div>
+
+          <div class="campo-grupo">
+            <label for="input-funcao2">Outra função (opcional):</label>
+            <select id="input-funcao2">
+              <option value="">Nenhuma</option>
+              <option value="garcom">Garçom</option>
+              <option value="caixa">Caixa</option>
+              <option value="cozinha">Cozinha</option>
+              <option value="administrador">Administrador</option>
+            </select>
+          </div>
+
+          <div class="campo-grupo largo campo-radio">
+            <label>Atividade:</label>
+            <input type="radio" id="radio-ativo" name="atividade" value="ativos" checked>
+            <label for="radio-ativo">Ativo</label>
+            <input type="radio" id="radio-inativo" name="atividade" value="inativos">
+            <label for="radio-inativo">Inativo</label>
+          </div>
+
+          <p id="msg-erro" class="msg-erro" hidden></p>
         </div>
 
-        <div class="campo-grupo">
-          <label for="novo-sobrenome">Sobrenome</label>
-          <input id="novo-sobrenome" name="sobrenome" maxlength="100" required autocomplete="off">
+        <div class="modal-botoes">
+          <button type="button" class="btn-cancelar" id="btn-cancelar">Cancelar</button>
+          <button type="submit" class="btn-salvar">Salvar</button>
+          <button type="button" class="btn-excluir" id="btn-inativar" hidden>Inativar</button>
         </div>
-
-        <div class="campo-grupo largo">
-          <label for="novo-cpf">CPF</label>
-          <input id="novo-cpf" name="cpf" inputmode="numeric" maxlength="14"
-                 placeholder="000.000.000-00" required autocomplete="off">
-        </div>
-
-        <div class="campo-grupo largo">
-          <label for="novo-senha">Senha</label>
-          <input id="novo-senha" name="senha" type="password" minlength="8" required
-                 autocomplete="new-password" aria-describedby="novo-senha-dica">
-          <p id="novo-senha-dica" class="campo-dica">Mínimo de 8 caracteres. Entregue a senha ao funcionário.</p>
-        </div>
-
-        <fieldset class="funcoes largo">
-          <legend>Funções</legend>
-          <label><input type="checkbox" name="funcoes" value="garcom"> Garçom</label>
-          <label><input type="checkbox" name="funcoes" value="caixa"> Caixa</label>
-          <label><input type="checkbox" name="funcoes" value="cozinha"> Cozinha</label>
-          <label><input type="checkbox" name="funcoes" value="administrador"> Administrador</label>
-        </fieldset>
-      </div>
-
-      <p id="erro" class="erro" role="alert"></p>
-
-      <div class="modal-botoes">
-        <button type="button" class="btn btn-secundario" id="btn-cancelar-novo">Cancelar</button>
-        <button class="btn" type="submit">Cadastrar funcionário</button>
-      </div>
-    </form>
-  </dialog>
-
-  <!-- Edição de funcionário -->
-  <dialog id="dialog-editar" aria-labelledby="dialog-editar-titulo">
-    <h2 id="dialog-editar-titulo">Editar funcionário</h2>
-    <form id="form-editar">
-      <input type="hidden" name="id" id="edit-id">
-
-      <div class="form-grid">
-        <div class="campo-grupo">
-          <label for="edit-nome">Nome</label>
-          <input name="nome" id="edit-nome" maxlength="60" required autocomplete="off">
-        </div>
-
-        <div class="campo-grupo">
-          <label for="edit-sobrenome">Sobrenome</label>
-          <input name="sobrenome" id="edit-sobrenome" maxlength="100" required autocomplete="off">
-        </div>
-
-        <div class="campo-grupo largo">
-          <label for="edit-cpf">CPF</label>
-          <input name="cpf" id="edit-cpf" inputmode="numeric" maxlength="14"
-                 placeholder="000.000.000-00" required autocomplete="off" aria-describedby="edit-cpf-aviso-login">
-          <p id="edit-cpf-aviso-login" class="campo-dica">
-            O CPF é usado no login: ao alterar, o funcionário passa a entrar com o novo número.
-          </p>
-        </div>
-
-        <div class="campo-grupo largo">
-          <label for="edit-senha">Nova senha</label>
-          <input name="senha" id="edit-senha" type="password" minlength="8"
-                 autocomplete="new-password" aria-describedby="edit-senha-dica">
-          <p id="edit-senha-dica" class="campo-dica">Deixe em branco para manter a senha atual.</p>
-        </div>
-
-        <fieldset class="funcoes largo">
-          <legend>Funções</legend>
-          <label><input type="checkbox" name="funcoes" value="garcom"> Garçom</label>
-          <label><input type="checkbox" name="funcoes" value="caixa"> Caixa</label>
-          <label><input type="checkbox" name="funcoes" value="cozinha"> Cozinha</label>
-          <label><input type="checkbox" name="funcoes" value="administrador"> Administrador</label>
-        </fieldset>
-      </div>
-
-      <label class="campo-checkbox">
-        <input type="checkbox" name="ativo" id="edit-ativo" checked> Ativo
-      </label>
-
-      <p id="erro-edicao" class="erro" role="alert"></p>
-
-      <div class="modal-botoes">
-        <button class="btn" type="submit">Salvar alterações</button>
-        <button type="button" class="btn btn-secundario" id="btn-cancelar-edicao">Cancelar</button>
-      </div>
-    </form>
-  </dialog>
-
-  <!-- Confirmação de ações (inativar/reativar) -->
-  <dialog id="dialog-confirmacao" aria-labelledby="dialog-confirmacao-titulo">
-    <h2 id="dialog-confirmacao-titulo">Confirmar ação</h2>
-    <p id="dialog-confirmacao-mensagem">Tem certeza que deseja prosseguir?</p>
-    <form method="dialog" class="modal-botoes">
-      <button type="submit" class="btn" id="btn-confirmacao-confirmar">Confirmar</button>
-      <button type="button" class="btn btn-secundario" id="btn-confirmacao-cancelar">Cancelar</button>
-    </form>
-  </dialog>
-
-  <!-- Aviso ao marcar a função Administrador -->
-  <dialog id="dialog-admin" aria-labelledby="dialog-admin-titulo">
-    <h2 id="dialog-admin-titulo">Confirmar função Administrador</h2>
-    <p>Você está prestes a cadastrar um funcionário com a função <strong>Administrador</strong>. Essa função concede acesso total ao sistema. Confirma?</p>
-    <form method="dialog" class="modal-botoes">
-      <button type="submit" class="btn" id="btn-confirmar-admin">Confirmar</button>
-      <button type="button" class="btn btn-secundario" id="btn-cancelar-admin">Cancelar</button>
-    </form>
-  </dialog>
+      </form>
+    </div>
+  </div>
 
   <script type="module" src="/features/funcionarios/index.js"></script>
 </body>

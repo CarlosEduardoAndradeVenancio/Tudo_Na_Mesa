@@ -22,6 +22,7 @@
   --cor-texto-campo: #121214;   /* Texto dentro dos campos */
   --cor-sobre-destaque: #000;   /* Texto sobre o laranja */
   --cor-erro: red;              /* Mensagens de erro dos formulários */
+  --cor-perigo: #a71005;        /* Botão vermelho de ação destrutiva (inativar) */
   --cor-botao: #d75b23;         /* .botao (abertura) */
   --cor-sobre-botao: #fff;
 

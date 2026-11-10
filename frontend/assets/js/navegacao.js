@@ -30,9 +30,9 @@ export const ROTULOS_FUNCAO = {
   administrador: 'Administrador',
 };
 
-/** Funções do funcionário por extenso, separadas por " · " (ex.: "Garçom · Caixa"). */
+/** Funções do funcionário por extenso, separadas por " / " (ex.: "Garçom / Caixa"). */
 export function rotuloFuncoes(funcoes) {
-  return funcoes.map((funcao) => ROTULOS_FUNCAO[funcao] ?? funcao).join(' · ');
+  return funcoes.map((funcao) => ROTULOS_FUNCAO[funcao] ?? funcao).join(' / ');
 }
 
 export function caminhoDaTela(chave) {

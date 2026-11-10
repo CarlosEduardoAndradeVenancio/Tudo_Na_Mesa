@@ -1,361 +1,215 @@
-// Tela: funcionários — cadastro (HU09), edição (inclusive CPF e senha, HU12) e ativação.
-// Lista em cards com filtro de ativos/inativos, no visual dos protótipos.
-
+// Tela de funcionários: cadastro (HU09), edição com CPF e senha (HU12) e inativação.
+// Cards filtrados por ativos/inativos; um modal serve para cadastrar e para editar.
 import { api } from '/assets/js/api.js';
 import { abrirTela } from '/assets/js/layout.js';
 import { rotuloFuncoes } from '/assets/js/navegacao.js';
-import { toast_sucesso, toast_erro } from '/assets/js/toast.js';
-import { adicionarOlhoSenha } from '/features/autenticacao/campo-senha.js';
 
-const usuario = await abrirTela('funcionarios');
+await abrirTela('funcionarios');
 
-function formatarCpfProgressivo(evento) {
-  const input = evento.target;
-  const valor = input.value.replace(/\D/g, '');
-  let formatado = '';
-  for (let i = 0; i < valor.length && i < 11; i++) {
-    if (i === 3 || i === 6) formatado += '.';
-    if (i === 9) formatado += '-';
-    formatado += valor[i];
-  }
-  input.value = formatado;
-}
+const lista = document.getElementById('lista-funcionarios');
+const modal = document.getElementById('modal-editar');
+const form = document.getElementById('form-funcionario');
+const tituloModal = document.getElementById('modal-titulo');
+const campoNome = document.getElementById('input-nome');
+const campoCpf = document.getElementById('input-cpf');
+const campoSenha = document.getElementById('input-senha');
+const campoFuncao = document.getElementById('input-funcao');
+const campoFuncao2 = document.getElementById('input-funcao2');
+const radioAtivo = document.getElementById('radio-ativo');
+const radioInativo = document.getElementById('radio-inativo');
+const msgErro = document.getElementById('msg-erro');
+const botaoInativar = document.getElementById('btn-inativar');
 
-function bloquearNaoDigito(evento) {
-  if (evento.key && evento.key.length === 1 && !/[0-9]/.test(evento.key) &&
-      !evento.ctrlKey && !evento.metaKey && !evento.altKey) {
-    evento.preventDefault();
-  }
-}
-
-const form         = document.getElementById('form-funcionario');
-const erroEdicao   = document.getElementById('erro-edicao');
-const erro         = document.getElementById('erro');
-const lista        = document.getElementById('lista-funcionarios');
-const botao        = form.querySelector('button[type="submit"]');
-const dialogNovo   = document.getElementById('dialog-novo');
-const btnNovo      = document.getElementById('btn-novo-funcionario');
-const btnCancelarNovo = document.getElementById('btn-cancelar-novo');
-const dialogEditar = document.getElementById('dialog-editar');
-const formEditar   = document.getElementById('form-editar');
-
-const campoCpfCadastro = form.querySelector('input[name="cpf"]');
-campoCpfCadastro.addEventListener('input', formatarCpfProgressivo);
-campoCpfCadastro.addEventListener('keydown', bloquearNaoDigito);
-adicionarOlhoSenha(document.getElementById('novo-senha'));
-
-let funcionariosCarregados = [];
+let funcionarios = [];
 let filtroAtual = 'ativos';
+let funcionarioSendoEditado = null; // null = cadastrando um novo
+
+function mostrarErro(texto) {
+  msgErro.textContent = texto;
+  msgErro.hidden = !texto;
+}
+
+function nomeCompleto(funcionario) {
+  return `${funcionario.nome} ${funcionario.sobrenome}`;
+}
 
 function formatarCpf(cpf) {
   return cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
 }
 
-/** No card, o CPF aparece mascarado; só é revelado pelo olho ou no diálogo de edição. */
-function ocultarCpf(cpf) {
-  return `***.${cpf.slice(3, 6)}.${cpf.slice(6, 9)}-**`;
-}
-
-function mostrarLista(funcionarios, usuarioLogado) {
+function mostrarFuncionarios() {
   lista.replaceChildren();
 
-  const filtrados = funcionarios.filter((funcionario) =>
-    filtroAtual === 'ativos' ? funcionario.ativo : !funcionario.ativo
-  );
+  const filtrados = funcionarios.filter((f) => (filtroAtual === 'ativos' ? f.ativo : !f.ativo));
 
   if (filtrados.length === 0) {
     const vazio = document.createElement('p');
-    vazio.className = 'lista-vazia';
-    vazio.textContent = filtroAtual === 'ativos'
-      ? 'Nenhum funcionário ativo cadastrado.'
-      : 'Nenhum funcionário inativo cadastrado.';
+    vazio.textContent = 'Nenhum funcionário encontrado.';
     lista.append(vazio);
     return;
   }
 
-  const proprioId = usuarioLogado ? usuarioLogado.id : null;
-
   for (const funcionario of filtrados) {
-    const cartao = document.createElement('article');
-    cartao.className = 'card card-funcionario';
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.addEventListener('click', () => abrirModalEditar(funcionario));
 
-    const nome = document.createElement('h2');
-    nome.textContent = `${funcionario.nome} ${funcionario.sobrenome}`;
+    const titulo = document.createElement('h2');
+    titulo.textContent = nomeCompleto(funcionario);
 
     const funcoes = document.createElement('p');
-    funcoes.className = 'card-funcoes';
     funcoes.textContent = rotuloFuncoes(funcionario.funcoes);
 
-    const selo = document.createElement('span');
-    selo.className = `selo ${funcionario.ativo ? 'selo-sucesso' : 'selo-neutro'}`;
-    selo.textContent = funcionario.ativo ? 'Ativo' : 'Inativo';
-
-    const acoes = document.createElement('div');
-    acoes.className = 'card-acoes';
-
-    const btnEditar = document.createElement('button');
-    btnEditar.innerHTML = '<i class="fas fa-edit" aria-hidden="true"></i>';
-    btnEditar.className = 'btn btn-secundario btn-redondo btn-alerta';
-    btnEditar.type = 'button';
-    btnEditar.title = 'Editar dados do funcionário';
-    btnEditar.setAttribute('aria-label', `Editar ${funcionario.nome} ${funcionario.sobrenome}`);
-    btnEditar.addEventListener('click', () => { carregarEdicao(funcionario); });
-    acoes.append(btnEditar);
-
-    // Ninguém inativa o próprio cadastro (o backend também confere).
-    if (funcionario.id_funcionario !== proprioId) {
-      const btnToggle = document.createElement('button');
-      btnToggle.innerHTML = funcionario.ativo
-        ? '<i class="fas fa-ban" aria-hidden="true"></i>'
-        : '<i class="fas fa-check" aria-hidden="true"></i>';
-      btnToggle.className = 'btn btn-secundario btn-redondo ' + (funcionario.ativo ? 'btn-perigo' : 'btn-sucesso');
-      btnToggle.type = 'button';
-      btnToggle.title = funcionario.ativo ? 'Inativar o acesso ao sistema' : 'Reativar o acesso ao sistema';
-      btnToggle.setAttribute('aria-label', `${funcionario.ativo ? 'Inativar' : 'Reativar'} ${funcionario.nome} ${funcionario.sobrenome}`);
-      btnToggle.addEventListener('click', async () => {
-        const acao = funcionario.ativo ? 'inativar' : 'ativar';
-        const nomeCompleto = `${funcionario.nome} ${funcionario.sobrenome}`;
-        const confirmado = await mostrarConfirmacao(
-          `Confirmar ${acao}`,
-          `Tem certeza que deseja ${acao} o acesso de ${nomeCompleto} ao sistema?`
-        );
-        if (!confirmado) return;
-        try {
-          await api(`/funcionarios/${funcionario.id_funcionario}`, {
-            metodo: 'PUT',
-            corpo: { ativo: !funcionario.ativo },
-          });
-          await carregarFuncionarios();
-        } catch (e) {
-          toast_erro(`Erro ao ${acao} funcionário: ` + e.message);
-        }
-      });
-      acoes.append(btnToggle);
-    }
-
-    const dados = document.createElement('p');
-    dados.className = 'card-dados';
-
-    const valorCpf = document.createElement('span');
-    valorCpf.textContent = ocultarCpf(funcionario.cpf);
-
-    const btnVerCpf = document.createElement('button');
-    btnVerCpf.type = 'button';
-    btnVerCpf.innerHTML = '<i class="fas fa-eye" aria-hidden="true"></i>';
-    btnVerCpf.title = 'Mostrar o CPF completo';
-    btnVerCpf.setAttribute('aria-label', `Mostrar o CPF de ${funcionario.nome} ${funcionario.sobrenome}`);
-    btnVerCpf.addEventListener('click', () => {
-      const ocultado = valorCpf.textContent === ocultarCpf(funcionario.cpf);
-      valorCpf.textContent = ocultado ? formatarCpf(funcionario.cpf) : ocultarCpf(funcionario.cpf);
-      btnVerCpf.innerHTML = ocultado
-        ? '<i class="fas fa-eye-slash" aria-hidden="true"></i>'
-        : '<i class="fas fa-eye" aria-hidden="true"></i>';
-      btnVerCpf.title = ocultado ? 'Ocultar o CPF' : 'Mostrar o CPF completo';
-      btnVerCpf.setAttribute('aria-label', `${ocultado ? 'Ocultar' : 'Mostrar'} o CPF de ${funcionario.nome} ${funcionario.sobrenome}`);
-    });
-
-    dados.append(valorCpf, btnVerCpf);
-
-    cartao.append(nome, funcoes, dados, selo, acoes);
-    lista.append(cartao);
+    card.append(titulo, funcoes);
+    lista.append(card);
   }
-}
-
-function mostrarConfirmacao(titulo, mensagem) {
-  return new Promise((resolve) => {
-    const dialog = document.getElementById('dialog-confirmacao');
-    document.getElementById('dialog-confirmacao-titulo').textContent = titulo;
-    document.getElementById('dialog-confirmacao-mensagem').textContent = mensagem;
-    dialog.showModal();
-
-    const btnConfirmar = document.getElementById('btn-confirmacao-confirmar');
-    const btnCancelar = document.getElementById('btn-confirmacao-cancelar');
-
-    function encerrar(confirmado) {
-      btnConfirmar.removeEventListener('click', confirmar);
-      btnCancelar.removeEventListener('click', cancelar);
-      dialog.removeEventListener('close', aoFechar);
-      resolve(confirmado);
-    }
-
-    function confirmar() {
-      encerrar(true);
-      dialog.close();
-    }
-
-    function cancelar() {
-      encerrar(false);
-      dialog.close();
-    }
-
-    // Fechamento por Esc/fora do diálogo: resolve como cancelamento.
-    function aoFechar() {
-      encerrar(false);
-    }
-
-    btnConfirmar.addEventListener('click', confirmar);
-    btnCancelar.addEventListener('click', cancelar);
-    dialog.addEventListener('close', aoFechar);
-  });
 }
 
 async function carregarFuncionarios() {
-  const { funcionarios } = await api('/funcionarios');
-  funcionariosCarregados = funcionarios;
-  mostrarLista(funcionariosCarregados, usuario);
+  ({ funcionarios } = await api('/funcionarios'));
+  mostrarFuncionarios();
 }
 
-for (const botaoFiltro of document.querySelectorAll('.filtros [data-filtro]')) {
-  botaoFiltro.addEventListener('click', () => {
-    filtroAtual = botaoFiltro.dataset.filtro;
-    for (const outro of document.querySelectorAll('.filtros [data-filtro]')) {
-      outro.classList.toggle('ativo', outro === botaoFiltro);
+// ---------- Filtros ----------
+
+for (const botao of document.querySelectorAll('.filtros button')) {
+  botao.addEventListener('click', () => {
+    filtroAtual = botao.dataset.filtro;
+    for (const outro of document.querySelectorAll('.filtros button')) {
+      outro.classList.toggle('ativo', outro === botao);
     }
-    mostrarLista(funcionariosCarregados, usuario);
+    mostrarFuncionarios();
   });
 }
 
-// Abrir/fechar o cadastro
-btnNovo.addEventListener('click', () => {
+// ---------- Modal ----------
+
+function limparFormulario() {
   form.reset();
-  erro.textContent = '';
-  botao.disabled = false;
-  dialogNovo.showModal();
-});
+  campoFuncao.value = 'garcom';
+  campoFuncao2.value = '';
+  radioAtivo.checked = true;
+  mostrarErro('');
+}
 
-btnCancelarNovo.addEventListener('click', () => {
-  dialogNovo.close();
-  form.reset();
-  erro.textContent = '';
-});
+function abrirModalNovo() {
+  funcionarioSendoEditado = null;
+  limparFormulario();
 
-form.addEventListener('submit', async (evento) => {
-  evento.preventDefault();
-  erro.textContent = '';
-  botao.disabled = true;
+  botaoInativar.hidden = true;
+  tituloModal.textContent = 'Novo Funcionário';
+  campoSenha.placeholder = 'Digite a senha do funcionário';
+  modal.classList.add('aberto');
+}
 
-  const dados = new FormData(form);
-  const funcoes = dados.getAll('funcoes');
+function abrirModalEditar(funcionario) {
+  funcionarioSendoEditado = funcionario;
+  limparFormulario();
 
-  if (funcoes.length === 0) {
-    erro.textContent = 'Selecione pelo menos uma função.';
-    botao.disabled = false;
+  // O botão Inativar só faz sentido para quem ainda está ativo.
+  botaoInativar.hidden = !funcionario.ativo;
+  tituloModal.textContent = 'Editar Funcionário';
+  campoNome.value = nomeCompleto(funcionario);
+  campoCpf.value = formatarCpf(funcionario.cpf);
+  campoSenha.placeholder = 'Deixe em branco para manter a senha atual';
+  campoFuncao.value = funcionario.funcoes[0] ?? 'garcom';
+  campoFuncao2.value = funcionario.funcoes[1] ?? '';
+  (funcionario.ativo ? radioAtivo : radioInativo).checked = true;
+
+  modal.classList.add('aberto');
+}
+
+function fecharModal() {
+  modal.classList.remove('aberto');
+  funcionarioSendoEditado = null;
+  botaoInativar.hidden = true;
+}
+
+/** "Ana Maria Souza" → nome "Ana", sobrenome "Maria Souza" (o backend guarda os dois separados). */
+function separarNome(texto) {
+  const partes = texto.trim().split(/\s+/);
+  return { nome: partes[0], sobrenome: partes.slice(1).join(' ') };
+}
+
+async function salvarFuncionario() {
+  const { nome, sobrenome } = separarNome(campoNome.value);
+  const cpf = campoCpf.value.trim();
+  const senha = campoSenha.value;
+  const funcoes = [...new Set([campoFuncao.value, campoFuncao2.value].filter(Boolean))];
+  const ativo = radioAtivo.checked;
+
+  if (!nome || !cpf) {
+    mostrarErro('Preencha nome, CPF e função.');
+    return;
+  }
+  if (!sobrenome) {
+    mostrarErro('Informe o nome completo (nome e sobrenome).');
+    return;
+  }
+  if (cpf.replace(/\D/g, '').length !== 11) {
+    mostrarErro('O CPF deve ter 11 dígitos.');
+    return;
+  }
+  if (funcionarioSendoEditado === null && !senha) {
+    mostrarErro('Informe uma senha para o novo funcionário.');
     return;
   }
 
-  const nome = dados.get('nome');
+  try {
+    if (funcionarioSendoEditado === null) {
+      const { id_funcionario } = await api('/funcionarios', {
+        metodo: 'POST',
+        corpo: { nome, sobrenome, cpf, senha, funcoes },
+      });
+      // O cadastro sempre cria ativo; se marcaram Inativo, inativa em seguida.
+      if (!ativo) {
+        await api(`/funcionarios/${id_funcionario}`, { metodo: 'PUT', corpo: { ativo: false } });
+      }
+    } else {
+      const corpo = { nome, sobrenome, cpf, funcoes, ativo };
+      if (senha) corpo.senha = senha; // em branco mantém a senha atual
+      await api(`/funcionarios/${funcionarioSendoEditado.id_funcionario}`, { metodo: 'PUT', corpo });
+    }
+  } catch (e) {
+    mostrarErro(e.message);
+    return;
+  }
+
+  fecharModal();
+  await carregarFuncionarios();
+}
+
+async function inativarFuncionario() {
+  const funcionario = funcionarioSendoEditado;
+  if (funcionario === null) return;
+
+  if (!window.confirm(`Deseja inativar o funcionário ${nomeCompleto(funcionario)}?`)) return;
 
   try {
-    await api('/funcionarios', {
-      metodo: 'POST',
-      corpo: {
-        nome,
-        sobrenome: dados.get('sobrenome'),
-        cpf: dados.get('cpf'),
-        senha: dados.get('senha'),
-        funcoes,
-      },
-    });
-
-    form.reset();
-    dialogNovo.close();
-    toast_sucesso(`Funcionário ${nome} cadastrado.`);
-    await carregarFuncionarios();
+    await api(`/funcionarios/${funcionario.id_funcionario}`, { metodo: 'PUT', corpo: { ativo: false } });
   } catch (e) {
-    toast_erro(e.message);
-    erro.textContent = e.message;
-  } finally {
-    botao.disabled = false;
+    mostrarErro(e.message);
+    return;
   }
+
+  fecharModal();
+  await carregarFuncionarios();
+}
+
+document.getElementById('btn-novo').addEventListener('click', abrirModalNovo);
+document.getElementById('btn-cancelar').addEventListener('click', fecharModal);
+botaoInativar.addEventListener('click', inativarFuncionario);
+form.addEventListener('submit', (evento) => {
+  evento.preventDefault();
+  salvarFuncionario();
+});
+
+// Máscara simples de CPF enquanto digita
+campoCpf.addEventListener('input', () => {
+  campoCpf.value = campoCpf.value.replace(/\D/g, '').slice(0, 11)
+    .replace(/(\d{3})(\d)/, '$1.$2')
+    .replace(/(\d{3})(\d)/, '$1.$2')
+    .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
 });
 
 await carregarFuncionarios();
-
-const dialogAdmin = document.getElementById('dialog-admin');
-const btnConfirmarAdmin = document.getElementById('btn-confirmar-admin');
-const btnCancelarAdmin = document.getElementById('btn-cancelar-admin');
-const checkboxAdmin = form.querySelector('input[name="funcoes"][value="administrador"]');
-
-checkboxAdmin.addEventListener('change', () => {
-  if (checkboxAdmin.checked) {
-    dialogAdmin.showModal();
-  }
-});
-
-btnCancelarAdmin.addEventListener('click', () => {
-  checkboxAdmin.checked = false;
-  dialogAdmin.close();
-});
-
-btnConfirmarAdmin.addEventListener('click', () => {
-  dialogAdmin.close();
-});
-
-const btnCancelarEdicao = document.getElementById('btn-cancelar-edicao');
-
-const campoCpfEdicao = document.getElementById('edit-cpf');
-if (campoCpfEdicao) {
-  campoCpfEdicao.addEventListener('input', formatarCpfProgressivo);
-  campoCpfEdicao.addEventListener('keydown', bloquearNaoDigito);
-}
-
-const campoSenhaEdicao = document.getElementById('edit-senha');
-adicionarOlhoSenha(campoSenhaEdicao);
-const campoAtivoEdicao = document.getElementById('edit-ativo');
-
-function carregarEdicao(funcionario) {
-  if (erroEdicao) erroEdicao.textContent = '';
-  document.getElementById('edit-id').value = funcionario.id_funcionario;
-  document.getElementById('edit-nome').value = funcionario.nome;
-  document.getElementById('edit-sobrenome').value = funcionario.sobrenome;
-  campoCpfEdicao.value = formatarCpf(funcionario.cpf);
-  campoSenhaEdicao.value = '';
-  campoAtivoEdicao.checked = funcionario.ativo;
-  // Ninguém inativa o próprio cadastro (o backend também confere).
-  campoAtivoEdicao.disabled = funcionario.id_funcionario === usuario.id;
-
-  const checkboxes = formEditar.querySelectorAll('input[name="funcoes"]');
-  checkboxes.forEach(cb => {
-    cb.checked = funcionario.funcoes.includes(cb.value);
-  });
-
-  dialogEditar.showModal();
-}
-
-btnCancelarEdicao.addEventListener('click', () => {
-  dialogEditar.close();
-  formEditar.reset();
-  if (erroEdicao) erroEdicao.textContent = '';
-});
-
-formEditar.addEventListener('submit', async (evento) => {
-  evento.preventDefault();
-  if (erroEdicao) erroEdicao.textContent = '';
-  const id = document.getElementById('edit-id').value;
-  const nome = document.getElementById('edit-nome').value.trim();
-  const sobrenome = document.getElementById('edit-sobrenome').value.trim();
-  const funcoes = Array.from(formEditar.querySelectorAll('input[name="funcoes"]:checked'))
-    .map(cb => cb.value);
-  const ativo = campoAtivoEdicao.checked;
-  const senha = campoSenhaEdicao.value;
-
-  if (funcoes.length === 0) {
-    if (erroEdicao) erroEdicao.textContent = 'Selecione pelo menos uma função.';
-    return;
-  }
-
-  try {
-    await api(`/funcionarios/${id}`, {
-      metodo: 'PUT',
-      // Senha em branco não é enviada: o backend mantém a atual.
-      corpo: senha === ''
-        ? { nome, sobrenome, cpf: campoCpfEdicao.value, funcoes, ativo }
-        : { nome, sobrenome, cpf: campoCpfEdicao.value, senha, funcoes, ativo },
-    });
-    dialogEditar.close();
-    formEditar.reset();
-    await carregarFuncionarios();
-  } catch (e) {
-    if (erroEdicao) erroEdicao.textContent = e.message;
-  }
-});

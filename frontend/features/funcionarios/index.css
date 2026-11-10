@@ -1,129 +1,145 @@
-/* Tela de funcionários: cards da grade e formulários. */
+/* Tela de funcionários, como na branch frontend (funcionarios/funcionarios.html). */
 
-/* Cards da listagem */
-
-.grade-funcionarios {
-  justify-content: flex-start;
-  text-align: left;
+/* Anula o flex centralizado do global.css no body e dá espaço para o header fixo. */
+body {
+  display: block;
+  padding-top: 9rem;
 }
 
-.card-funcionario {
-  flex: 1 1 16rem;
-  max-width: 18rem;
+.main-content {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+/* Grid da listagem */
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  padding: 1rem 0;
+}
+
+.card {
+  height: 10rem;
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+}
+
+.card h2 {
+  font-size: 1.5rem;
+}
+
+.card:hover p {
+  color: var(--cor-sobre-destaque);
+}
+
+/* Modal */
+#modal-editar .modal-conteudo {
+  width: min(92vw, 520px);
+  max-height: 90vh;
+  padding: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+#modal-editar .modal-conteudo h2 {
+  margin: 0 0 1rem 0;
+  font-size: 2rem;
+  text-align: center;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem 0.8rem;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+  max-height: 50vh;
+}
+
+.form-grid .campo-grupo {
+  margin: 0;
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
 }
 
-.card-funcionario h2 {
-  font-size: 1.15rem;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
+.form-grid .campo-grupo.largo {
+  grid-column: 1 / -1;
 }
 
-.card-funcoes { color: var(--cor-destaque); }
-.card-dados {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  color: var(--cor-texto-suave);
+.form-grid label {
   font-size: 0.85rem;
+  color: var(--cor-rotulo);
 }
 
-/* Botão de olho ao lado do CPF mascarado. */
-.card-dados button {
-  padding: 0.1rem 0.3rem;
-  border: none;
-  border-radius: var(--raio);
-  background: transparent;
-  color: var(--cor-texto-suave);
-  font-size: 0.8rem;
-  cursor: pointer;
-  transition: color 0.2s ease;
-}
-
-.card-dados button:hover { color: var(--cor-destaque); }
-
-.card-funcionario .selo { align-self: flex-start; margin-top: 0.35rem; }
-
-.campo-dica {
-  margin: 0.35rem 0 0 1rem;
-  color: var(--cor-texto-suave);
-  font-size: 0.85rem;
-}
-
-.card-acoes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-top: auto;
-  padding-top: 0.9rem;
-}
-
-/* Botões de ação do card: âmbar e vermelho invertidos entre os temas.
-   As variáveis valem só aqui; toasts, selos e outras telas seguem o global.css. */
-.card-acoes {
-  --cor-alerta: #ffb300;
-  --cor-alerta-escura: #ffc233;
-  --cor-sobre-alerta: #171210;
-  --cor-perigo: #f0352b;
-  --cor-perigo-clara: #f6564d;
-  --cor-sobre-perigo: #fbf9f6;
-}
-
-[data-theme="dark"] .card-acoes {
-  --cor-alerta: #f59f00;
-  --cor-alerta-escura: #e08e00;
-  --cor-sobre-alerta: #231917;
-  --cor-perigo: #c70039;
-  --cor-perigo-clara: #a3002f;
-  --cor-sobre-perigo: #fbf9f6;
-}
-
-.lista-vazia {
+.form-grid input[type="text"],
+.form-grid input[type="password"],
+.form-grid select {
   width: 100%;
-  margin: 1rem 0;
-  color: var(--cor-texto-suave);
-  text-align: center;
+  padding: 0.7rem;
+  font-size: 0.95rem;
+  border-radius: 1.5rem;
+  border: none;
+  background-color: var(--cor-campo);
+  color: var(--cor-texto-campo);
 }
 
-/* Fieldset de funções */
-.funcoes {
-  margin: 0 0 0.5rem;
-  padding: 1rem;
-  border: 1px solid var(--cor-borda);
-  border-radius: var(--raio);
-}
-
-.funcoes legend { padding: 0 0.35rem; font-weight: 600; }
-
-.funcoes label {
-  display: flex;
+.campo-radio {
+  flex-direction: row !important;
   align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.35rem;
-  font-weight: 400;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem !important;
+  margin-top: 0.5rem;
 }
 
-.funcoes input { margin: 0; }
+.campo-radio > label:first-child {
+  flex-basis: 100%;
+  margin: 0;
+}
 
-.campo-checkbox {
+.campo-radio > input[type="radio"] {
+  width: auto;
+  padding: 0;
+  margin: 0;
+}
+
+.campo-radio > label:not(:first-child) {
+  display: inline;
+  margin: 0;
+}
+
+.form-grid .msg-erro {
+  grid-column: 1 / -1;
+}
+
+#modal-editar .modal-botoes {
+  flex-shrink: 0;
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0.5rem 0 0;
-  font-weight: 600;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(128, 128, 128, 0.3);
+  margin-top: 1rem;
 }
 
-.campo-checkbox input { margin: 0; }
+.btn-excluir {
+  background-color: var(--cor-perigo);
+  border: none;
+  color: var(--cor-sobre-botao);
+  font-weight: bold;
+  padding: 0.7rem 1.2rem;
+  border-radius: 1.5rem;
+  cursor: pointer;
+}
 
-/* Diálogos */
-#dialog-novo,
-#dialog-editar { max-width: 560px; }
-
-#dialog-editar .modal-botoes { margin-top: 1rem; }
-
-@media (max-width: 600px) {
-  .grade-funcionarios { justify-content: center; }
-  .card-funcionario { max-width: none; }
+@media (max-width: 480px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
 }
