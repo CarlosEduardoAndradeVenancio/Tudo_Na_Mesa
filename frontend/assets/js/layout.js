@@ -1,11 +1,7 @@
 // Montagem comum das telas: proteção + título + cabeçalho (voltar e título), como na branch frontend.
-// toast.js e barra-modal.js ainda são importados aqui só por causa das telas não portadas
-// (que usam legado.css); saem quando todas forem portadas.
 
-import '/assets/js/barra-modal.js';
 import { exigirLogin } from '/assets/js/guard.js';
 import { PAGINAS, TELAS } from '/assets/js/navegacao.js';
-import '/assets/js/toast.js';
 
 /**
  * Primeira linha de toda tela em /features/<chave>/index.js:
