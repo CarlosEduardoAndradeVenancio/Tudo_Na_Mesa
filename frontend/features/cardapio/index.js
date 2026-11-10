@@ -1,417 +1,303 @@
-// Tela de Cardápio — consulta para todos (cards por categoria) e gestão para o administrador (HU02).
-// CA02: só o administrador vê os botões de criar, alterar e inativar (o backend também confere).
-// O administrador carrega /cardapio/gestao (inclui inativos); os demais, /cardapio (só ativos).
-
+// Tela de cardápio: consulta para todos (cards por categoria) e gestão para o administrador (HU02).
+// CA02: só o administrador vê o "+ Novo item" e abre o modal ao clicar no card (o backend também confere).
+// O administrador carrega /cardapio/gestao (inclui desativados); os demais, /cardapio (só ativos).
 import { api } from '/assets/js/api.js';
 import { abrirTela } from '/assets/js/layout.js';
-import { toast_erro, toast_sucesso } from '/assets/js/toast.js';
 
-const usuario = await abrirTela('cardapio'); // qualquer funcionário logado pode consultar
+const usuario = await abrirTela('cardapio');
 const ehAdministrador = usuario.funcoes.includes('administrador');
 
-const lista   = document.getElementById('lista-itens');
-const filtros = document.getElementById('filtros-cardapio');
-const formatoReal = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+const filtros = document.getElementById('filtros');
+const lista = document.getElementById('lista-itens');
+const modal = document.getElementById('modal-editar');
+const form = document.getElementById('form-item');
+const tituloModal = document.getElementById('modal-titulo');
+const campoNome = document.getElementById('input-nome');
+const campoDescricao = document.getElementById('input-descricao');
+const campoPreco = document.getElementById('input-preco');
+const grupoCategoria = document.getElementById('grupo-categoria');
+const radioAtivado = document.getElementById('radio-ativado');
+const radioDesativado = document.getElementById('radio-desativado');
+const grupoAdicionais = document.getElementById('grupo-adicionais');
+const msgErro = document.getElementById('msg-erro');
+const botaoInativar = document.getElementById('btn-inativar');
 
 let itens = [];
-let categorias = []; // [{ id_categoria, nome, ativa }]
-let categoriaAtual = null; // id_categoria
+let categorias = []; // [{ id_categoria, nome }]
+let filtroAtual = null; // id_categoria
+let itemSendoEditado = null; // null = cadastrando um novo item
 
-// --- Carga ---------------------------------------------------------
-
-/** Ordem alfabética, mas categorias só de adicionais (ex.: bordas) vão para o fim. */
-function compararCategorias(a, b) {
-  const soAdicionais = (c) => {
-    const doGrupo = itens.filter((i) => i.id_categoria === c.id_categoria);
-    return doGrupo.length > 0 && doGrupo.every((i) => i.tipo === 'adicional') ? 1 : 0;
-  };
-  return soAdicionais(a) - soAdicionais(b) || a.nome.localeCompare(b.nome, 'pt-BR');
+function formatarPreco(valor) {
+  return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
+
+/**
+ * No protótipo "Adicionais" é só mais uma categoria; aqui todo item tem tipo produto ou adicional.
+ * O tipo sai da categoria: quem está na categoria "Adicionais" é adicional, o resto é produto.
+ */
+function tipoDaCategoria(idCategoria) {
+  const categoria = categorias.find((c) => c.id_categoria === idCategoria);
+  const nome = (categoria?.nome ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  return nome === 'adicionais' ? 'adicional' : 'produto';
+}
+
+// ---------- Carga ----------
 
 async function carregar() {
   if (ehAdministrador) {
     ({ itens, categorias } = await api('/cardapio/gestao'));
   } else {
     ({ itens } = await api('/cardapio'));
-    const vistas = new Map(itens.map((i) => [i.id_categoria, { id_categoria: i.id_categoria, nome: i.categoria, ativa: true }]));
+    const vistas = new Map(itens.map((i) => [i.id_categoria, { id_categoria: i.id_categoria, nome: i.categoria }]));
     categorias = [...vistas.values()];
   }
-  categorias.sort(compararCategorias);
+  // Ordem de cadastro (Pizzas primeiro, Adicionais no fim), como os filtros do protótipo.
+  categorias.sort((a, b) => a.id_categoria - b.id_categoria);
 
-  if (!categorias.some((c) => c.id_categoria === categoriaAtual)) {
-    categoriaAtual = categorias[0]?.id_categoria ?? null;
+  if (!categorias.some((c) => c.id_categoria === filtroAtual)) {
+    filtroAtual = categorias[0]?.id_categoria ?? null;
   }
   mostrarFiltros();
   mostrarItens();
 }
 
-// --- Lista ---------------------------------------------------------
-
-function criarIcone(classe) {
-  const icone = document.createElement('i');
-  icone.className = classe;
-  icone.setAttribute('aria-hidden', 'true');
-  return icone;
-}
-
-function criarBotaoIcone(classeIcone, classeBotao, rotulo, aoClicar) {
-  const botao = document.createElement('button');
-  botao.type = 'button';
-  botao.className = `btn btn-secundario btn-redondo ${classeBotao}`;
-  botao.title = rotulo;
-  botao.setAttribute('aria-label', rotulo);
-  botao.append(criarIcone(classeIcone));
-  botao.addEventListener('click', aoClicar);
-  return botao;
-}
-
-function criarCartao(item) {
-  const cartao = document.createElement('article');
-  cartao.className = 'card card-item';
-  if (item.ativo === false) cartao.classList.add('inativo');
-
-  const titulo = document.createElement('h2');
-  titulo.textContent = item.nome;
-
-  const descricao = document.createElement('p');
-  descricao.className = 'descricao';
-  descricao.textContent = item.descricao;
-
-  const preco = document.createElement('p');
-  preco.className = 'preco';
-  preco.textContent = formatoReal.format(item.preco);
-
-  cartao.append(titulo, descricao, preco);
-
-  const selos = document.createElement('div');
-  selos.className = 'selos';
-  if (item.tipo === 'adicional') {
-    const selo = document.createElement('span');
-    selo.className = 'selo selo-neutro';
-    selo.textContent = 'Adicional';
-    selos.append(selo);
-  }
-  if (item.ativo === false) {
-    const selo = document.createElement('span');
-    selo.className = 'selo selo-perigo';
-    selo.textContent = 'Inativo';
-    selos.append(selo);
-  }
-  if (selos.childElementCount > 0) cartao.append(selos);
-
-  if (ehAdministrador) {
-    const acoes = document.createElement('div');
-    acoes.className = 'card-acoes';
-    acoes.append(
-      criarBotaoIcone('fas fa-edit', 'btn-alerta', `Editar ${item.nome}`, () => abrirEdicao(item)),
-      item.ativo
-        ? criarBotaoIcone('fas fa-ban', 'btn-perigo', `Inativar ${item.nome}`, () => alternarItem(item))
-        : criarBotaoIcone('fas fa-check', 'btn-sucesso', `Reativar ${item.nome}`, () => alternarItem(item)),
-    );
-    cartao.append(acoes);
-  }
-
-  return cartao;
-}
-
-function mensagemVazia(texto) {
-  const vazio = document.createElement('p');
-  vazio.className = 'lista-vazia';
-  vazio.textContent = texto;
-  return vazio;
-}
-
-function mostrarItens() {
-  if (categoriaAtual === null) {
-    lista.replaceChildren(mensagemVazia('Nenhum item cadastrado no cardápio.'));
-    return;
-  }
-
-  const filtrados = itens.filter((item) => item.id_categoria === categoriaAtual);
-  lista.replaceChildren(
-    ...(filtrados.length ? filtrados.map(criarCartao) : [mensagemVazia('Nenhum item nesta categoria.')])
-  );
-}
+// ---------- Lista ----------
 
 function mostrarFiltros() {
   filtros.replaceChildren();
-
   for (const categoria of categorias) {
     const botao = document.createElement('button');
     botao.type = 'button';
-    botao.textContent = categoria.ativa ? categoria.nome : `${categoria.nome} (inativa)`;
-    botao.classList.toggle('ativo', categoria.id_categoria === categoriaAtual);
-    botao.addEventListener('click', () => {
-      categoriaAtual = categoria.id_categoria;
-      for (const outro of filtros.querySelectorAll('button')) {
-        outro.classList.toggle('ativo', outro === botao);
-      }
-      mostrarItens();
-    });
+    botao.textContent = categoria.nome;
+    botao.dataset.categoria = String(categoria.id_categoria);
+    botao.classList.toggle('ativo', categoria.id_categoria === filtroAtual);
+    botao.addEventListener('click', () => mudarFiltro(categoria.id_categoria));
     filtros.append(botao);
   }
 }
 
-// --- Confirmação ---------------------------------------------------
-
-function confirmar(titulo, mensagem) {
-  const dialog = document.getElementById('dialog-confirmacao');
-  const sim = document.getElementById('btn-confirmacao-confirmar');
-  const nao = document.getElementById('btn-confirmacao-cancelar');
-  document.getElementById('dialog-confirmacao-titulo').textContent = titulo;
-  document.getElementById('dialog-confirmacao-mensagem').textContent = mensagem;
-
-  return new Promise((resolve) => {
-    let resposta = false;
-    const aoSim = () => { resposta = true; dialog.close(); };
-    const aoNao = () => dialog.close();
-    sim.addEventListener('click', aoSim);
-    nao.addEventListener('click', aoNao);
-    dialog.addEventListener('close', () => {
-      sim.removeEventListener('click', aoSim);
-      nao.removeEventListener('click', aoNao);
-      resolve(resposta); // Esc também cai aqui, como cancelamento
-    }, { once: true });
-    dialog.showModal();
-  });
+function mudarFiltro(idCategoria) {
+  filtroAtual = idCategoria;
+  for (const botao of filtros.querySelectorAll('button')) {
+    botao.classList.toggle('ativo', Number(botao.dataset.categoria) === idCategoria);
+  }
+  mostrarItens();
 }
 
-async function alternarItem(item) {
-  const acao = item.ativo ? 'inativar' : 'reativar';
-  const ok = await confirmar(
-    `Confirmar: ${acao}`,
-    item.ativo
-      ? `Inativar "${item.nome}"? Ele deixa de aparecer no cardápio, mas os pedidos antigos continuam com ele.`
-      : `Reativar "${item.nome}"? Ele volta a aparecer no cardápio.`
-  );
-  if (!ok) return;
+function mostrarItens() {
+  lista.replaceChildren();
 
-  try {
-    await api(`/cardapio/itens/${item.id_item}`, { metodo: 'PUT', corpo: { ativo: !item.ativo } });
-    toast_sucesso(`Item "${item.nome}" ${item.ativo ? 'inativado' : 'reativado'}.`);
-    await carregar();
-  } catch (e) {
-    toast_erro(e.message);
+  const filtrados = itens
+    .filter((item) => item.id_categoria === filtroAtual)
+    // ativados primeiro, desativados no final da lista
+    .sort((a, b) => Number(a.ativo === false) - Number(b.ativo === false));
+
+  if (filtrados.length === 0) {
+    const vazio = document.createElement('p');
+    vazio.textContent = 'Nenhum item nesta categoria.';
+    lista.append(vazio);
+    return;
+  }
+
+  for (const item of filtrados) {
+    const desativado = item.ativo === false;
+
+    const card = document.createElement('div');
+    card.className = 'card';
+    if (desativado) card.classList.add('item-desativado');
+    if (ehAdministrador) card.addEventListener('click', () => abrirModalEditar(item));
+
+    const titulo = document.createElement('h2');
+    titulo.textContent = item.nome;
+
+    const descricao = document.createElement('p');
+    descricao.textContent = item.descricao;
+
+    const preco = document.createElement('p');
+    preco.textContent = formatarPreco(item.preco);
+
+    const selo = document.createElement('span');
+    selo.className = `selo-status ${desativado ? 'selo-desativado' : 'selo-ativado'}`;
+    selo.textContent = desativado ? 'Desativado' : 'Ativado';
+
+    card.append(titulo, descricao, preco, selo);
+    lista.append(card);
   }
 }
 
-// --- Modal de item -------------------------------------------------
+// ---------- Modal ----------
 
-const dialogItem      = document.getElementById('dialog-item');
-const formItem        = document.getElementById('form-item');
-const tituloItem      = document.getElementById('dialog-item-titulo');
-const campoNome       = document.getElementById('item-nome');
-const campoPreco      = document.getElementById('item-preco');
-const campoCategoria  = document.getElementById('item-categoria');
-const campoTipo       = document.getElementById('item-tipo');
-const campoDescricao  = document.getElementById('item-descricao');
-const campoAtivo      = document.getElementById('item-ativo');
-const grupoAtivo      = document.getElementById('grupo-item-ativo');
-const grupoAdicionais = document.getElementById('grupo-adicionais');
-const listaAdicionais = document.getElementById('lista-adicionais');
-const erroItem        = document.getElementById('erro-item');
-const botaoSalvarItem = document.getElementById('btn-salvar-item');
+function mostrarErro(texto) {
+  msgErro.textContent = texto;
+  msgErro.hidden = !texto;
+}
 
-let itemEmEdicao = null; // null = cadastro
+function criarOpcao(tipo, nome, valor, id, texto, marcado) {
+  const input = document.createElement('input');
+  input.type = tipo;
+  input.name = nome;
+  input.value = valor;
+  input.id = id;
+  input.checked = marcado;
 
+  const rotulo = document.createElement('label');
+  rotulo.htmlFor = id;
+  rotulo.textContent = texto;
+  return [input, rotulo];
+}
+
+/** Um rádio por categoria do banco (no protótipo eram fixas). */
 function preencherCategorias(selecionada) {
-  campoCategoria.replaceChildren();
+  grupoCategoria.replaceChildren(grupoCategoria.firstElementChild);
   for (const categoria of categorias) {
-    // Categoria inativa só aparece se já for a do item (para não trocar sem querer).
-    if (!categoria.ativa && categoria.id_categoria !== selecionada) continue;
-    const opcao = document.createElement('option');
-    opcao.value = String(categoria.id_categoria);
-    opcao.textContent = categoria.ativa ? categoria.nome : `${categoria.nome} (inativa)`;
-    campoCategoria.append(opcao);
+    const id = `radio-categoria-${categoria.id_categoria}`;
+    const [radio, rotulo] = criarOpcao('radio', 'categoria', categoria.id_categoria, id, categoria.nome,
+      categoria.id_categoria === selecionada);
+    radio.addEventListener('change', atualizarAdicionais);
+    grupoCategoria.append(radio, rotulo);
   }
-  if (selecionada !== null) campoCategoria.value = String(selecionada);
 }
 
+function categoriaMarcada() {
+  const radio = grupoCategoria.querySelector('input:checked');
+  return radio ? Number(radio.value) : null;
+}
+
+/** Caixas com os adicionais ativos (e os já vinculados, mesmo desativados). */
 function preencherAdicionais(marcados) {
-  const opcoes = itens.filter((i) => i.tipo === 'adicional' && (i.ativo || marcados.includes(i.id_item)));
-  listaAdicionais.replaceChildren();
-
-  if (opcoes.length === 0) {
-    listaAdicionais.append(mensagemVazia('Nenhum adicional cadastrado. Cadastre itens do tipo adicional primeiro.'));
-    return;
-  }
-
+  grupoAdicionais.replaceChildren(grupoAdicionais.firstElementChild);
+  const opcoes = itens.filter((i) => i.tipo === 'adicional' && (i.ativo !== false || marcados.includes(i.id_item)));
   for (const adicional of opcoes) {
-    const rotulo = document.createElement('label');
-    const caixa = document.createElement('input');
-    caixa.type = 'checkbox';
-    caixa.name = 'adicionais';
-    caixa.value = String(adicional.id_item);
-    caixa.checked = marcados.includes(adicional.id_item);
-    rotulo.append(caixa, ` ${adicional.nome} (${formatoReal.format(adicional.preco)})`);
-    listaAdicionais.append(rotulo);
+    const id = `caixa-adicional-${adicional.id_item}`;
+    grupoAdicionais.append(...criarOpcao('checkbox', 'adicionais', adicional.id_item, id,
+      `${adicional.nome} (${formatarPreco(adicional.preco)})`, marcados.includes(adicional.id_item)));
   }
+  atualizarAdicionais();
 }
 
-function atualizarVisibilidadeAdicionais() {
-  grupoAdicionais.hidden = campoTipo.value !== 'produto';
+/** Só produto aceita adicionais: a lista some quando a categoria escolhida é a de adicionais. */
+function atualizarAdicionais() {
+  const temOpcoes = grupoAdicionais.querySelector('input') !== null;
+  grupoAdicionais.hidden = !temOpcoes || tipoDaCategoria(categoriaMarcada()) !== 'produto';
 }
 
-function abrirCadastro() {
-  if (!categorias.some((c) => c.ativa)) {
-    toast_erro('Cadastre uma categoria ativa antes de adicionar itens.');
+function limparFormulario(categoria, adicionais) {
+  form.reset();
+  preencherCategorias(categoria);
+  preencherAdicionais(adicionais);
+  radioAtivado.checked = true;
+  mostrarErro('');
+}
+
+function abrirModalNovo() {
+  itemSendoEditado = null;
+  // Já deixa marcada a categoria do filtro que está aberto
+  limparFormulario(filtroAtual, []);
+
+  tituloModal.textContent = 'Novo Item';
+  botaoInativar.hidden = true;
+  modal.classList.add('aberto');
+}
+
+function abrirModalEditar(item) {
+  itemSendoEditado = item;
+  limparFormulario(item.id_categoria, item.adicionais ?? []);
+
+  tituloModal.textContent = 'Editar Item';
+  campoNome.value = item.nome;
+  campoDescricao.value = item.descricao;
+  campoPreco.value = item.preco;
+  (item.ativo === false ? radioDesativado : radioAtivado).checked = true;
+
+  // O botão Inativar só faz sentido para item ativado.
+  botaoInativar.hidden = item.ativo === false;
+  modal.classList.add('aberto');
+}
+
+function fecharModal() {
+  modal.classList.remove('aberto');
+  itemSendoEditado = null;
+}
+
+async function salvarItem() {
+  const nome = campoNome.value.trim();
+  const descricao = campoDescricao.value.trim();
+  const preco = campoPreco.value; // texto: o backend valida e não passa por float
+  const idCategoria = categoriaMarcada();
+  const tipo = tipoDaCategoria(idCategoria);
+  const ativo = radioAtivado.checked;
+  const adicionais = tipo === 'produto'
+    ? [...grupoAdicionais.querySelectorAll('input:checked')].map((c) => Number(c.value))
+    : [];
+
+  if (!nome) {
+    mostrarErro('Informe o nome do item.');
     return;
   }
-  itemEmEdicao = null;
-  formItem.reset();
-  tituloItem.textContent = 'Novo item';
-  botaoSalvarItem.textContent = 'Adicionar';
-  preencherCategorias(categorias.find((c) => c.id_categoria === categoriaAtual && c.ativa)?.id_categoria ?? null);
-  preencherAdicionais([]);
-  grupoAtivo.hidden = true;
-  atualizarVisibilidadeAdicionais();
-  erroItem.textContent = '';
-  dialogItem.showModal();
-}
+  if (preco === '' || Number(preco) < 0) {
+    mostrarErro('Informe um preço válido.');
+    return;
+  }
 
-function abrirEdicao(item) {
-  itemEmEdicao = item;
-  tituloItem.textContent = 'Editar item';
-  botaoSalvarItem.textContent = 'Salvar alterações';
-  campoNome.value = item.nome;
-  campoPreco.value = item.preco.toFixed(2).replace('.', ',');
-  preencherCategorias(item.id_categoria);
-  campoTipo.value = item.tipo;
-  campoDescricao.value = item.descricao;
-  campoAtivo.checked = item.ativo;
-  grupoAtivo.hidden = false;
-  preencherAdicionais(item.adicionais ?? []);
-  atualizarVisibilidadeAdicionais();
-  erroItem.textContent = '';
-  dialogItem.showModal();
-}
-
-campoTipo.addEventListener('change', atualizarVisibilidadeAdicionais);
-document.getElementById('btn-cancelar-item').addEventListener('click', () => dialogItem.close());
-
-formItem.addEventListener('submit', async (evento) => {
-  evento.preventDefault();
-  erroItem.textContent = '';
-  botaoSalvarItem.disabled = true;
-
-  const corpo = {
-    nome: campoNome.value.trim(),
-    preco: campoPreco.value.trim(), // "39,90": o backend aceita vírgula e não passa por float
-    id_categoria: Number(campoCategoria.value),
-    tipo: campoTipo.value,
-    descricao: campoDescricao.value.trim(),
-  };
-  const adicionais = corpo.tipo === 'produto'
-    ? [...listaAdicionais.querySelectorAll('input:checked')].map((c) => Number(c.value))
-    : [];
+  const corpo = { nome, descricao, preco, id_categoria: idCategoria, tipo };
+  const editado = itemSendoEditado;
 
   try {
     let idItem;
-    if (itemEmEdicao === null) {
+    if (editado === null) {
       ({ id_item: idItem } = await api('/cardapio/itens', { metodo: 'POST', corpo }));
+      // O cadastro sempre cria ativado; se marcaram Desativado, desativa em seguida.
+      if (!ativo) await api(`/cardapio/itens/${idItem}`, { metodo: 'PUT', corpo: { ativo: false } });
     } else {
-      idItem = itemEmEdicao.id_item;
-      // Ao virar adicional, os vínculos saem antes; o backend recusa trocar o tipo com vínculos.
-      if (corpo.tipo !== itemEmEdicao.tipo && (itemEmEdicao.adicionais ?? []).length > 0) {
+      idItem = editado.id_item;
+      // Ao virar adicional, os vínculos saem antes: o backend recusa trocar o tipo com vínculos.
+      if (tipo !== editado.tipo && (editado.adicionais ?? []).length > 0) {
         await api(`/cardapio/itens/${idItem}/adicionais`, { metodo: 'PUT', corpo: { adicionais: [] } });
       }
-      await api(`/cardapio/itens/${idItem}`, { metodo: 'PUT', corpo: { ...corpo, ativo: campoAtivo.checked } });
+      await api(`/cardapio/itens/${idItem}`, { metodo: 'PUT', corpo: { ...corpo, ativo } });
     }
 
-    const mudouAdicionais = corpo.tipo === 'produto' &&
-      JSON.stringify(adicionais) !== JSON.stringify(itemEmEdicao?.adicionais ?? []);
-    if (mudouAdicionais) {
+    const anteriores = editado?.adicionais ?? [];
+    if (tipo === 'produto' && JSON.stringify(adicionais) !== JSON.stringify(anteriores)) {
       await api(`/cardapio/itens/${idItem}/adicionais`, { metodo: 'PUT', corpo: { adicionais } });
     }
-
-    dialogItem.close();
-    toast_sucesso(itemEmEdicao === null ? `Item "${corpo.nome}" adicionado.` : `Item "${corpo.nome}" atualizado.`);
-    categoriaAtual = corpo.id_categoria;
-    await carregar();
   } catch (e) {
-    erroItem.textContent = e.message;
-    toast_erro(e.message);
-    if (itemEmEdicao === null) await carregar(); // o item pode ter sido criado antes de falhar nos adicionais
-  } finally {
-    botaoSalvarItem.disabled = false;
+    mostrarErro(e.message);
+    if (editado === null) await carregar(); // o item pode ter sido criado antes de falhar nos adicionais
+    return;
   }
-});
 
-// --- Modal de categorias -------------------------------------------
-
-const dialogCategorias = document.getElementById('dialog-categorias');
-const listaCategorias  = document.getElementById('lista-categorias');
-const formCategoria    = document.getElementById('form-categoria');
-const campoNovaCat     = document.getElementById('categoria-nova');
-const erroCategoria    = document.getElementById('erro-categoria');
-
-function mostrarCategoriasNoModal() {
-  listaCategorias.replaceChildren();
-
-  for (const categoria of categorias) {
-    const linha = document.createElement('li');
-    linha.classList.toggle('inativa', !categoria.ativa);
-
-    const campo = document.createElement('input');
-    campo.value = categoria.nome;
-    campo.maxLength = 50;
-    campo.setAttribute('aria-label', `Nome da categoria ${categoria.nome}`);
-
-    const salvar = criarBotaoIcone('fas fa-save', 'btn-alerta', `Salvar o nome de ${categoria.nome}`, () =>
-      salvarCategoria(categoria, { nome: campo.value.trim() }));
-
-    const alternar = categoria.ativa
-      ? criarBotaoIcone('fas fa-ban', 'btn-perigo', `Inativar ${categoria.nome}`, () =>
-          salvarCategoria(categoria, { ativa: false }))
-      : criarBotaoIcone('fas fa-check', 'btn-sucesso', `Reativar ${categoria.nome}`, () =>
-          salvarCategoria(categoria, { ativa: true }));
-
-    linha.append(campo, salvar, alternar);
-    listaCategorias.append(linha);
-  }
+  fecharModal();
+  // Se o item foi para outra categoria, abre a aba dele para o usuário ver onde foi parar
+  filtroAtual = idCategoria;
+  await carregar();
 }
 
-async function salvarCategoria(categoria, corpo) {
-  erroCategoria.textContent = '';
+async function inativarItem() {
+  const item = itemSendoEditado;
+  if (item === null) return;
+
+  if (!window.confirm(`Inativar "${item.nome}" do cardápio?`)) return;
+
   try {
-    await api(`/cardapio/categorias/${categoria.id_categoria}`, { metodo: 'PUT', corpo });
-    toast_sucesso(corpo.ativa === false
-      ? `Categoria "${categoria.nome}" inativada: os itens dela saem do cardápio.`
-      : `Categoria "${corpo.nome ?? categoria.nome}" atualizada.`);
-    await carregar();
-    mostrarCategoriasNoModal();
+    await api(`/cardapio/itens/${item.id_item}`, { metodo: 'PUT', corpo: { ativo: false } });
   } catch (e) {
-    erroCategoria.textContent = e.message;
+    mostrarErro(e.message);
+    return;
   }
+
+  fecharModal();
+  await carregar();
 }
-
-formCategoria.addEventListener('submit', async (evento) => {
-  evento.preventDefault();
-  erroCategoria.textContent = '';
-  const nome = campoNovaCat.value.trim();
-  try {
-    const nova = await api('/cardapio/categorias', { metodo: 'POST', corpo: { nome } });
-    formCategoria.reset();
-    toast_sucesso(`Categoria "${nome}" adicionada.`);
-    categoriaAtual = nova.id_categoria;
-    await carregar();
-    mostrarCategoriasNoModal();
-  } catch (e) {
-    erroCategoria.textContent = e.message;
-  }
-});
-
-document.getElementById('btn-fechar-categorias').addEventListener('click', () => dialogCategorias.close());
-
-// --- Início --------------------------------------------------------
 
 if (ehAdministrador) {
-  document.getElementById('acoes-gestao').hidden = false;
-  document.getElementById('btn-novo-item').addEventListener('click', abrirCadastro);
-  document.getElementById('btn-categorias').addEventListener('click', () => {
-    erroCategoria.textContent = '';
-    mostrarCategoriasNoModal();
-    dialogCategorias.showModal();
+  document.getElementById('acoes').hidden = false;
+  document.getElementById('btn-novo').addEventListener('click', abrirModalNovo);
+  document.getElementById('btn-cancelar').addEventListener('click', fecharModal);
+  botaoInativar.addEventListener('click', inativarItem);
+  form.addEventListener('submit', (evento) => {
+    evento.preventDefault();
+    salvarItem();
   });
 }
 

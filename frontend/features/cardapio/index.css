@@ -1,121 +1,212 @@
-/* Cardápio: cards de item com nome, descrição, preço e selo de adicional. */
+/* Tela de cardápio, como na branch frontend (cardapio/cardapio.html). */
 
-#lista-itens {
-  justify-content: flex-start;
-  text-align: left;
-}
-
-.card-item {
+/* Os filtros ficam centralizados; o botão "+ Novo item" fica à esquerda sem tirá-los do centro. */
+.linha-controles {
   display: flex;
-  flex-direction: column;
-  flex: 1 1 14rem;
-  max-width: 18rem;
-}
-
-.card-item h2 {
-  font-size: 1.15rem;
-  line-height: 1.3;
-}
-
-.card-item .descricao {
-  font-size: 0.85rem;
-  color: var(--cor-texto-suave);
-}
-
-.card-item .preco {
-  margin-top: auto;
-  padding-top: 0.75rem;
-  color: var(--cor-texto);
-  font-size: 1.1rem;
-}
-
-.card-item .selo {
-  align-self: flex-start;
-  margin-top: 0.5rem;
-}
-
-.lista-vazia {
+  align-items: center;
+  justify-content: center;
+  position: relative;
   width: 100%;
-  margin: 1rem 0;
-  color: var(--cor-texto-suave);
-  text-align: center;
+  padding: 1rem 2rem;
+  margin-top: 10rem;
+}
+
+.filtros {
+  display: flex;
+  gap: 15px;
+}
+
+.acoes {
+  position: absolute;
+  left: 245px;
+  right: auto;
 }
 
 @media (max-width: 600px) {
-  #lista-itens { justify-content: center; }
-  .card-item { max-width: none; }
+  .linha-controles {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .acoes {
+    position: static;
+  }
 }
 
-/* --- Gestão (HU02, só administrador) --- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 2rem;
+  max-width: 80%;
+  margin: 0 auto;
+  padding: 3rem 2rem 2rem 2rem;
+}
 
-.acoes-gestao { display: flex; gap: 0.5rem; }
+.btn-novo {
+  padding: 0.6rem 1.1rem;
+  border-radius: 1.5rem;
+  font-size: 0.95rem;
+}
 
-.card-item .selos { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.5rem; }
-.card-item .selos .selo { margin-top: 0; }
+/* ===== Itens ativados x desativados ===== */
+.card {
+  position: relative;
+  border: 0.1rem solid transparent; /* reserva o espaço da borda para o card não "pular" */
+}
 
-.card-item.inativo h2,
-.card-item.inativo .descricao,
-.card-item.inativo .preco { opacity: 0.55; }
+/* Card desativado: borda tracejada, fundo mais escuro e textos apagados */
+.card.item-desativado {
+  border: 0.1rem dashed var(--cor-desativado-borda);
+  background-color: var(--cor-desativado-fundo);
+}
 
-.card-acoes {
+.card.item-desativado h2,
+.card.item-desativado p {
+  color: var(--cor-desativado-texto);
+}
+
+.card.item-desativado:hover {
+  border-color: var(--cor-destaque);
+}
+
+/* Selo de status */
+.selo-status {
+  display: inline-block;
+  margin-top: 0.8rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: 2rem;
+  font-size: 0.75rem;
+  font-weight: bold;
+}
+
+.selo-ativado {
+  background: var(--cor-sucesso-fundo);
+  color: var(--cor-sucesso);
+}
+
+.selo-desativado {
+  background: var(--cor-perigo);
+  color: var(--cor-sobre-botao);
+}
+
+/* Caixa do modal: limita a altura e organiza em coluna */
+#modal-editar .modal-conteudo {
+  width: min(92vw, 520px);
+  max-height: 90vh;
+  padding: 1.25rem;
   display: flex;
-  gap: 0.4rem;
-  margin-top: 0.75rem;
+  flex-direction: column;
+  gap: 0.75rem;
 }
 
-#dialog-item { max-width: 560px; }
-#dialog-categorias { max-width: 480px; }
-
-#item-descricao { resize: vertical; }
-
-.lista-checks {
+#modal-editar .modal-conteudo h2 {
   margin: 0;
-  padding: 1rem;
-  border: 1px solid var(--cor-borda);
-  border-radius: var(--raio);
+  font-size: 1.25rem;
+  flex-shrink: 0;
 }
 
-.lista-checks legend { padding: 0 0.35rem; font-weight: 600; }
+/* Área dos campos: é ela que rola quando a tela é pequena */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem 0.8rem;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+  min-height: 0; /* necessário para o scroll funcionar dentro do flex */
+}
 
-.lista-checks label {
+.form-grid .campo-grupo {
+  margin: 0;
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.35rem;
-  font-weight: 400;
+  flex-direction: column;
+  gap: 0.25rem;
 }
 
-.lista-checks input { width: auto; margin: 0; }
-.lista-checks .lista-vazia { margin: 0; text-align: left; }
-
-.campo-checkbox {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0.75rem 0 0;
-  font-weight: 400;
+.form-grid .campo-grupo.largo {
+  grid-column: 1 / -1;
 }
 
-.campo-checkbox input { width: auto; margin: 0; }
+.form-grid label {
+  font-size: 0.85rem;
+}
 
-.lista-categorias {
-  margin: 0 0 1rem;
+.form-grid input[type="text"],
+.form-grid input[type="number"] {
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  font-size: 0.95rem;
+}
+
+.form-grid textarea {
+  width: 100%;
+  min-height: 4rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 0.5rem;
+  border: 0.1rem solid var(--cor-textarea-borda);
+  background-color: var(--cor-textarea-fundo);
+  color: var(--cor-campo);
+  font-family: inherit;
+  font-size: 0.95rem;
+  resize: vertical;
+}
+
+/* Radios (Categoria / Status) e caixas (Adicionais) na mesma linha */
+.campo-radio {
+  flex-direction: row !important;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem !important;
+}
+
+.campo-radio > label:first-child {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.campo-radio > input {
+  width: auto;
   padding: 0;
-  list-style: none;
+  margin: 0;
 }
 
-.lista-categorias li {
+.campo-radio > label:not(:first-child) {
+  display: inline;
+  margin: 0;
+}
+
+.campo-radio[hidden] {
+  display: none;
+}
+
+#msg-erro {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+/* Rodapé fixo com Inativar / Cancelar / Salvar */
+#modal-editar .modal-botoes {
+  flex-shrink: 0;
   display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  margin-bottom: 0.5rem;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(128, 128, 128, 0.3);
 }
 
-.lista-categorias li input { flex: 1; margin: 0; }
-.lista-categorias li.inativa input { opacity: 0.55; }
+.btn-excluir {
+  background-color: var(--cor-perigo);
+  border: none;
+  color: var(--cor-sobre-botao);
+  font-weight: bold;
+  padding: 0.7rem 1.2rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
 
-.linha-nova-categoria { display: flex; gap: 0.5rem; }
-.linha-nova-categoria input { flex: 1; margin: 0; }
-
-/* O atributo hidden precisa vencer os display: flex acima. */
-#conteudo [hidden], dialog [hidden] { display: none; }
+/* Celular: campos em uma coluna só */
+@media (max-width: 480px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}

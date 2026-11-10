@@ -1,107 +1,74 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="dark">
+<html lang="pt-BR">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cardápio — TudoNaMesa</title>
-  <link rel="icon" href="/favicon.ico" sizes="48x48">
-  <link rel="icon" href="/assets/img/favicon.png" type="image/png" sizes="192x192">
-  <link rel="stylesheet" href="/assets/css/legado.css">
+  <link rel="stylesheet" href="/assets/css/global.css">
   <link rel="stylesheet" href="/features/cardapio/index.css">
 </head>
 <body>
   <header id="cabecalho"></header>
-  <main id="conteudo">
-    <div class="linha-controles">
-      <div class="filtros" id="filtros-cardapio" role="group" aria-label="Filtrar por categoria"></div>
-      <div class="acoes-gestao" id="acoes-gestao" hidden>
-        <button type="button" class="btn btn-secundario" id="btn-categorias">Categorias</button>
-        <button type="button" class="btn btn-novo" id="btn-novo-item">+ Novo item</button>
-      </div>
+
+  <div class="linha-controles">
+    <div class="filtros" id="filtros"></div>
+
+    <div class="acoes" id="acoes" hidden>
+      <button type="button" class="btn-novo" id="btn-novo">+ Novo item</button>
     </div>
+  </div>
 
-    <div id="lista-itens" class="grade"></div>
-  </main>
+  <div id="lista-itens" class="grid"></div>
 
-  <!-- Cadastro e edição de item (HU02): só o administrador abre -->
-  <dialog id="dialog-item" aria-labelledby="dialog-item-titulo">
-    <h2 id="dialog-item-titulo">Novo item</h2>
-    <form id="form-item">
-      <div class="form-grid">
-        <div class="campo-grupo largo">
-          <label for="item-nome">Nome</label>
-          <input id="item-nome" name="nome" maxlength="100" required autocomplete="off">
+  <!-- Modal usado tanto para CADASTRAR quanto para EDITAR (só o administrador abre) -->
+  <div id="modal-editar" class="modal-overlay">
+    <form id="form-item" method="post">
+      <div class="modal-conteudo">
+        <h2 id="modal-titulo">Novo Item</h2>
+
+        <div class="form-grid">
+          <div class="campo-grupo largo">
+            <label for="input-nome">Nome do Item:</label>
+            <input type="text" id="input-nome" placeholder="Digite o nome do item">
+          </div>
+
+          <div class="campo-grupo">
+            <label for="input-descricao">Descrição:</label>
+            <textarea id="input-descricao" placeholder="Digite a descrição"></textarea>
+          </div>
+
+          <div class="campo-grupo">
+            <label for="input-preco">Preço:</label>
+            <input type="number" id="input-preco" placeholder="Digite o preço" step="0.01" min="0">
+          </div>
+
+          <div class="campo-grupo largo campo-radio" id="grupo-categoria">
+            <label>Categoria:</label>
+          </div>
+
+          <div class="campo-grupo largo campo-radio">
+            <label>Status:</label>
+            <input type="radio" id="radio-ativado" name="status" value="ativado" checked>
+            <label for="radio-ativado">Ativado</label>
+            <input type="radio" id="radio-desativado" name="status" value="desativado">
+            <label for="radio-desativado">Desativado</label>
+          </div>
+
+          <div class="campo-grupo largo campo-radio" id="grupo-adicionais">
+            <label>Adicionais permitidos:</label>
+          </div>
+
+          <p id="msg-erro" class="msg-erro" hidden></p>
         </div>
 
-        <div class="campo-grupo">
-          <label for="item-preco">Preço (R$)</label>
-          <input id="item-preco" name="preco" inputmode="decimal" placeholder="0,00" required autocomplete="off">
+        <div class="modal-botoes">
+          <button type="button" class="btn-excluir" id="btn-inativar" hidden>Inativar</button>
+          <button type="button" class="btn-cancelar" id="btn-cancelar">Cancelar</button>
+          <button type="submit" class="btn-salvar">Salvar</button>
         </div>
-
-        <div class="campo-grupo">
-          <label for="item-categoria">Categoria</label>
-          <select id="item-categoria" name="id_categoria" required></select>
-        </div>
-
-        <div class="campo-grupo largo">
-          <label for="item-tipo">Tipo</label>
-          <select id="item-tipo" name="tipo">
-            <option value="produto">Produto (pedido sozinho)</option>
-            <option value="adicional">Adicional (acompanha um produto, ex.: borda recheada)</option>
-          </select>
-        </div>
-
-        <div class="campo-grupo largo">
-          <label for="item-descricao">Descrição</label>
-          <textarea id="item-descricao" name="descricao" rows="3" maxlength="1000" required></textarea>
-        </div>
-
-        <fieldset class="lista-checks largo" id="grupo-adicionais">
-          <legend>Adicionais permitidos</legend>
-          <div id="lista-adicionais"></div>
-        </fieldset>
-      </div>
-
-      <label class="campo-checkbox" id="grupo-item-ativo">
-        <input type="checkbox" name="ativo" id="item-ativo"> Ativo (aparece no cardápio)
-      </label>
-
-      <p id="erro-item" class="erro" role="alert"></p>
-
-      <div class="modal-botoes">
-        <button type="button" class="btn btn-secundario" id="btn-cancelar-item">Cancelar</button>
-        <button class="btn" type="submit" id="btn-salvar-item">Adicionar</button>
       </div>
     </form>
-  </dialog>
-
-  <!-- Gestão de categorias -->
-  <dialog id="dialog-categorias" aria-labelledby="dialog-categorias-titulo">
-    <h2 id="dialog-categorias-titulo">Categorias</h2>
-    <ul id="lista-categorias" class="lista-categorias"></ul>
-
-    <form id="form-categoria" class="linha-nova-categoria">
-      <label for="categoria-nova" class="sr-only">Nova categoria</label>
-      <input id="categoria-nova" name="nome" maxlength="50" placeholder="Nova categoria" required autocomplete="off">
-      <button class="btn" type="submit">Adicionar</button>
-    </form>
-
-    <p id="erro-categoria" class="erro" role="alert"></p>
-
-    <div class="modal-botoes">
-      <button type="button" class="btn btn-secundario" id="btn-fechar-categorias">Fechar</button>
-    </div>
-  </dialog>
-
-  <!-- Confirmação de inativar/reativar item -->
-  <dialog id="dialog-confirmacao" aria-labelledby="dialog-confirmacao-titulo">
-    <h2 id="dialog-confirmacao-titulo">Confirmar</h2>
-    <p id="dialog-confirmacao-mensagem"></p>
-    <div class="modal-botoes">
-      <button type="button" class="btn btn-secundario" id="btn-confirmacao-cancelar">Cancelar</button>
-      <button type="button" class="btn" id="btn-confirmacao-confirmar">Confirmar</button>
-    </div>
-  </dialog>
+  </div>
 
   <script type="module" src="/features/cardapio/index.js"></script>
 </body>

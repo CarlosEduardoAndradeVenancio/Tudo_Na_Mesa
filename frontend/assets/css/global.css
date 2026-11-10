@@ -23,6 +23,13 @@
   --cor-sobre-destaque: #000;   /* Texto sobre o laranja */
   --cor-erro: red;              /* Mensagens de erro dos formulários */
   --cor-perigo: #a71005;        /* Botão vermelho de ação destrutiva (inativar) */
+  --cor-sucesso: #66bb6a;                       /* Selo "Ativado" */
+  --cor-sucesso-fundo: rgba(46, 125, 50, 0.25);
+  --cor-desativado-fundo: #151517;              /* Card de item desativado */
+  --cor-desativado-borda: #666;
+  --cor-desativado-texto: #777;
+  --cor-textarea-fundo: #121214;                /* Textarea (descrição do item) */
+  --cor-textarea-borda: #444;
   --cor-botao: #d75b23;         /* .botao (abertura) */
   --cor-sobre-botao: #fff;
 
