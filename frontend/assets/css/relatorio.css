@@ -1,4 +1,4 @@
-/* Relatório de pagamentos, como na branch frontend (pagamento/relatorio-pags.html). */
+/* Relatórios (pagamentos e comandas), como na branch frontend (relatorio-pags.html e relatorio.html). */
 
 .conteudo-relatorio {
   width: 100%;
@@ -91,4 +91,13 @@ td {
 
 .btn-imprimir:hover {
   filter: brightness(1.1);
+}
+
+/* Cores dos números de comandas abertas e fechadas */
+.kpi-card .valor.positivo {
+  color: var(--cor-kpi-positivo);
+}
+
+.kpi-card .valor.negativo {
+  color: var(--cor-kpi-negativo);
 }

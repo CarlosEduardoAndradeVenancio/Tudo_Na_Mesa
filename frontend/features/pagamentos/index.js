@@ -217,6 +217,9 @@ function fecharModalPagamento() {
 }
 
 document.getElementById('btn-adicionar-pagamento').addEventListener('click', abrirModalPagamento);
+document.getElementById('btn-relatorio').addEventListener('click', () => {
+  location.href = '/features/pagamentos/relatorio.html';
+});
 document.getElementById('btn-fechar-pagamento').addEventListener('click', fecharModalPagamento);
 
 modalPagamento.addEventListener('click', (evento) => {

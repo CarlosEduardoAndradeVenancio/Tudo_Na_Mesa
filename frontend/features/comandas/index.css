@@ -1,84 +1,65 @@
-/* Comandas: busca por número e cards na ordem mesa + cliente (RN01/CA04). */
+/* Tela de comandas, como na branch frontend (comandas/comandas.html). */
+
+.conteudo-comandas {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 9rem 1rem 2rem 1rem;
+}
 
 .busca-comandas {
   display: flex;
-  align-items: center;
+  flex-direction: row;
+  align-items: flex-end;
   gap: 0.5rem;
-  flex-wrap: wrap;
 }
 
-.busca-comandas input {
-  width: 16rem;
-  margin-top: 0;
+.busca-comandas button {
+  height: 3rem;
+  display: flex;
+  align-items: center;
 }
 
-.grade-comandas {
-  justify-content: flex-start;
-  text-align: left;
-}
-
-.card-comanda {
+.caixa-pesquisa {
+  font-size: 1rem;
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
-  flex: 1 1 15rem;
-  max-width: 18rem;
+  gap: 0.5rem;
 }
 
-.card-comanda h2 {
-  font-size: 1.25rem;
-  line-height: 1.3;
-}
-
-.card-atendimento {
-  color: var(--cor-destaque);
-  font-size: 0.95rem;
-}
-
-.card-cliente {
-  font-size: 1rem;
-  overflow-wrap: anywhere;
-}
-
-.card-comanda .selo {
-  align-self: flex-start;
-  margin-top: 0.35rem;
-}
-
-.card-comanda .card-acoes {
-  margin-top: auto;
-  padding-top: 0.9rem;
-}
-
-.numero-gerado {
-  margin: 0 0 1.25rem;
-  color: var(--cor-texto-suave);
-  font-size: 0.9rem;
-  text-align: center;
-}
-
-#dialog-nova { max-width: 480px; }
-
-@media (max-width: 600px) {
-  .busca-comandas,
-  .busca-comandas input,
-  .busca-comandas .btn {
-    width: 100%;
-  }
-
-  .grade-comandas { justify-content: center; }
-  .card-comanda { max-width: none; }
-}
-
-/* O card inteiro é um link para o detalhe da comanda. */
-a.card-comanda {
-  color: inherit;
-  text-decoration: none;
+#btn-buscar {
+  background-color: var(--cor-destaque);
+  border: none;
+  color: var(--cor-sobre-destaque);
+  font-weight: bold;
+  padding: 0.2rem 1.5rem;
+  border-radius: 1.5rem;
   cursor: pointer;
 }
 
-a.card-comanda:hover,
-a.card-comanda:focus-visible { border-color: var(--cor-destaque); }
+#busca-comanda {
+  padding: 0.7rem;
+  height: 3rem;
+  border: none;
+  border-radius: 1.5rem;
+  background-color: var(--cor-campo);
+  color: var(--cor-superficie);
+}
 
-/* O atributo hidden precisa vencer o display dos grupos do formulário. */
-#dialog-nova [hidden] { display: none; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 2rem;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0 2rem 2rem 2rem;
+}
+
+.card {
+  cursor: pointer;
+}
+
+.mensagem-form-comanda {
+  color: var(--cor-rotulo);
+  line-height: 1.5;
+}

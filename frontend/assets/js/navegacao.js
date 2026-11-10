@@ -15,6 +15,7 @@ export const TELAS = {
   inicio:       { titulo: 'Início',       funcoes: [],                  menu: false, voltar: false },
   mesas:        { titulo: 'Mesas',        funcoes: ['garcom', 'caixa'], imagem: '/assets/img/dining-table.png' },
   comandas:     { titulo: 'Comandas',     funcoes: ['garcom', 'caixa'], imagem: '/assets/img/order.png' },
+  'relatorio-comandas': { titulo: 'Relatório Geral', funcoes: ['caixa'], menu: false, voltarPara: '/features/comandas/' },
   pedidos:      { titulo: 'Comanda',      funcoes: ['garcom', 'caixa'], menu: false, voltarPara: '/features/comandas/' },
   funcionarios: { titulo: 'Funcionários', funcoes: ['administrador'],   imagem: '/assets/img/funcionario.png' },
   cozinha:      { titulo: 'Cozinha',      funcoes: ['cozinha'],         imagem: '/assets/img/chef.png' },

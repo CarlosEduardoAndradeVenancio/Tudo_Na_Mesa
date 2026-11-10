@@ -1,175 +1,167 @@
-// Tela: comandas — comandas abertas (RN01/CA04: mesa e cliente; balcão no fim, a ordem vem do backend)
-// e abertura de comanda de mesa (HU04) ou de balcão/retirada (HU10, só caixa).
-// A mesa fica "ocupada" sozinha: vw_situacao_mesas olha as comandas abertas.
+// Tela de comandas: comandas abertas em cards (RN01/CA04: mesa e cliente), busca pelo número e
+// abertura de comanda de mesa (HU04) ou de balcão/retirada (HU10, só caixa).
+// O número da comanda é gerado pelo banco. A mesa fica "ocupada" sozinha (vw_situacao_mesas).
 // Clicar numa comanda abre o detalhe em /features/pedidos/?comanda=<número>.
-
 import { api } from '/assets/js/api.js';
 import { abrirTela } from '/assets/js/layout.js';
 import { iniciarPolling } from '/assets/js/polling.js';
-import { toast_erro, toast_sucesso } from '/assets/js/toast.js';
 
-const usuario = await abrirTela('comandas'); // quem pode abrir: assets/js/navegacao.js
-const podeAbrirBalcao = usuario.funcoes.some((f) => f === 'caixa' || f === 'administrador');
+const usuario = await abrirTela('comandas');
+const ehCaixa = usuario.funcoes.some((f) => f === 'caixa' || f === 'administrador');
 
-const ROTULO_SITUACAO = { livre: 'livre', reservada: 'reservada', ocupada: 'ocupada' };
+const listaComandas = document.getElementById('lista-comandas');
+const campoBusca = document.getElementById('busca-comanda');
+const modalNova = document.getElementById('modal-nova');
+const formNova = document.getElementById('form-nova-comanda');
+const tipoNova = document.getElementById('tipo-comanda');
+const grupoMesaNova = document.getElementById('grupo-mesa-nova');
+const campoMesaNova = document.getElementById('mesa-comanda');
+const campoCliente = document.getElementById('cliente-comanda');
+const mensagemNova = document.getElementById('mensagem-form-comanda');
 
-const lista         = document.getElementById('lista-comandas');
-const formBusca     = document.getElementById('form-busca');
-const campoBusca    = document.getElementById('busca-comanda');
-const dialogNova    = document.getElementById('dialog-nova');
-const formNova      = document.getElementById('form-nova-comanda');
-const grupoTipo     = document.getElementById('grupo-tipo');
-const campoTipo     = document.getElementById('tipo-comanda');
-const grupoMesa     = document.getElementById('grupo-mesa');
-const campoMesa     = document.getElementById('mesa-comanda');
-const campoCliente  = document.getElementById('cliente-comanda');
-const mensagemNova  = document.getElementById('mensagem-form-comanda');
-const botaoCriar    = document.getElementById('btn-criar-comanda');
+// Só o caixa abre comanda de balcão/retirada e vê o relatório (que usa os pagamentos do dia).
+if (ehCaixa) {
+  const botaoRelatorio = document.getElementById('btn-relatorio');
+  botaoRelatorio.hidden = false;
+  botaoRelatorio.addEventListener('click', () => { location.href = '/features/comandas/relatorio.html'; });
+} else {
+  document.getElementById('opcao-retirada').remove();
+}
 
 let comandas = [];
-let numeroBuscado = null;
+let numeroBuscado = null; // null = mostra todas
 
-const tresDigitos = (n) => String(n).padStart(3, '0');
-const urlDetalhe = (id) => `/features/pedidos/?comanda=${id}`;
+// ===== Listagem =====
 
-// --- Lista ---------------------------------------------------------
+function textoAtendimento(comanda) {
+  return comanda.tipo === 'mesa' ? `Mesa ${comanda.numero_mesa}` : 'Balcão / Retirada';
+}
 
 function criarCartao(comanda) {
-  const cartao = document.createElement('a');
-  cartao.className = 'card card-comanda';
-  cartao.href = urlDetalhe(comanda.id_comanda);
+  const cartao = document.createElement('article');
+  cartao.className = 'card';
 
   const titulo = document.createElement('h2');
-  titulo.textContent = `Comanda ${tresDigitos(comanda.id_comanda)}`;
+  titulo.textContent = `Comanda ${comanda.id_comanda}`;
 
   const atendimento = document.createElement('p');
-  atendimento.className = 'card-atendimento';
-  atendimento.textContent = comanda.tipo === 'mesa' ? `Mesa ${tresDigitos(comanda.numero_mesa)}` : 'Balcão';
+  atendimento.textContent = textoAtendimento(comanda);
 
   const cliente = document.createElement('p');
-  cliente.className = 'card-cliente';
-  cliente.textContent = comanda.nome_cliente;
+  cliente.textContent = `Cliente: ${comanda.nome_cliente}`;
 
-  cartao.append(titulo, atendimento, cliente);
+  const situacao = document.createElement('p');
+  situacao.textContent = 'Status: Aberta';
 
-  // CA09: identificação visual clara das comandas de balcão/retirada.
-  if (comanda.tipo === 'retirada') {
-    const selo = document.createElement('span');
-    selo.className = 'selo selo-info';
-    selo.textContent = 'Balcão / retirada';
-    cartao.append(selo);
-  }
-
+  cartao.append(titulo, atendimento, cliente, situacao);
+  cartao.addEventListener('click', () => {
+    location.href = `/features/pedidos/?comanda=${comanda.id_comanda}`;
+  });
   return cartao;
 }
 
+/** A ordem (mesa, depois cliente; balcão no fim) vem do backend. */
 function mostrarComandas() {
-  const visiveis = numeroBuscado === null
-    ? comandas
-    : comandas.filter((c) => c.id_comanda === numeroBuscado);
+  listaComandas.replaceChildren();
 
-  if (visiveis.length === 0) {
-    const vazio = document.createElement('p');
-    vazio.className = 'lista-vazia';
-    vazio.textContent = numeroBuscado === null
-      ? 'Nenhuma comanda aberta.'
-      : `Nenhuma comanda aberta com o número ${numeroBuscado}.`;
-    lista.replaceChildren(vazio);
+  if (comandas.length === 0) {
+    listaComandas.textContent = 'Nenhuma comanda cadastrada.';
     return;
   }
 
-  lista.replaceChildren(...visiveis.map(criarCartao));
+  const filtradas = numeroBuscado === null
+    ? comandas
+    : comandas.filter((comanda) => comanda.id_comanda === numeroBuscado);
+
+  if (filtradas.length === 0) {
+    listaComandas.textContent = 'Nenhuma comanda encontrada.';
+    return;
+  }
+
+  listaComandas.append(...filtradas.map(criarCartao));
 }
 
 async function carregarComandas() {
-  ({ comandas } = await api('/comandas?status=aberta'));
+  ({ comandas } = await api('/comandas'));
   mostrarComandas();
 }
 
-// --- Busca pelo número (gerado pelo sistema, por isso a busca é exata) ---
-
-formBusca.addEventListener('submit', (evento) => {
-  evento.preventDefault();
+function buscarComanda() {
   const valor = campoBusca.value.trim();
   numeroBuscado = valor === '' ? null : Number(valor);
   mostrarComandas();
-});
-
-campoBusca.addEventListener('input', () => {
-  if (campoBusca.value.trim() === '' && numeroBuscado !== null) {
-    numeroBuscado = null;
-    mostrarComandas();
-  }
-});
-
-// --- Nova comanda --------------------------------------------------
-
-async function carregarMesas() {
-  const { mesas } = await api('/mesas');
-  const ativas = mesas.filter((m) => m.situacao !== 'inativa');
-
-  const vazia = document.createElement('option');
-  vazia.value = '';
-  vazia.textContent = ativas.length ? 'Escolha a mesa' : 'Nenhuma mesa ativa';
-
-  // RN04: mesa ocupada pode receber outra comanda (uma por pessoa); a situação só informa.
-  const opcoes = ativas.map((mesa) => {
-    const opcao = document.createElement('option');
-    opcao.value = String(mesa.id_mesa);
-    opcao.textContent = `Mesa ${tresDigitos(mesa.numero)} · ${ROTULO_SITUACAO[mesa.situacao]} · ${mesa.capacidade} lugares`;
-    return opcao;
-  });
-
-  campoMesa.replaceChildren(vazia, ...opcoes);
 }
 
-function atualizarTipo() {
-  const ehMesa = campoTipo.value === 'mesa';
-  grupoMesa.hidden = !ehMesa;
-  campoMesa.required = ehMesa;
+document.getElementById('btn-buscar').addEventListener('click', buscarComanda);
+campoBusca.addEventListener('keydown', (evento) => {
+  if (evento.key === 'Enter') buscarComanda();
+});
+
+// ===== Modal: nova comanda =====
+
+function atualizarCampoMesa() {
+  const ehMesa = tipoNova.value === 'mesa';
+  grupoMesaNova.hidden = !ehMesa;
+  campoMesaNova.required = ehMesa;
+  if (!ehMesa) campoMesaNova.value = '';
 }
 
-async function abrirNovaComanda() {
+function abrirModalNovaComanda() {
   formNova.reset();
   mensagemNova.textContent = '';
-  botaoCriar.disabled = false;
-  try {
-    await carregarMesas();
-  } catch (e) {
-    toast_erro(e.message);
-    return;
-  }
-  atualizarTipo();
-  dialogNova.showModal();
+  atualizarCampoMesa();
+  modalNova.classList.add('aberto');
 }
 
-campoTipo.addEventListener('change', atualizarTipo);
-document.getElementById('btn-nova-comanda').addEventListener('click', abrirNovaComanda);
-document.getElementById('btn-cancelar-nova').addEventListener('click', () => dialogNova.close());
+function fecharModalNova() {
+  modalNova.classList.remove('aberto');
+}
+
+/** O usuário digita o NÚMERO da mesa; a API quer o id. Null se não há mesa ativa com esse número. */
+async function idDaMesa(numero) {
+  const { mesas } = await api('/mesas');
+  return mesas.find((mesa) => mesa.numero === numero)?.id_mesa ?? null;
+}
 
 formNova.addEventListener('submit', async (evento) => {
   evento.preventDefault();
   mensagemNova.textContent = '';
-  botaoCriar.disabled = true;
 
-  const nome_cliente = campoCliente.value.trim();
-  const ehMesa = campoTipo.value === 'mesa';
+  const tipo = tipoNova.value;
+  const cliente = campoCliente.value.trim();
+  const numeroMesa = Number(campoMesaNova.value);
+
+  if (!tipo || !cliente || (tipo === 'mesa' && (!Number.isInteger(numeroMesa) || numeroMesa < 1))) {
+    mensagemNova.textContent = 'Preencha os campos obrigatórios com valores válidos.';
+    return;
+  }
 
   try {
-    const comanda = ehMesa
-      ? await api('/comandas', { metodo: 'POST', corpo: { id_mesa: Number(campoMesa.value), nome_cliente } })
-      : await api('/comandas/retirada', { metodo: 'POST', corpo: { nome_cliente } });
-
-    toast_sucesso(`Comanda ${tresDigitos(comanda.id_comanda)} aberta.`);
-    location.href = urlDetalhe(comanda.id_comanda); // "Criar e abrir", como no protótipo
+    if (tipo === 'mesa') {
+      const idMesa = await idDaMesa(numeroMesa);
+      if (idMesa === null) {
+        mensagemNova.textContent = `A mesa ${numeroMesa} não existe ou está inativa.`;
+        return;
+      }
+      await api('/comandas', { metodo: 'POST', corpo: { id_mesa: idMesa, nome_cliente: cliente } });
+    } else {
+      await api('/comandas/retirada', { metodo: 'POST', corpo: { nome_cliente: cliente } });
+    }
   } catch (e) {
     mensagemNova.textContent = e.message;
-    botaoCriar.disabled = false;
+    return;
   }
+
+  fecharModalNova();
+  await carregarComandas();
 });
 
-// --- Início --------------------------------------------------------
+tipoNova.addEventListener('change', atualizarCampoMesa);
+document.getElementById('btn-nova-comanda').addEventListener('click', abrirModalNovaComanda);
+document.getElementById('btn-cancelar-nova').addEventListener('click', fecharModalNova);
+modalNova.addEventListener('click', (evento) => {
+  if (evento.target === modalNova) fecharModalNova();
+});
 
-if (podeAbrirBalcao) grupoTipo.hidden = false;
-
+// ===== Início =====
 iniciarPolling(carregarComandas, 3000);

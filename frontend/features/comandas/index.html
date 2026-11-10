@@ -1,64 +1,66 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="dark">
+<html lang="pt-BR">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Comandas — TudoNaMesa</title>
-  <link rel="icon" href="/favicon.ico" sizes="48x48">
-  <link rel="icon" href="/assets/img/favicon.png" type="image/png" sizes="192x192">
-  <link rel="stylesheet" href="/assets/css/legado.css">
+  <link rel="stylesheet" href="/assets/css/global.css">
   <link rel="stylesheet" href="/features/comandas/index.css">
 </head>
 <body>
   <header id="cabecalho"></header>
 
-  <main id="conteudo">
+  <main class="conteudo-comandas">
     <div class="linha-controles">
-      <form id="form-busca" class="busca-comandas" role="search">
-        <label class="sr-only" for="busca-comanda">Procurar comanda pelo número</label>
-        <input id="busca-comanda" name="busca" type="number" min="1" step="1"
-               inputmode="numeric" placeholder="Número da comanda">
-        <button class="btn btn-secundario" type="submit">Buscar</button>
-      </form>
+      <div class="acoes">
+        <button type="button" class="btn-novo" id="btn-nova-comanda">+ Nova comanda</button>
+        <button type="button" class="btn-relatorio" id="btn-relatorio" hidden>Gerar Relatório</button>
+      </div>
+      <div class="busca-comandas">
+        <div class="caixa-pesquisa">
+          <label for="busca-comanda">Procurar comanda</label>
+          <input type="number" id="busca-comanda" placeholder="Número da comanda" min="1">
+        </div>
 
-      <button type="button" class="btn btn-novo" id="btn-nova-comanda">+ Nova comanda</button>
+        <button type="button" id="btn-buscar">Buscar</button>
+      </div>
     </div>
 
-    <div id="lista-comandas" class="grade grade-comandas"></div>
+    <div id="lista-comandas" class="grid"></div>
+
+    <!-- Modal: nova comanda -->
+    <div id="modal-nova" class="modal-overlay">
+      <form id="form-nova-comanda" class="modal-conteudo" method="post">
+        <h2>Nova comanda</h2>
+
+        <div class="campo-grupo">
+          <label for="tipo-comanda">Tipo de atendimento:</label>
+          <select id="tipo-comanda" name="tipo" required>
+            <option value="">Selecione o tipo</option>
+            <option value="mesa">Mesa</option>
+            <option value="retirada" id="opcao-retirada">Balcão / Retirada</option>
+          </select>
+        </div>
+
+        <div class="campo-grupo" id="grupo-mesa-nova" hidden>
+          <label for="mesa-comanda">Número da mesa:</label>
+          <input type="number" id="mesa-comanda" name="mesa" min="1" step="1">
+        </div>
+
+        <div class="campo-grupo">
+          <label for="cliente-comanda">Nome do cliente:</label>
+          <input type="text" id="cliente-comanda" name="cliente" maxlength="100" required>
+        </div>
+
+        <p id="mensagem-form-comanda" class="mensagem-form-comanda" role="status" aria-live="polite"></p>
+
+        <div class="modal-botoes">
+          <button type="button" class="btn-cancelar" id="btn-cancelar-nova">Cancelar</button>
+          <button type="submit" class="btn-salvar">Criar comanda</button>
+        </div>
+      </form>
+    </div>
   </main>
-
-  <!-- Nova comanda (HU04/HU10): o número é gerado pelo sistema (id_comanda), não é digitado. -->
-  <dialog id="dialog-nova" aria-labelledby="dialog-nova-titulo">
-    <h2 id="dialog-nova-titulo">Nova comanda</h2>
-
-    <form id="form-nova-comanda">
-      <!-- Só o caixa (e o administrador) vê: balcão/retirada é RF08. -->
-      <div class="campo-grupo" id="grupo-tipo" hidden>
-        <label for="tipo-comanda">Tipo de atendimento</label>
-        <select id="tipo-comanda" name="tipo">
-          <option value="mesa">Mesa</option>
-          <option value="retirada">Balcão / retirada (não ocupa mesa)</option>
-        </select>
-      </div>
-
-      <div class="campo-grupo" id="grupo-mesa">
-        <label for="mesa-comanda">Mesa</label>
-        <select id="mesa-comanda" name="id_mesa" required></select>
-      </div>
-
-      <div class="campo-grupo">
-        <label for="cliente-comanda">Nome do cliente</label>
-        <input id="cliente-comanda" name="nome_cliente" maxlength="100" required autocomplete="off">
-      </div>
-
-      <p id="mensagem-form-comanda" class="erro" role="alert"></p>
-
-      <div class="modal-botoes">
-        <button type="button" class="btn btn-secundario" id="btn-cancelar-nova">Cancelar</button>
-        <button class="btn" type="submit" id="btn-criar-comanda">Criar e abrir</button>
-      </div>
-    </form>
-  </dialog>
 
   <script type="module" src="/features/comandas/index.js"></script>
 </body>
