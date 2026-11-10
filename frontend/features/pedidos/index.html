@@ -1,151 +1,79 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="dark">
+<html lang="pt-BR">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Comanda — TudoNaMesa</title>
-  <link rel="icon" href="/favicon.ico" sizes="48x48">
-  <link rel="icon" href="/assets/img/favicon.png" type="image/png" sizes="192x192">
-  <link rel="stylesheet" href="/assets/css/legado.css">
+  <link rel="stylesheet" href="/assets/css/global.css">
   <link rel="stylesheet" href="/features/pedidos/index.css">
 </head>
 <body>
   <header id="cabecalho"></header>
-  <main id="conteudo">
-    <section id="detalhe-comanda" class="detalhe-comanda" hidden>
-      <p id="comanda-atendimento" class="comanda-atendimento"></p>
-      <dl class="comanda-dados">
-        <div><dt>Cliente</dt><dd id="comanda-cliente"></dd></div>
-        <div><dt>Aberta por</dt><dd id="comanda-aberta-por"></dd></div>
-        <div><dt>Aberta às</dt><dd id="comanda-aberta-em"></dd></div>
-        <div><dt>Situação</dt><dd id="comanda-status"></dd></div>
-      </dl>
 
-      <div class="linha-controles">
-        <h2 class="titulo-secao">Pedidos</h2>
-        <button type="button" class="btn btn-novo" id="btn-novo-pedido" hidden>+ Adicionar pedido</button>
-      </div>
+  <main class="conteudo-detalhes">
+    <div class="acoes-detalhes">
+      <button type="button" class="btn-novo" id="btn-novo-pedido" hidden>+ Adicionar pedido</button>
+    </div>
 
-      <div id="lista-pedidos" class="lista-pedidos"></div>
-
-      <p class="total-comanda">Total da comanda: <strong id="total-comanda">R$ 0,00</strong></p>
-
-      <!-- HU08: só o caixa (e o administrador) fecha a conta -->
-      <div class="fechar-conta" id="area-fechar-conta" hidden>
-        <button type="button" class="btn" id="btn-fechar-conta">Fechar conta</button>
-      </div>
-
-      <p class="pagamento-feito" id="pagamento-feito" hidden></p>
-    </section>
-
-    <section id="comanda-erro" class="comanda-erro" hidden>
-      <p id="comanda-erro-mensagem"></p>
-      <a class="btn" href="/features/comandas/">Voltar para as comandas</a>
-    </section>
+    <div class="tabela-container">
+      <table class="tabela-pedidos">
+        <thead>
+          <tr>
+            <th>Pedidos</th>
+            <th>Status</th>
+            <th>Valor</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tabela-pedidos-corpo"></tbody>
+      </table>
+    </div>
   </main>
 
-  <!-- Novo pedido (HU05): rascunho do pedido e catálogo para escolher itens, como nos protótipos -->
-  <dialog id="dialog-pedido" aria-labelledby="dialog-pedido-titulo">
-    <!-- Etapa 1: rascunho -->
-    <div id="etapa-rascunho">
-      <h2 id="dialog-pedido-titulo">Novo pedido</h2>
+  <!-- MODAL: ADICIONAR / EDITAR PEDIDO -->
+  <div id="modal-novo-pedido" class="modal-overlay">
+    <div class="modal-conteudo">
+      <h2 id="modal-titulo-pedido">Novo Pedido</h2>
 
-      <button type="button" class="btn btn-secundario" id="btn-abrir-catalogo">+ Adicionar item</button>
+      <button type="button" class="btn-adicionar-item-link" id="btn-adicionar-item">+ Adicionar item</button>
 
-      <ul id="rascunho" class="rascunho"></ul>
+      <div class="lista-itens-modal" id="lista-itens-pedido-atual"></div>
 
-      <p class="total-rascunho">Total estimado: <strong id="total-rascunho">R$ 0,00</strong></p>
-      <p class="campo-dica">O valor final usa o preço do cardápio no momento em que o pedido é gravado.</p>
+      <div class="campo-grupo" id="grupo-motivo" hidden>
+        <label for="input-motivo">Motivo da alteração:</label>
+        <input type="text" id="input-motivo" maxlength="255" placeholder="Ex.: cliente pediu só uma">
+      </div>
 
-      <p id="erro-pedido" class="erro" role="alert"></p>
+      <p id="msg-erro-pedido" class="msg-erro" hidden></p>
 
       <div class="modal-botoes">
-        <button type="button" class="btn btn-secundario" id="btn-cancelar-pedido">Cancelar</button>
-        <button type="button" class="btn" id="btn-enviar-pedido">Adicionar</button>
+        <button type="button" class="btn-cancelar-modal" id="btn-cancelar-pedido">Cancelar</button>
+        <button type="button" class="btn-salvar-modal" id="btn-salvar-pedido">Adicionar</button>
       </div>
     </div>
+  </div>
 
-    <!-- Etapa 2: catálogo -->
-    <div id="etapa-catalogo" hidden>
-      <div class="catalogo-topo">
-        <button type="button" class="btn btn-secundario btn-redondo" id="btn-voltar-rascunho"
-                title="Voltar ao pedido" aria-label="Voltar ao pedido"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
-        <h2>Novo item</h2>
-      </div>
-      <div class="filtros" id="abas-catalogo" role="group" aria-label="Categorias do cardápio"></div>
-      <ul id="catalogo" class="catalogo"></ul>
+  <!-- MODAL: SELECIONAR CATEGORIA (NOVO ITEM) -->
+  <div id="modal-categorias" class="modal-overlay">
+    <div class="modal-conteudo centralizado">
+      <button type="button" class="btn-voltar-modal" id="btn-voltar-categorias" title="Voltar">❮</button>
+      <h2>Novo Item</h2>
+
+      <div class="grid-categorias" id="grid-categorias"></div>
+
+      <button type="button" class="btn-cancelar-modal largura-total" id="btn-cancelar-categorias">Cancelar</button>
     </div>
-  </dialog>
+  </div>
 
-  <!-- Editar pedido (HU07): muda quantidades ou cancela itens, com motivo obrigatório (CA05) -->
-  <dialog id="dialog-editar" aria-labelledby="dialog-editar-titulo">
-    <form id="form-editar" novalidate>
-      <h2 id="dialog-editar-titulo">Editar pedido</h2>
-      <p class="campo-dica">Pedido pronto ou entregue não pode mais ser alterado (RN06). Para incluir itens, adicione um pedido novo.</p>
+  <!-- MODAL: LISTA DE PRODUTOS DA CATEGORIA -->
+  <div id="modal-produtos" class="modal-overlay">
+    <div class="modal-conteudo">
+      <button type="button" class="btn-voltar-modal" id="btn-voltar-produtos" title="Voltar">❮</button>
+      <h2 id="titulo-categoria-modal" class="centralizado"></h2>
 
-      <ul id="linhas-edicao" class="rascunho"></ul>
-
-      <label for="motivo-edicao">Motivo da alteração</label>
-      <textarea id="motivo-edicao" maxlength="255" rows="2" required placeholder="Ex.: cliente pediu só uma"></textarea>
-
-      <p id="erro-editar" class="erro" role="alert"></p>
-
-      <div class="modal-botoes">
-        <button type="button" class="btn btn-secundario" data-fechar>Voltar</button>
-        <button type="submit" class="btn" id="btn-salvar-edicao">Salvar alterações</button>
-      </div>
-    </form>
-  </dialog>
-
-  <!-- Cancelar pedido inteiro (HU07) -->
-  <dialog id="dialog-cancelar" aria-labelledby="dialog-cancelar-titulo">
-    <form id="form-cancelar" novalidate>
-      <h2 id="dialog-cancelar-titulo">Cancelar pedido</h2>
-      <p id="texto-cancelar"></p>
-
-      <label for="motivo-cancelamento">Motivo do cancelamento</label>
-      <textarea id="motivo-cancelamento" maxlength="255" rows="2" required placeholder="Ex.: cliente desistiu"></textarea>
-
-      <p id="erro-cancelar" class="erro" role="alert"></p>
-
-      <div class="modal-botoes">
-        <button type="button" class="btn btn-secundario" data-fechar>Voltar</button>
-        <button type="submit" class="btn btn-perigo" id="btn-confirmar-cancelamento">Cancelar pedido</button>
-      </div>
-    </form>
-  </dialog>
-
-  <!-- Fechar conta (HU08, RF07/CA07): forma de pagamento e confirmação do recebimento -->
-  <dialog id="dialog-pagamento" aria-labelledby="dialog-pagamento-titulo">
-    <form id="form-pagamento" novalidate>
-      <h2 id="dialog-pagamento-titulo">Fechar conta</h2>
-
-      <p class="pagamento-total">Total a receber: <strong id="pagamento-total">R$ 0,00</strong></p>
-      <p class="aviso-pendentes" id="aviso-pendentes" hidden></p>
-
-      <fieldset class="formas-pagamento">
-        <legend>Forma de pagamento</legend>
-        <label><input type="radio" name="forma" value="dinheiro"> Dinheiro</label>
-        <label><input type="radio" name="forma" value="pix"> PIX</label>
-        <label><input type="radio" name="forma" value="cartao_credito"> Cartão de crédito</label>
-        <label><input type="radio" name="forma" value="cartao_debito"> Cartão de débito</label>
-      </fieldset>
-
-      <div id="area-dinheiro" hidden>
-        <label for="valor-recebido">Valor recebido (opcional, para calcular o troco)</label>
-        <input id="valor-recebido" inputmode="decimal" placeholder="Ex.: 200,00" autocomplete="off">
-        <p class="troco" id="troco"></p>
-      </div>
-
-      <p class="campo-dica">Ao confirmar, a comanda é encerrada e a mesa fica livre.</p>
-      <p id="erro-pagamento" class="erro" role="alert"></p>
-
-      <div class="modal-botoes">
-        <button type="button" class="btn btn-secundario" data-fechar>Voltar</button>
-        <button type="submit" class="btn" id="btn-confirmar-pagamento">Confirmar recebimento</button>
-      </div>
-    </form>
-  </dialog>
+      <div class="lista-produtos" id="lista-produtos-conteudo"></div>
+    </div>
+  </div>
 
   <script type="module" src="/features/pedidos/index.js"></script>
 </body>

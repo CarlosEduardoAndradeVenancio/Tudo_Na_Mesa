@@ -1,209 +1,369 @@
-/* Detalhe da comanda: cabeçalho com mesa/cliente e a seção de pedidos (HU05). */
+/* Detalhe da comanda (pedidos), como na branch frontend (comandas/detalhes.html). */
 
-.detalhe-comanda,
-.comanda-erro {
-  max-width: 60rem;
+/* Cabeçalho: título e subtítulo centralizados, voltar à esquerda. */
+.app-header {
+  justify-content: center;
+  height: auto;
+  min-height: 8rem;
+}
+
+.app-header .botao-voltar {
+  position: absolute;
+  left: 2rem;
+}
+
+.header-title-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.app-header .header-title {
+  position: static;
+  transform: none;
+  font-size: 2.2rem;
+  line-height: 1.2;
+}
+
+.subtitulo-topo {
+  color: var(--cor-texto-suave);
+  font-size: 0.95rem;
+  margin: 0.3rem 0 0 0;
+  white-space: nowrap;
+}
+
+.conteudo-detalhes {
+  width: 100%;
+  max-width: 1000px;
   margin: 0 auto;
+  padding: 9rem 2rem 2rem 2rem;
 }
 
-.comanda-atendimento {
-  margin: 0 0 1rem;
+.acoes-detalhes {
+  margin-bottom: 2rem;
+}
+
+.tabela-container {
+  overflow-x: auto;
+}
+
+.tabela-pedidos {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: var(--cor-superficie);
+  border-radius: 1rem;
+  overflow: hidden;
+}
+
+.tabela-pedidos th,
+.tabela-pedidos td {
+  padding: 1.2rem 1.5rem;
+  text-align: left;
+  border-bottom: 0.1rem solid var(--cor-borda-escura);
+  vertical-align: top;
+}
+
+.tabela-pedidos th {
   color: var(--cor-destaque);
-  font-size: 1.25rem;
+  font-size: 1rem;
+  font-weight: bold;
+}
+
+.tabela-pedidos td {
+  color: var(--cor-texto);
+}
+
+.tabela-pedidos td.vazio {
   text-align: center;
 }
 
-.comanda-dados {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-  gap: 0.75rem;
-  margin: 0 0 1.5rem;
-}
-
-.comanda-dados div {
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--cor-borda);
-  border-radius: var(--raio);
-  background: var(--cor-superficie);
-}
-
-.comanda-dados dt { color: var(--cor-texto-suave); font-size: 0.8rem; }
-.comanda-dados dd { margin: 0.2rem 0 0; font-size: 1rem; overflow-wrap: anywhere; }
-
-.titulo-secao { margin: 0; color: var(--cor-destaque); font-size: 1.2rem; }
-
-.lista-vazia {
-  margin: 1rem 0;
+.lista-itens-pedido {
+  margin: 0.4rem 0 0 0;
+  padding-left: 1.2rem;
   color: var(--cor-texto-suave);
-  text-align: center;
+  font-size: 0.9rem;
+  list-style-type: disc;
 }
 
-.comanda-erro { text-align: center; }
-.comanda-erro p { margin-bottom: 1rem; }
-
-#conteudo [hidden] { display: none; }
-
-/* --- Pedidos da comanda (HU05) --- */
-
-.lista-pedidos { display: grid; gap: 0.75rem; }
-
-.card-pedido { max-width: none; text-align: left; }
-
-.pedido-topo {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  flex-wrap: wrap;
+.lista-itens-pedido li {
+  margin-bottom: 0.2rem;
 }
 
-.pedido-topo h3 { margin: 0; font-size: 1.1rem; }
-.pedido-valor { margin-left: auto; font-size: 1.05rem; }
+.lista-itens-pedido li.cancelado {
+  text-decoration: line-through;
+}
 
-.pedido-itens { margin: 0.6rem 0 0; padding-left: 1.2rem; }
-.pedido-itens li { margin-bottom: 0.35rem; }
-.pedido-itens li.cancelado { opacity: 0.5; text-decoration: line-through; }
-
-.linha-detalhe { display: block; color: var(--cor-texto-suave); font-size: 0.85rem; }
-.linha-observacao { font-style: italic; }
-
-.pedido-rodape { margin: 0.5rem 0 0; color: var(--cor-texto-suave); font-size: 0.8rem; }
-
-/* --- HU07: ações e histórico do pedido --- */
-
-.pedido-acoes { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
-.pedido-acoes .btn { padding: 0.45rem 0.9rem; font-size: 0.9rem; }
-
+/* Quem alterou ou cancelou o pedido, e o motivo (CA05). */
 .pedido-historico {
-  margin: 0.6rem 0 0;
-  padding: 0.5rem 0.75rem;
-  border-left: 3px solid var(--cor-borda);
-  list-style: none;
+  margin: 0.4rem 0 0 0;
   color: var(--cor-texto-suave);
-  font-size: 0.82rem;
-}
-.pedido-historico li + li { margin-top: 0.35rem; }
-.pedido-historico strong { color: var(--cor-texto); font-weight: 600; }
-
-#dialog-editar, #dialog-cancelar { width: min(560px, 95vw); max-width: 560px; }
-
-.linha-edicao.cancelada .linha-rascunho-nome { opacity: 0.5; text-decoration: line-through; }
-.linha-edicao-cancelar { display: flex; align-items: center; gap: 0.35rem; margin: 0.5rem 0 0; font-weight: 400; font-size: 0.9rem; }
-.linha-edicao-cancelar input { width: auto; margin: 0; }
-
-.total-comanda { margin: 1.25rem 0 0; font-size: 1.15rem; text-align: right; }
-.total-comanda strong { color: var(--cor-destaque); }
-
-/* --- Modal "Novo pedido" --- */
-
-#dialog-pedido { width: min(640px, 95vw); max-width: 640px; }
-
-.rascunho, .catalogo { margin: 1rem 0; padding: 0; list-style: none; }
-
-.linha-rascunho {
-  margin-bottom: 0.75rem;
-  padding: 0.75rem;
-  border: 1px solid var(--cor-borda);
-  border-radius: var(--raio);
+  font-size: 0.8rem;
+  font-style: italic;
 }
 
-.linha-rascunho-topo {
+.tabela-pedidos td.status-andamento {
+  color: var(--cor-status-andamento);
+}
+
+.tabela-pedidos td.status-finalizado {
+  color: var(--cor-kpi-positivo);
+}
+
+.tabela-pedidos td.status-cancelado {
+  color: var(--cor-kpi-negativo);
+}
+
+.acoes-linha {
   display: flex;
+  gap: 1rem;
   align-items: center;
-  gap: 0.5rem;
-  flex-wrap: wrap; /* Permite quebrar linha quando faltar espaço */
 }
 
-.linha-rascunho-nome {
-  flex: 1 1 100%; /* No mobile, ocupa 100% da largura */
-  font-weight: 600;
-}
-
-/* Em telas maiores, mantêm tudo na mesma linha */
-@media (min-width: 480px) {
-  .linha-rascunho-nome {
-    flex: 1;
-  }
-}
-
-.linha-rascunho-valor {
-  /* Altere para auto ou ajuste a largura mínima para economizar espaço */
-  min-width: auto;
-  text-align: right;
-  margin-left: auto; /* Empurra o valor para a direita se quebrar */
-}
-
-.quantidade { display: flex; align-items: center; gap: 0.35rem; }
-.quantidade span { min-width: 1.5rem; text-align: center; }
-
-.btn-qtd { width: 2rem; height: 2rem; font-size: 1.1rem; line-height: 1; }
-
-.linha-adicionais { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin-top: 0.5rem; }
-.linha-adicionais label { display: flex; align-items: center; gap: 0.35rem; margin: 0; font-weight: 400; font-size: 0.9rem; }
-.linha-adicionais input { width: auto; margin: 0; }
-
-.linha-observacao-campo { margin: 0.5rem 0 0; font-size: 0.9rem; }
-
-.total-rascunho { margin: 0; text-align: right; font-size: 1.05rem; }
-.total-rascunho strong { color: var(--cor-destaque); }
-
-.catalogo-topo { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; }
-.catalogo-topo h2 { margin: 0; flex: 1; text-align: center; }
-
-.catalogo li {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.5rem 0;
-  border-bottom: 1px solid var(--cor-borda);
-}
-
-.catalogo li span:first-child { flex: 1; }
-.catalogo-preco { color: var(--cor-texto-suave); }
-
-dialog [hidden] { display: none; }
-
-/* --- HU08: fechar conta --- */
-
-.fechar-conta { display: flex; justify-content: flex-end; margin-top: 0.75rem; }
-.fechar-conta .btn { min-width: 12rem; }
-
-.pagamento-feito {
-  margin: 1rem 0 0;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--cor-borda);
-  border-radius: var(--raio);
-  background: var(--cor-superficie);
-  text-align: right;
-}
-
-#dialog-pagamento { width: min(520px, 95vw); max-width: 520px; }
-
-.pagamento-total { margin: 0 0 0.75rem; font-size: 1.15rem; text-align: center; }
-.pagamento-total strong { color: var(--cor-destaque); }
-
-.aviso-pendentes { margin: 0 0 0.75rem; color: var(--cor-alerta); font-size: 0.9rem; text-align: center; }
-
-.formas-pagamento {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-  gap: 0.5rem;
-  margin: 0 0 1rem;
-  padding: 0;
-  border: 0;
-}
-.formas-pagamento legend { margin-bottom: 0.5rem; font-weight: 600; }
-.formas-pagamento label {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0.6rem 0.8rem;
-  border: 1px solid var(--cor-borda);
-  border-radius: var(--raio);
-  font-weight: 400;
+.btn-icone {
+  background: transparent;
+  border: none;
   cursor: pointer;
+  font-size: 1.1rem;
+  padding: 0.2rem;
+  transition: opacity 0.2s;
+  color: var(--cor-destaque);
 }
-.formas-pagamento label:has(input:checked) { border-color: var(--cor-destaque); }
-.formas-pagamento input { width: auto; margin: 0; }
 
-.troco { margin: 0.25rem 0 0.75rem; font-size: 1rem; }
+.btn-icone:hover {
+  opacity: 0.8;
+}
+
+.btn-excluir {
+  font-weight: bold;
+}
+
+/* Modais */
+.modal-conteudo {
+  padding: 2.5rem 2rem;
+  max-width: 38rem;
+  position: relative;
+}
+
+.modal-conteudo h2 {
+  font-size: 1.6rem;
+  margin-bottom: 1.5rem;
+  text-transform: uppercase;
+}
+
+.centralizado {
+  text-align: center;
+}
+
+.btn-adicionar-item-link {
+  background: none;
+  border: none;
+  color: var(--cor-destaque);
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.btn-adicionar-item-link[hidden] {
+  display: none;
+}
+
+.lista-itens-modal {
+  max-height: 15rem;
+  overflow-y: auto;
+  margin-bottom: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.lista-vazia-modal {
+  color: var(--cor-desativado-texto);
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.item-modal-linha {
+  border-bottom: 0.1rem solid var(--cor-borda-escura);
+  padding-bottom: 0.8rem;
+}
+
+.item-modal-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.item-info span {
+  display: block;
+}
+
+.item-nome {
+  color: var(--cor-texto);
+  font-size: 0.95rem;
+}
+
+.item-obs {
+  color: var(--cor-texto-suave);
+  font-size: 0.8rem;
+  margin-top: 0.2rem;
+}
+
+/* No pedido novo a observação é digitada no lugar do "Nenhuma observação". */
+input.item-obs {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 0.1rem dashed var(--cor-borda);
+  padding: 0.1rem 0;
+  font-family: inherit;
+}
+
+.item-adicionais {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  margin-top: 0.4rem;
+  color: var(--cor-texto-suave);
+  font-size: 0.8rem;
+}
+
+.item-acoes-direita {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.item-preco {
+  color: var(--cor-texto);
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.btn-remover-item {
+  background: none;
+  border: none;
+  color: var(--cor-destaque);
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.modal-botoes {
+  margin-top: 0;
+  gap: 1rem;
+}
+
+.btn-cancelar-modal,
+.btn-salvar-modal {
+  flex: 1;
+  padding: 0.8rem;
+  border-radius: 1.5rem;
+  font-weight: bold;
+  cursor: pointer;
+  text-align: center;
+  font-size: 1rem;
+}
+
+.btn-cancelar-modal {
+  background: transparent;
+  border: 0.1rem solid var(--cor-borda);
+  color: var(--cor-rotulo);
+}
+
+.btn-cancelar-modal.largura-total {
+  width: 100%;
+}
+
+.btn-salvar-modal {
+  background-color: var(--cor-destaque);
+  border: none;
+  color: var(--cor-sobre-destaque);
+}
+
+/* Grid de categorias */
+.grid-categorias {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.card-categoria {
+  background-color: var(--cor-fundo-escuro);
+  border-radius: 0.8rem;
+  padding: 1.5rem;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+/* Os PNGs são pretos: o filtro os pinta de laranja (--cor-destaque). */
+.card-categoria img {
+  filter: brightness(0) saturate(100%) invert(54%) sepia(91%) saturate(1437%) hue-rotate(1deg) brightness(102%) contrast(102%);
+  height: 3rem;
+}
+
+.card-categoria:hover {
+  border-color: var(--cor-destaque);
+}
+
+.card-categoria span {
+  display: block;
+  color: var(--cor-destaque);
+  margin-top: 0.5rem;
+  font-weight: bold;
+  font-size: 0.9rem;
+}
+
+.lista-produtos {
+  max-height: 18rem;
+  overflow-y: auto;
+  margin-bottom: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.produto-linha {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: var(--cor-fundo-escuro);
+  padding: 0.8rem 1rem;
+  border-radius: 0.5rem;
+}
+
+.produto-nome {
+  color: var(--cor-texto);
+  font-size: 0.95rem;
+}
+
+.btn-adicionar-plus {
+  background-color: var(--cor-destaque);
+  color: var(--cor-sobre-destaque);
+  border: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-voltar-modal {
+  background: none;
+  border: none;
+  color: var(--cor-destaque);
+  cursor: pointer;
+  font-size: 1.2rem;
+  position: absolute;
+  top: 2rem;
+  left: 2rem;
+}
