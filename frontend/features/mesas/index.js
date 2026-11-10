@@ -1,94 +1,61 @@
-// Tela: mesas — situação das mesas (RF10) e cadastro/inativação pelo administrador (HU13).
-// A situação vem pronta do backend (vw_situacao_mesas); a tela nunca a grava.
-// Atualiza sozinha a cada 3 s (polling, ADR 0006).
-// As reservas (HU03) também serão feitas por esta tela, só para o caixa, chamando /reservas.
-
+// Tela de mesas: situação das mesas (RF10) e cadastro/edição/inativação pelo administrador (HU13).
+// A situação vem pronta do backend (vw_situacao_mesas: ocupada = comanda aberta); a tela nunca a grava.
+// Garçom e caixa só consultam: o modal da mesa mostra o status sem salvar.
+// As reservas (HU03) ainda não têm backend: o filtro "Reservas" mostra as mesas que a view já
+// calcula como reservadas, e o filtro por data e o "+ Nova Reserva" do protótipo entram com a HU03.
+// Atualiza sozinha a cada 3 s (ADR 0006).
 import { api } from '/assets/js/api.js';
 import { abrirTela } from '/assets/js/layout.js';
 import { iniciarPolling } from '/assets/js/polling.js';
-import { toast_erro, toast_sucesso } from '/assets/js/toast.js';
 
-const usuario = await abrirTela('mesas'); // quem pode abrir: assets/js/navegacao.js
+const usuario = await abrirTela('mesas');
 const ehAdministrador = usuario.funcoes.includes('administrador');
 
-const ROTULOS_SITUACAO = {
-  livre:     { texto: 'Livre',     classe: 'selo-sucesso' },
-  reservada: { texto: 'Reservada', classe: 'selo-info' },
-  ocupada:   { texto: 'Ocupada',   classe: 'selo-alerta' },
-  inativa:   { texto: 'Inativa',   classe: 'selo-neutro' },
+const SITUACOES = {
+  livre: 'Mesa livre',
+  ocupada: 'Mesa ocupada',
+  reservada: 'Reserva',
+  inativa: 'Mesa inativa',
 };
 
-const MENSAGEM_VAZIA = {
-  livre:     'Nenhuma mesa livre no momento.',
-  reservada: 'Nenhuma mesa reservada no momento.',
-  ocupada:   'Nenhuma mesa ocupada no momento.',
-  inativa:   'Nenhuma mesa inativa.',
-};
-
-const lista   = document.getElementById('lista-mesas');
-const filtros = document.getElementById('filtros-mesas');
-
-const dialog       = document.getElementById('dialog-mesa');
-const form         = document.getElementById('form-mesa');
-const titulo       = document.getElementById('dialog-mesa-titulo');
-const campoNumero  = document.getElementById('mesa-numero');
-const campoCapac   = document.getElementById('mesa-capacidade');
-const campoAtiva   = document.getElementById('mesa-ativa');
-const grupoAtiva   = document.getElementById('grupo-ativa');
-const erroMesa     = document.getElementById('erro-mesa');
-const botaoSalvar  = document.getElementById('btn-salvar-mesa');
+const container = document.getElementById('lista-mesas');
+const modalEditar = document.getElementById('modal-editar');
+const formEditar = document.getElementById('form-editar');
+const selectStatus = document.getElementById('select-status');
+const campoNumeroEditar = document.getElementById('editar-numero');
+const campoCapacidadeEditar = document.getElementById('editar-capacidade');
+const botaoCancelarEditar = document.getElementById('btn-cancelar-editar');
+const botaoSalvarEditar = document.getElementById('btn-salvar-editar');
+const modalNovo = document.getElementById('modal-novo');
+const formNovo = document.getElementById('form-novo');
 
 let mesas = [];
-let filtroAtual = 'livre';
-let mesaEmEdicao = null; // null = cadastro
+let filtroAtual = 'reservada';
+let mesaSendoEditada = null;
 
-function criarCartao(mesa) {
-  const cartao = document.createElement('article');
-  cartao.className = 'card card-mesa';
+const tresDigitos = (n) => String(n).padStart(3, '0');
 
-  const numero = document.createElement('h2');
-  numero.textContent = String(mesa.numero).padStart(3, '0');
-
-  const capacidade = document.createElement('p');
-  capacidade.className = 'card-capacidade';
-  capacidade.textContent = `${mesa.capacidade} ${mesa.capacidade === 1 ? 'lugar' : 'lugares'}`;
-
-  const rotulo = ROTULOS_SITUACAO[mesa.situacao] ?? { texto: mesa.situacao, classe: 'selo-neutro' };
-  const selo = document.createElement('span');
-  selo.className = `selo ${rotulo.classe}`;
-  selo.textContent = rotulo.texto;
-
-  cartao.append(numero, capacidade, selo);
-
-  if (ehAdministrador) {
-    const editar = document.createElement('button');
-    editar.type = 'button';
-    editar.className = 'btn btn-secundario btn-redondo btn-editar-mesa';
-    editar.title = 'Editar ou inativar a mesa';
-    editar.setAttribute('aria-label', `Editar a mesa ${mesa.numero}`);
-    const icone = document.createElement('i');
-    icone.className = 'fas fa-edit';
-    icone.setAttribute('aria-hidden', 'true');
-    editar.append(icone);
-    editar.addEventListener('click', () => abrirEdicao(mesa));
-    cartao.append(editar);
-  }
-
-  return cartao;
+function mostrarErro(id, texto) {
+  const p = document.getElementById(id);
+  p.textContent = texto;
+  p.hidden = !texto;
 }
 
+// ===== Lista =====
+
 function mostrarMesas() {
-  const filtradas = mesas.filter((mesa) => mesa.situacao === filtroAtual);
+  container.replaceChildren(...mesas
+    .filter((mesa) => mesa.situacao === filtroAtual)
+    .map((mesa) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.addEventListener('click', () => abrirModal(mesa));
 
-  if (filtradas.length === 0) {
-    const vazio = document.createElement('p');
-    vazio.className = 'lista-vazia';
-    vazio.textContent = MENSAGEM_VAZIA[filtroAtual];
-    lista.replaceChildren(vazio);
-    return;
-  }
-
-  lista.replaceChildren(...filtradas.map(criarCartao));
+      const titulo = document.createElement('h2');
+      titulo.textContent = tresDigitos(mesa.numero);
+      card.append(titulo);
+      return card;
+    }));
 }
 
 async function carregarMesas() {
@@ -96,76 +63,130 @@ async function carregarMesas() {
   mostrarMesas();
 }
 
-for (const botao of filtros.querySelectorAll('button')) {
+for (const botao of document.querySelectorAll('.filtros button')) {
   botao.addEventListener('click', () => {
     filtroAtual = botao.dataset.filtro;
-    for (const outro of filtros.querySelectorAll('button')) {
+    for (const outro of document.querySelectorAll('.filtros button')) {
       outro.classList.toggle('ativo', outro === botao);
     }
     mostrarMesas();
   });
 }
 
-// --- Cadastro e edição (HU13, só administrador; o backend também confere) ---
+// ===== Modal da mesa =====
 
-function abrirCadastro() {
-  mesaEmEdicao = null;
-  form.reset();
-  titulo.textContent = 'Nova mesa';
-  botaoSalvar.textContent = 'Cadastrar mesa';
-  grupoAtiva.hidden = true;
-  erroMesa.textContent = '';
-  dialog.showModal();
+function preencherStatus(opcoes, valor) {
+  selectStatus.replaceChildren(...opcoes.map(([chave, texto]) => {
+    const opcao = document.createElement('option');
+    opcao.value = chave;
+    opcao.textContent = texto;
+    return opcao;
+  }));
+  selectStatus.value = valor;
 }
 
-function abrirEdicao(mesa) {
-  mesaEmEdicao = mesa;
-  titulo.textContent = `Editar mesa ${mesa.numero}`;
-  botaoSalvar.textContent = 'Salvar alterações';
-  campoNumero.value = mesa.numero;
-  campoCapac.value = mesa.capacidade;
-  campoAtiva.checked = mesa.situacao !== 'inativa';
-  grupoAtiva.hidden = false;
-  erroMesa.textContent = '';
-  dialog.showModal();
+function abrirModal(mesa) {
+  mesaSendoEditada = mesa;
+  document.getElementById('modal-titulo').textContent = `Mesa ${tresDigitos(mesa.numero)}`;
+  mostrarErro('msg-erro-editar', '');
+
+  if (ehAdministrador) {
+    // O administrador edita a mesa e a ativa/inativa (HU13); livre/ocupada não se escolhe.
+    campoNumeroEditar.value = mesa.numero;
+    campoCapacidadeEditar.value = mesa.capacidade;
+    preencherStatus([['ativa', 'Ativa'], ['inativa', 'Inativa']], mesa.situacao === 'inativa' ? 'inativa' : 'ativa');
+  } else {
+    preencherStatus(Object.entries(SITUACOES), mesa.situacao);
+  }
+
+  modalEditar.classList.add('aberto');
 }
 
-form.addEventListener('submit', async (evento) => {
+function fecharModal() {
+  modalEditar.classList.remove('aberto');
+  mesaSendoEditada = null;
+}
+
+formEditar.addEventListener('submit', async (evento) => {
   evento.preventDefault();
-  erroMesa.textContent = '';
-  botaoSalvar.disabled = true;
-
-  const corpo = {
-    numero: Number(campoNumero.value),
-    capacidade: Number(campoCapac.value),
-  };
+  if (!ehAdministrador || mesaSendoEditada === null) return;
 
   try {
-    if (mesaEmEdicao === null) {
-      await api('/mesas', { metodo: 'POST', corpo });
-      toast_sucesso(`Mesa ${corpo.numero} cadastrada.`);
-    } else {
-      corpo.ativa = campoAtiva.checked;
-      await api(`/mesas/${mesaEmEdicao.id_mesa}`, { metodo: 'PUT', corpo });
-      toast_sucesso(`Mesa ${corpo.numero} atualizada.`);
-    }
-    dialog.close();
-    await carregarMesas();
+    await api(`/mesas/${mesaSendoEditada.id_mesa}`, {
+      metodo: 'PUT',
+      corpo: {
+        numero: campoNumeroEditar.value,
+        capacidade: campoCapacidadeEditar.value,
+        ativa: selectStatus.value === 'ativa',
+      },
+    });
   } catch (e) {
-    erroMesa.textContent = e.message;
-    toast_erro(e.message);
-  } finally {
-    botaoSalvar.disabled = false;
+    mostrarErro('msg-erro-editar', e.message); // ex.: mesa ocupada não pode ser inativada
+    return;
   }
+
+  fecharModal();
+  await carregarMesas();
 });
 
-document.getElementById('btn-cancelar-mesa').addEventListener('click', () => dialog.close());
+botaoCancelarEditar.addEventListener('click', fecharModal);
+
+// ===== Modal Nova Mesa (administrador) =====
+
+function abrirModalNovo() {
+  formNovo.reset();
+  mostrarErro('msg-erro-novo', '');
+  modalNovo.classList.add('aberto');
+}
+
+function fecharModalNovo() {
+  modalNovo.classList.remove('aberto');
+}
+
+formNovo.addEventListener('submit', async (evento) => {
+  evento.preventDefault();
+
+  const numero = parseInt(document.getElementById('input-numero').value, 10);
+  if (Number.isNaN(numero) || numero < 1) {
+    mostrarErro('msg-erro-novo', 'Informe um número de mesa válido, maior que zero.');
+    return;
+  }
+
+  try {
+    await api('/mesas', {
+      metodo: 'POST',
+      corpo: { numero, capacidade: document.getElementById('input-capacidade').value },
+    });
+  } catch (e) {
+    mostrarErro('msg-erro-novo', e.message); // ex.: "Já existe uma mesa com o número 3."
+    return;
+  }
+
+  fecharModalNovo();
+  await carregarMesas();
+});
+
+document.getElementById('btn-cancelar-novo').addEventListener('click', fecharModalNovo);
+
+// Clique fora do modal fecha (como no protótipo)
+for (const overlay of document.querySelectorAll('.modal-overlay')) {
+  overlay.addEventListener('click', (evento) => {
+    if (evento.target === evento.currentTarget) overlay.classList.remove('aberto');
+  });
+}
+
+// ===== Início =====
 
 if (ehAdministrador) {
-  const botaoNova = document.getElementById('btn-nova-mesa');
-  botaoNova.hidden = false;
-  botaoNova.addEventListener('click', abrirCadastro);
-  filtros.querySelector('[data-filtro="inativa"]').hidden = false;
+  document.getElementById('btn-nova-mesa').hidden = false;
+  document.getElementById('btn-nova-mesa').addEventListener('click', abrirModalNovo);
+  document.getElementById('filtro-inativas').hidden = false;
+} else {
+  // Garçom e caixa só consultam: sem campos de edição, status travado e só "Fechar".
+  for (const grupo of document.querySelectorAll('.so-administrador')) grupo.hidden = true;
+  selectStatus.disabled = true;
+  botaoSalvarEditar.hidden = true;
+  botaoCancelarEditar.textContent = 'Fechar';
 }
 
 iniciarPolling(carregarMesas, 3000);

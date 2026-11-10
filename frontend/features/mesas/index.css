@@ -1,59 +1,74 @@
-/* Mesas: grade de cards com o número em destaque, no visual do protótipo. */
+/* Tela de mesas, como na branch frontend (mesas/mesas.html). */
 
-.card-mesa {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  max-width: none;
-  min-height: 10rem;
-  text-align: center;
+body {
+  display: block;
+  padding-top: 140px;
 }
 
-.card-mesa h2 {
-  font-size: 3rem;
-  line-height: 1;
-}
-
-.card-mesa p { margin-top: 0.5rem; }
-
-.lista-vazia {
-  grid-column: 1 / -1;
-  margin: 1rem 0;
-  color: var(--cor-texto-suave);
-  text-align: center;
-}
-
-@media (max-width: 600px) {
-  .grade-mesas { grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); }
-  .card-mesa { min-height: 8rem; }
-  .card-mesa h2 { font-size: 2.25rem; }
-}
-
-.card-mesa { position: relative; }
-
-.card-mesa .card-capacidade { color: var(--cor-texto-suave); font-size: 0.9rem; }
-
-.card-mesa .selo { align-self: center; margin-top: 0.6rem; }
-
-/* Botão de edição (só o administrador vê), no canto do card */
-.card-mesa .btn-editar-mesa {
-  position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
-  width: 2rem;
-  height: 2rem;
-}
-
-.campo-checkbox {
+.linha-controles {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  font-weight: 400;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto 2rem auto;
+  padding: 0 2rem;
+  flex-wrap: wrap;
+  gap: 1rem;
 }
 
-.campo-checkbox input { width: auto; margin: 0; }
+.filtros {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
 
-#dialog-mesa { max-width: 480px; }
+.acoes {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
 
-/* O atributo hidden precisa vencer os display: flex/inline-flex acima e do global.css. */
-#conteudo [hidden], #dialog-mesa [hidden] { display: none; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.3rem;
+  max-width: 80%;
+  margin: 0 auto;
+  padding: 0 2rem 2rem 2rem;
+}
+
+@media (max-width: 768px) {
+  .linha-controles {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .acoes {
+    justify-content: flex-end;
+  }
+}
+
+.card {
+  height: 10rem;
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  cursor: pointer;
+}
+
+.card h2 {
+  font-size: 3rem;
+}
+
+.card:hover p {
+  color: var(--cor-sobre-destaque);
+}
+
+/* O select desabilitado (garçom e caixa só consultam) fica com o mesmo visual. */
+.campo-grupo select:disabled {
+  opacity: 1;
+  color: var(--cor-texto-campo);
+}

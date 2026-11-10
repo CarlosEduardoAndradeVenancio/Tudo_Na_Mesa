@@ -1,59 +1,87 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="dark">
+<html lang="pt-BR">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mesas — TudoNaMesa</title>
-  <link rel="icon" href="/favicon.ico" sizes="48x48">
-  <link rel="icon" href="/assets/img/favicon.png" type="image/png" sizes="192x192">
-  <link rel="stylesheet" href="/assets/css/legado.css">
+  <link rel="stylesheet" href="/assets/css/global.css">
   <link rel="stylesheet" href="/features/mesas/index.css">
 </head>
 <body>
   <header id="cabecalho"></header>
-  <main id="conteudo">
-    <div class="linha-controles">
-      <div class="filtros" id="filtros-mesas" role="group" aria-label="Filtrar mesas">
-        <button type="button" data-filtro="livre" class="ativo">Mesas livres</button>
-        <button type="button" data-filtro="reservada">Reservadas</button>
-        <button type="button" data-filtro="ocupada">Mesas ocupadas</button>
-        <button type="button" data-filtro="inativa" hidden>Inativas</button>
-      </div>
 
-      <button type="button" class="btn btn-novo" id="btn-nova-mesa" hidden>+ Nova mesa</button>
+  <div class="linha-controles">
+    <div class="filtros">
+      <button type="button" data-filtro="livre">Mesas livres</button>
+      <button type="button" data-filtro="reservada" class="ativo">Reservas</button>
+      <button type="button" data-filtro="ocupada">Mesas ocupadas</button>
+      <button type="button" data-filtro="inativa" id="filtro-inativas" hidden>Mesas inativas</button>
     </div>
 
-    <div id="lista-mesas" class="grade-mesas" aria-live="polite"></div>
-  </main>
+    <div class="acoes">
+      <button type="button" class="btn-novo" id="btn-nova-mesa" hidden>+ Nova Mesa</button>
+    </div>
+  </div>
 
-  <!-- Cadastro e edição de mesa (HU13): só o administrador abre -->
-  <dialog id="dialog-mesa" aria-labelledby="dialog-mesa-titulo">
-    <h2 id="dialog-mesa-titulo">Nova mesa</h2>
-    <form id="form-mesa">
-      <div class="form-grid">
-        <div class="campo-grupo">
-          <label for="mesa-numero">Número</label>
-          <input id="mesa-numero" name="numero" type="number" min="1" max="9999" step="1" required>
+  <div id="lista-mesas" class="grid"></div>
+
+  <!-- Modal da mesa: só leitura para garçom e caixa; edição (número, capacidade, ativa) para o administrador -->
+  <div id="modal-editar" class="modal-overlay">
+    <form id="form-editar" method="post">
+      <div class="modal-conteudo">
+        <h2 id="modal-titulo">Editar Mesa</h2>
+
+        <div class="campo-grupo so-administrador">
+          <label for="editar-numero">Número da Mesa:</label>
+          <input type="number" id="editar-numero" min="1" step="1">
+        </div>
+
+        <div class="campo-grupo so-administrador">
+          <label for="editar-capacidade">Capacidade:</label>
+          <input type="number" id="editar-capacidade" min="1" step="1">
         </div>
 
         <div class="campo-grupo">
-          <label for="mesa-capacidade">Capacidade (lugares)</label>
-          <input id="mesa-capacidade" name="capacidade" type="number" min="1" max="50" step="1" required>
+          <label for="select-status">Status da Mesa:</label>
+          <select id="select-status"></select>
         </div>
-      </div>
 
-      <label class="campo-checkbox" id="grupo-ativa">
-        <input type="checkbox" name="ativa" id="mesa-ativa"> Ativa (desmarque se estiver em manutenção)
-      </label>
+        <p id="msg-erro-editar" class="msg-erro" hidden></p>
 
-      <p id="erro-mesa" class="erro" role="alert"></p>
-
-      <div class="modal-botoes">
-        <button type="button" class="btn btn-secundario" id="btn-cancelar-mesa">Cancelar</button>
-        <button class="btn" type="submit" id="btn-salvar-mesa">Cadastrar mesa</button>
+        <div class="modal-botoes">
+          <button type="button" class="btn-cancelar" id="btn-cancelar-editar">Cancelar</button>
+          <button type="submit" class="btn-salvar" id="btn-salvar-editar">Salvar</button>
+        </div>
       </div>
     </form>
-  </dialog>
+  </div>
+
+  <!-- Modal Cadastrar Nova Mesa (administrador) -->
+  <div id="modal-novo" class="modal-overlay">
+    <div class="modal-conteudo">
+      <form id="form-novo" method="post">
+        <h2>Nova Mesa</h2>
+
+        <div class="campo-grupo">
+          <label for="input-numero">Número da Mesa:</label>
+          <input type="number" id="input-numero" placeholder="Digite o número da mesa" min="1" step="1">
+        </div>
+
+        <div class="campo-grupo">
+          <label for="input-capacidade">Capacidade:</label>
+          <input type="number" id="input-capacidade" placeholder="Quantos lugares a mesa tem" min="1" step="1">
+        </div>
+
+        <p id="msg-erro-novo" class="msg-erro" hidden></p>
+
+        <div class="modal-botoes">
+          <button type="button" class="btn-cancelar" id="btn-cancelar-novo">Cancelar</button>
+          <button type="submit" class="btn-salvar">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script type="module" src="/features/mesas/index.js"></script>
 </body>
 </html>
