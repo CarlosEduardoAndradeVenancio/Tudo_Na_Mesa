@@ -1,10 +1,46 @@
-// Tela inicial: cumprimenta o funcionário e mostra um card para cada tela que ele pode abrir (CA01).
+// Tela inicial: cumprimenta o funcionário, mostra um card para cada tela que ele pode abrir (CA01)
+// e tem o botão Sair no canto superior direito.
+import { api } from '/assets/js/api.js';
 import { abrirTela } from '/assets/js/layout.js';
-import { TELAS, caminhoDaTela, podeAcessar } from '/assets/js/navegacao.js';
+import { PAGINAS, TELAS, caminhoDaTela, podeAcessar } from '/assets/js/navegacao.js';
 
 const usuario = await abrirTela('inicio');
 
 document.querySelector('.header-title').textContent = `Olá, ${usuario.nome}!`;
+
+const SVG = 'http://www.w3.org/2000/svg';
+
+/** Ícone de sair: porta com seta para fora. */
+function criarIconeSair() {
+  const svg = document.createElementNS(SVG, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  for (const d of ['M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4', 'M16 17l5-5-5-5', 'M21 12H9']) {
+    const caminho = document.createElementNS(SVG, 'path');
+    caminho.setAttribute('d', d);
+    svg.append(caminho);
+  }
+  return svg;
+}
+
+const botaoSair = document.createElement('button');
+botaoSair.type = 'button';
+botaoSair.className = 'botao-sair';
+botaoSair.title = 'Sair';
+botaoSair.setAttribute('aria-label', 'Sair');
+botaoSair.append(criarIconeSair());
+document.getElementById('cabecalho').append(botaoSair);
+
+botaoSair.addEventListener('click', async () => {
+  botaoSair.disabled = true;
+  try {
+    await api('/autenticacao/logout', { metodo: 'POST' });
+    location.replace(PAGINAS.login);
+  } catch (e) {
+    alert(e.message);
+    botaoSair.disabled = false;
+  }
+});
 
 const grade = document.getElementById('grade');
 

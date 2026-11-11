@@ -65,3 +65,39 @@ body {
     font-size: 1.2rem;
   }
 }
+
+/* Botão Sair (só o ícone) no canto superior direito do cabeçalho, redondo como o botão voltar.
+   O cabeçalho é flex; margin-left: auto empurra o botão para a direita. */
+.botao-sair {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background-color: var(--cor-destaque);
+  color: var(--cor-sobre-destaque);
+  cursor: pointer;
+}
+
+.botao-sair:hover {
+  background-color: var(--cor-destaque-claro);
+}
+
+.botao-sair:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.botao-sair svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
