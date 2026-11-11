@@ -99,6 +99,23 @@ body {
   color: var(--cor-sobre-destaque);
 }
 
+/* Garçom: card só para consulta, sem clique nem destaque no hover. */
+.card.card-leitura {
+  cursor: default;
+}
+
+.card.card-leitura:hover {
+  background-color: var(--cor-superficie);
+}
+
+.card.card-leitura:hover h2 {
+  color: var(--cor-destaque);
+}
+
+.card.card-leitura:hover p {
+  color: var(--cor-texto-suave);
+}
+
 /* Cliente e horário da reserva no card */
 .card p.info-reserva {
   font-size: 0.8rem;

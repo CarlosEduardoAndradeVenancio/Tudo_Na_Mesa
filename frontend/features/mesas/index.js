@@ -5,7 +5,8 @@
 //   abre uma comanda para o cliente, e a mesa só volta a livre quando a conta é paga (ADR 0004).
 // - Reservas (HU03): só caixa e administrador registram e consultam (RN05). Na data escolhida, mesa com
 //   reserva aparece em "Reservas"; trocar o status de uma mesa reservada para livre exclui a reserva
-//   (desistência), como o protótipo fazia. O garçom não vê a data e vê as reservas que a view marca agora.
+//   (desistência), como o protótipo fazia. O garçom não vê a data e vê as reservas que a view marca agora;
+//   para ele os cards são só consulta (sem modal): a mesa fica ocupada quando ele abre a comanda.
 // - O administrador também edita número, capacidade e ativa/inativa (HU13) e tem a aba "Mesas inativas".
 // Atualiza sozinha a cada 3 s (ADR 0006).
 import { api } from '/assets/js/api.js';
@@ -58,7 +59,12 @@ function reservaDoDia(mesa) {
 function criarCard(mesa) {
   const card = document.createElement('div');
   card.className = 'card';
-  card.addEventListener('click', () => abrirModal(mesa));
+  // O garçom só consulta: a mesa fica ocupada ao abrir a comanda (tela Comandas), sem modal aqui.
+  if (podeReservar) {
+    card.addEventListener('click', () => abrirModal(mesa));
+  } else {
+    card.classList.add('card-leitura');
+  }
 
   const numero = document.createElement('h2');
   numero.textContent = tresDigitos(mesa.numero);
@@ -76,6 +82,13 @@ function criarCard(mesa) {
       horario.textContent = `${hora(reserva.inicio_em)}h - ${hora(reserva.fim_em)}h`;
       card.append(cliente, horario);
     }
+  } else {
+    // Nas outras abas, no lugar do cliente: a capacidade, no mesmo estilo ("4 lugares").
+    const lugares = document.createElement('p');
+    const texto = document.createElement('strong');
+    texto.textContent = `${mesa.capacidade} ${mesa.capacidade === 1 ? 'lugar' : 'lugares'}`;
+    lugares.append(texto);
+    card.append(lugares);
   }
   return card;
 }
@@ -275,6 +288,9 @@ const formNovo = document.getElementById('form-novo');
 
 function abrirModalNovo() {
   formNovo.reset();
+  // Sugere o próximo número: maior já usado (inclusive mesas inativas, pois o número é único) + 1.
+  document.getElementById('input-numero').value =
+    mesas.reduce((maior, mesa) => Math.max(maior, mesa.numero), 0) + 1;
   mostrarErro('msg-erro-novo', '');
   modalNovo.classList.add('aberto');
 }
