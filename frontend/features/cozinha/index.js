@@ -76,7 +76,9 @@ function mostrarPedidos() {
   container.replaceChildren(...filtrados.map((pedido) => {
     const linha = modeloLinha.content.firstElementChild.cloneNode(true);
 
-    linha.querySelector('.pedido-nome').textContent = `Pedido ${doisDigitos(pedido.numero)}`;
+    // Número global do pedido (id) e a comanda dele: "Pedido 2 - Comanda 12".
+    linha.querySelector('.pedido-nome').textContent =
+      `Pedido ${pedido.id_pedido} - Comanda ${doisDigitos(pedido.id_comanda)}`;
     const listaItens = linha.querySelector('.pedido-itens');
     for (const item of pedido.itens) {
       const itemLista = document.createElement('li');
