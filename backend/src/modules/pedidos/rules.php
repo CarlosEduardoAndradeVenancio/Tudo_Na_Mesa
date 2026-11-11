@@ -2,6 +2,8 @@
 // Módulo pedidos — regras de negócio, sem HTTP e sem SQL (funções que só recebem argumentos e decidem).
 // HU05: anotar pedido com itens, quantidade, observação por item e adicionais permitidos (RF05/CA05);
 // o preço é copiado do cardápio na inclusão (RN03). Só em comanda aberta.
+// Pizza/esfirra fracionada: uma linha com 2 sabores (½) ou 4 sabores (¼) da mesma categoria; o preço
+// da linha é a soma de preço ÷ nº de sabores de cada um (pedidos_preco_fracionado).
 // HU07: alterar quantidades, cancelar itens ou o pedido inteiro, sempre com motivo (CA05);
 // RN06: pedido pronto, entregue ou cancelado não muda mais.
 // Prefixo das funções: pedidos_.
@@ -12,6 +14,9 @@ const PEDIDOS_MAX_LINHAS      = 50;
 const PEDIDOS_MAX_QUANTIDADE  = 99;
 const PEDIDOS_MAX_OBSERVACAO  = 255; // tamanho de pedido_itens.observacao
 const PEDIDOS_MAX_MOTIVO      = 255; // tamanho de pedido_historico.motivo
+
+/** Quantos sabores um item fracionado pode ter: 2 (½) ou 4 (¼). */
+const PEDIDOS_QTDS_SABORES = [2, 4];
 
 /** Status em que o pedido ainda pode ser alterado ou cancelado (RN06). */
 const PEDIDOS_STATUS_ALTERAVEIS = ['pendente', 'em_preparo'];
@@ -30,8 +35,11 @@ function pedidos_para_inteiro(mixed $valor): ?int
 
 /**
  * Confere o formato do corpo {"itens": [...]} e devolve a lista limpa:
- *   [['id_item' => 1, 'quantidade' => 2, 'observacao' => 'sem cebola' | null, 'adicionais' => [7]], ...]
+ *   [['id_item' => 1, 'quantidade' => 2, 'observacao' => 'sem cebola' | null, 'adicionais' => [7],
+ *     'sabores' => []], ...]
  * ou a mensagem de erro (string). Não consulta o cardápio: isso é pedidos_validar_itens().
+ * Item fracionado manda "sabores": [1, 2] (½) ou [1, 2, 3, 3] (¼) no lugar de "id_item"; sabor pode
+ * repetir, a ordem é mantida e o id_item da linha passa a ser o 1º sabor.
  */
 function pedidos_normalizar_itens(mixed $bruto): array|string
 {
@@ -48,9 +56,18 @@ function pedidos_normalizar_itens(mixed $bruto): array|string
             return 'Item do pedido em formato inválido.';
         }
 
-        $idItem = pedidos_para_inteiro($linha['id_item'] ?? null);
-        if ($idItem === null) {
-            return 'Item do pedido sem identificação válida.';
+        $sabores = [];
+        if (array_key_exists('sabores', $linha) && $linha['sabores'] !== null) {
+            $sabores = pedidos_normalizar_sabores($linha['sabores']);
+            if (is_string($sabores)) {
+                return $sabores;
+            }
+            $idItem = $sabores[0];
+        } else {
+            $idItem = pedidos_para_inteiro($linha['id_item'] ?? null);
+            if ($idItem === null) {
+                return 'Item do pedido sem identificação válida.';
+            }
         }
 
         $quantidade = pedidos_para_inteiro($linha['quantidade'] ?? null);
@@ -87,9 +104,44 @@ function pedidos_normalizar_itens(mixed $bruto): array|string
             'quantidade' => $quantidade,
             'observacao' => $observacao === '' ? null : $observacao,
             'adicionais' => $adicionais,
+            'sabores'    => $sabores,
         ];
     }
     return $itens;
+}
+
+/** Lista de 2 ou 4 ids de sabores (pode repetir), ou a mensagem de erro. */
+function pedidos_normalizar_sabores(mixed $bruto): array|string
+{
+    if (!is_array($bruto) || !array_is_list($bruto) || !in_array(count($bruto), PEDIDOS_QTDS_SABORES, true)) {
+        return 'Escolha 2 sabores (½) ou 4 sabores (¼).';
+    }
+    $sabores = [];
+    foreach ($bruto as $valor) {
+        $id = pedidos_para_inteiro($valor);
+        if ($id === null) {
+            return 'Sabor sem identificação válida.';
+        }
+        $sabores[] = $id;
+    }
+    return $sabores;
+}
+
+/**
+ * Preço de uma unidade fracionada: soma de (preço ÷ nº de sabores) de cada sabor, arredondada no
+ * centavo (metade para cima). Recebe e devolve texto DECIMAL ("48.00"), sem float no cálculo.
+ *   ['48.00', '45.00'] -> '46.50'      ['45.00', '45.00', '48.00', '52.00'] -> '47.50'
+ */
+function pedidos_preco_fracionado(array $precos): string
+{
+    $centavos = 0;
+    foreach ($precos as $preco) {
+        [$inteiro, $fracao] = array_pad(explode('.', (string) $preco, 2), 2, '0');
+        $centavos += (int) $inteiro * 100 + (int) str_pad(substr($fracao, 0, 2), 2, '0');
+    }
+    $quantos = count($precos);
+    $resultado = intdiv(2 * $centavos + $quantos, 2 * $quantos); // arredonda metade para cima
+    return sprintf('%d.%02d', intdiv($resultado, 100), $resultado % 100);
 }
 
 /** Todos os ids do cardápio citados no pedido (itens e adicionais). */
@@ -98,6 +150,9 @@ function pedidos_ids_citados(array $itens): array
     $ids = [];
     foreach ($itens as $item) {
         $ids[$item['id_item']] = $item['id_item'];
+        foreach ($item['sabores'] ?? [] as $idSabor) {
+            $ids[$idSabor] = $idSabor;
+        }
         foreach ($item['adicionais'] as $idAdicional) {
             $ids[$idAdicional] = $idAdicional;
         }
@@ -105,24 +160,60 @@ function pedidos_ids_citados(array $itens): array
     return array_values($ids);
 }
 
+/** Ids dos produtos de uma linha: os sabores (item fracionado) ou só o id_item. */
+function pedidos_produtos_da_linha(array $item): array
+{
+    return ($item['sabores'] ?? []) !== [] ? $item['sabores'] : [$item['id_item']];
+}
+
+/** Todos os ids de produto citados (para buscar os adicionais permitidos de cada um). */
+function pedidos_produtos_citados(array $itens): array
+{
+    $ids = [];
+    foreach ($itens as $item) {
+        foreach (pedidos_produtos_da_linha($item) as $id) {
+            $ids[$id] = $id;
+        }
+    }
+    return array_values($ids);
+}
+
 /**
  * Confere os itens contra o cardápio atual.
- * $cardapio:   [id => ['nome' => ..., 'tipo' => 'produto'|'adicional', 'ativo' => bool, 'categoria_ativa' => bool]]
+ * $cardapio:   [id => ['nome' => ..., 'tipo' => 'produto'|'adicional', 'ativo' => bool, 'categoria_ativa' => bool,
+ *                      'id_categoria' => int, 'aceita_fracao' => bool]]
  * $permitidos: [id_item => [id_adicional, ...]] (item_adicionais_permitidos)
+ * Item fracionado: todos os sabores da mesma categoria, que precisa aceitar fração, e cada adicional
+ * precisa ser permitido para todos os sabores.
  */
 function pedidos_validar_itens(array $itens, array $cardapio, array $permitidos): ?string
 {
     foreach ($itens as $item) {
-        $produto = $cardapio[$item['id_item']] ?? null;
-        if ($produto === null) {
-            return 'Item não encontrado no cardápio.';
+        $idsProdutos = pedidos_produtos_da_linha($item);
+        $fracionado = count($idsProdutos) > 1;
+
+        foreach ($idsProdutos as $idProduto) {
+            $produto = $cardapio[$idProduto] ?? null;
+            if ($produto === null) {
+                return 'Item não encontrado no cardápio.';
+            }
+            if (!$produto['ativo'] || !$produto['categoria_ativa']) {
+                return "O item \"{$produto['nome']}\" não está mais disponível no cardápio.";
+            }
+            if ($produto['tipo'] !== 'produto') {
+                return "\"{$produto['nome']}\" é um adicional: escolha-o dentro de um produto.";
+            }
+            if ($fracionado) {
+                if (!($produto['aceita_fracao'] ?? false)) {
+                    return "\"{$produto['nome']}\" não pode ser pedido em ½ ou ¼.";
+                }
+                if ($produto['id_categoria'] !== $cardapio[$idsProdutos[0]]['id_categoria']) {
+                    return 'Os sabores de um item em ½ ou ¼ devem ser da mesma categoria.';
+                }
+            }
         }
-        if (!$produto['ativo'] || !$produto['categoria_ativa']) {
-            return "O item \"{$produto['nome']}\" não está mais disponível no cardápio.";
-        }
-        if ($produto['tipo'] !== 'produto') {
-            return "\"{$produto['nome']}\" é um adicional: escolha-o dentro de um produto.";
-        }
+
+        $produto = $cardapio[$idsProdutos[0]];
 
         foreach ($item['adicionais'] as $idAdicional) {
             $adicional = $cardapio[$idAdicional] ?? null;
@@ -132,8 +223,13 @@ function pedidos_validar_itens(array $itens, array $cardapio, array $permitidos)
             if (!$adicional['ativo']) {
                 return "O adicional \"{$adicional['nome']}\" não está mais disponível.";
             }
-            if (!in_array($idAdicional, $permitidos[$item['id_item']] ?? [], true)) {
-                return "O adicional \"{$adicional['nome']}\" não pode ser escolhido para \"{$produto['nome']}\".";
+            foreach ($idsProdutos as $idProduto) {
+                if (!in_array($idAdicional, $permitidos[$idProduto] ?? [], true)) {
+                    $para = $fracionado
+                        ? "todos os sabores ({$cardapio[$idProduto]['nome']} não aceita)"
+                        : "\"{$produto['nome']}\"";
+                    return "O adicional \"{$adicional['nome']}\" não pode ser escolhido para {$para}.";
+                }
             }
         }
     }

@@ -20,7 +20,7 @@ function cardapio_formatar_item(array $item): array
     if (array_key_exists('categoria', $item)) {
         $formatado['categoria'] = $item['categoria'];
     }
-    foreach (['ativo', 'categoria_ativa'] as $campo) {
+    foreach (['ativo', 'categoria_ativa', 'aceita_fracao'] as $campo) {
         if (array_key_exists($campo, $item)) {
             $formatado[$campo] = (bool) $item[$campo];
         }

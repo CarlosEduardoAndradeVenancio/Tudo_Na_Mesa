@@ -8,11 +8,13 @@ declare(strict_types=1);
 /**
  * Itens ativos de categorias ativas: produtos primeiro, depois adicionais.
  * "adicionais": ids (texto "7,8") dos adicionais permitidos que estão ativos, para o garçom oferecer (HU05).
+ * "aceita_fracao": a categoria permite pedir em ½ ou ¼ (pizzas e esfirras).
  */
 function cardapio_buscar_itens_ativos(): array
 {
     return consultar(
         'SELECT i.id_item, i.nome, i.descricao, i.tipo, i.preco, c.id_categoria, c.nome AS categoria,
+                c.aceita_fracao,
                 GROUP_CONCAT(a.id_item ORDER BY a.nome) AS adicionais
            FROM itens_cardapio i
            JOIN categorias c ON c.id_categoria = i.id_categoria

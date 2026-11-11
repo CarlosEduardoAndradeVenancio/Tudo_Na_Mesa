@@ -11,6 +11,19 @@ declare(strict_types=1);
 const PEDIDOS_SQL_TOTAL_ITEM = 'pi.quantidade * (pi.preco_unitario + COALESCE(
         (SELECT SUM(pa.preco_unitario) FROM pedido_item_adicionais pa WHERE pa.id_pedido_item = pi.id_pedido_item), 0))';
 
+/**
+ * Nome da linha: o do item ou, se fracionada, os sabores na ordem ("½ Calabresa / ½ Mussarela").
+ * Precisa de pi (pedido_itens) e i (itens_cardapio do id_item) na consulta.
+ */
+const PEDIDOS_SQL_NOME_ITEM = "COALESCE((
+        SELECT GROUP_CONCAT(
+                   CONCAT(IF((SELECT COUNT(*) FROM pedido_item_sabores s2
+                               WHERE s2.id_pedido_item = s.id_pedido_item) = 2, '½', '¼'), ' ', si.nome)
+                   ORDER BY s.posicao SEPARATOR ' / ')
+          FROM pedido_item_sabores s
+          JOIN itens_cardapio si ON si.id_item = s.id_item
+         WHERE s.id_pedido_item = pi.id_pedido_item), i.nome)";
+
 function pedidos_buscar_comanda(int $idComanda): ?array
 {
     return consultar_um('SELECT id_comanda, status FROM comandas WHERE id_comanda = ?', [$idComanda]);
@@ -22,7 +35,7 @@ function pedidos_travar_comanda(int $idComanda): ?array
     return consultar_um('SELECT id_comanda, status FROM comandas WHERE id_comanda = ? FOR UPDATE', [$idComanda]);
 }
 
-/** [id => ['nome', 'tipo', 'preco' (texto DECIMAL), 'ativo', 'categoria_ativa']] dos ids pedidos. */
+/** [id => ['nome', 'tipo', 'preco' (texto DECIMAL), 'ativo', 'categoria_ativa', 'id_categoria', 'aceita_fracao']]. */
 function pedidos_buscar_cardapio(array $ids): array
 {
     if ($ids === []) {
@@ -30,7 +43,8 @@ function pedidos_buscar_cardapio(array $ids): array
     }
     $marcadores = implode(',', array_fill(0, count($ids), '?'));
     $linhas = consultar(
-        "SELECT i.id_item, i.nome, i.tipo, i.preco, i.ativo, c.ativa AS categoria_ativa
+        "SELECT i.id_item, i.nome, i.tipo, i.preco, i.ativo, c.ativa AS categoria_ativa,
+                c.id_categoria, c.aceita_fracao
            FROM itens_cardapio i
            JOIN categorias c ON c.id_categoria = i.id_categoria
           WHERE i.id_item IN ({$marcadores})",
@@ -45,6 +59,8 @@ function pedidos_buscar_cardapio(array $ids): array
             'preco'           => $linha['preco'],
             'ativo'           => (bool) $linha['ativo'],
             'categoria_ativa' => (bool) $linha['categoria_ativa'],
+            'id_categoria'    => (int) $linha['id_categoria'],
+            'aceita_fracao'   => (bool) $linha['aceita_fracao'],
         ];
     }
     return $cardapio;
@@ -70,8 +86,9 @@ function pedidos_buscar_permitidos(array $idsItens): array
 }
 
 /**
- * Grava o pedido, suas linhas e adicionais, COPIANDO os preços de $cardapio (RN03).
- * Usar dentro de transacao(). Devolve o id do pedido.
+ * Grava o pedido, suas linhas, sabores e adicionais, COPIANDO os preços de $cardapio (RN03).
+ * Linha fracionada: preco_unitario = pedidos_preco_fracionado() dos sabores. Usar dentro de transacao().
+ * Devolve o id do pedido.
  */
 function pedidos_inserir(int $idComanda, int $idFuncionario, array $itens, array $cardapio): int
 {
@@ -82,12 +99,22 @@ function pedidos_inserir(int $idComanda, int $idFuncionario, array $itens, array
     $idPedido = ultimo_id();
 
     foreach ($itens as $item) {
+        $preco = $item['sabores'] === []
+            ? $cardapio[$item['id_item']]['preco']
+            : pedidos_preco_fracionado(array_map(static fn (int $id): string => $cardapio[$id]['preco'], $item['sabores']));
         executar(
             'INSERT INTO pedido_itens (id_pedido, id_item, quantidade, preco_unitario, observacao)
              VALUES (?, ?, ?, ?, ?)',
-            [$idPedido, $item['id_item'], $item['quantidade'], $cardapio[$item['id_item']]['preco'], $item['observacao']]
+            [$idPedido, $item['id_item'], $item['quantidade'], $preco, $item['observacao']]
         );
         $idPedidoItem = ultimo_id();
+
+        foreach ($item['sabores'] as $indice => $idSabor) {
+            executar(
+                'INSERT INTO pedido_item_sabores (id_pedido_item, posicao, id_item, preco_unitario) VALUES (?, ?, ?, ?)',
+                [$idPedidoItem, $indice + 1, $idSabor, $cardapio[$idSabor]['preco']]
+            );
+        }
 
         foreach ($item['adicionais'] as $idAdicional) {
             executar(
@@ -120,7 +147,7 @@ function pedidos_buscar_da_comanda(int $idComanda): array
 function pedidos_buscar_itens_da_comanda(int $idComanda): array
 {
     return consultar(
-        'SELECT pi.id_pedido_item, pi.id_pedido, i.nome, pi.quantidade, pi.preco_unitario,
+        'SELECT pi.id_pedido_item, pi.id_pedido, ' . PEDIDOS_SQL_NOME_ITEM . ' AS nome, pi.quantidade, pi.preco_unitario,
                 pi.observacao, pi.cancelado, ' . PEDIDOS_SQL_TOTAL_ITEM . ' AS total
            FROM pedido_itens pi
            JOIN pedidos p ON p.id_pedido = pi.id_pedido
@@ -178,7 +205,7 @@ function pedidos_travar_pedido(int $idPedido): ?array
 function pedidos_buscar_linhas_do_pedido(int $idPedido): array
 {
     $linhas = consultar(
-        'SELECT pi.id_pedido_item, i.nome, pi.quantidade, pi.cancelado
+        'SELECT pi.id_pedido_item, ' . PEDIDOS_SQL_NOME_ITEM . ' AS nome, pi.quantidade, pi.cancelado
            FROM pedido_itens pi
            JOIN itens_cardapio i ON i.id_item = pi.id_item
           WHERE pi.id_pedido = ?',

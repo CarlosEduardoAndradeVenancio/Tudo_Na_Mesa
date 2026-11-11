@@ -409,3 +409,82 @@ input.item-obs {
   top: 2rem;
   left: 2rem;
 }
+
+/* ===== ½ e ¼ no modal de produtos (pizzas e esfirras) ===== */
+
+/* Linha do topo: voltar à esquerda, título no centro e frações à direita. As colunas das pontas
+   têm a mesma largura, então o título fica no meio mesmo sem os botões de fração. */
+.topo-produtos {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.topo-produtos h2 {
+  grid-column: 2;
+  margin: 0;
+}
+
+.topo-produtos .btn-voltar-modal {
+  grid-column: 1;
+  justify-self: start;
+  position: static;
+}
+
+.botoes-fracao {
+  grid-column: 3;
+  justify-self: end;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.botoes-fracao[hidden] {
+  display: none;
+}
+
+/* Igual ao "+" dos produtos: círculo laranja com o símbolo preto.
+   Marcado: laranja mais escuro, para saber qual fração está valendo. */
+.btn-fracao {
+  background-color: var(--cor-destaque);
+  color: var(--cor-sobre-destaque);
+  border: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-fracao:hover {
+  background-color: var(--cor-destaque-claro);
+}
+
+.btn-fracao.ativo,
+.btn-fracao.ativo:hover {
+  background-color: var(--cor-destaque-escuro);
+}
+
+.btn-fracao:focus {
+  outline: none;
+}
+
+/* Com ½ ou ¼ marcado, a linha inteira do produto escolhe o sabor. */
+.lista-produtos.modo-fracao .produto-linha {
+  cursor: pointer;
+}
+
+.lista-produtos.modo-fracao .produto-linha:hover {
+  background-color: var(--cor-superficie);
+}
+
+.progresso-fracao {
+  margin: -0.5rem 0 1rem;
+  text-align: center;
+  color: var(--cor-destaque);
+  font-size: 0.9rem;
+}

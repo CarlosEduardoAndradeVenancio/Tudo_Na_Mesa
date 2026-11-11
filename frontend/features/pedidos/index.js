@@ -1,6 +1,7 @@
 // Detalhe da comanda (/features/pedidos/?comanda=<número>), aberto a partir de comandas.
 // HU05: lista os pedidos e anota pedidos novos (categoria -> produto -> "+"), com observação e
-// adicionais permitidos. Os preços são copiados no servidor ao gravar (RN03); aqui é estimativa.
+// adicionais permitidos. Pizzas e esfirras podem ser em ½ (2 sabores) ou ¼ (4 sabores).
+// Os preços são copiados no servidor ao gravar (RN03); aqui é estimativa.
 // HU07: editar (quantidade e cancelar item) e cancelar o pedido, sempre com motivo (CA05);
 // ✏️ e ✕ só aparecem em pedido não iniciado ou em andamento de comanda aberta (RN06; o servidor confere).
 // O pagamento é feito na tela de pagamentos.
@@ -179,14 +180,42 @@ function mostrarErro(texto) {
 
 let cardapio = []; // itens ativos do GET /cardapio
 let porId = new Map();
-// Pedido novo: [{ item, quantidade, observacao, adicionais: Set<id> }]
+// Pedido novo: [{ item, sabores: [itens] (vazio = inteiro), quantidade, observacao, adicionais: Set<id> }]
 // Edição: [{ id_pedido_item, texto, preco, original, quantidade, cancelar }]
 let itensPedidoAtual = [];
 let pedidoEmEdicao = null; // null = criando novo
 
+const FRACAO = { 2: '½', 4: '¼' };
+
+/** "½ Calabresa / ½ Mussarela" ou o nome do item inteiro. */
+function nomeLinhaNova(linha) {
+  if (linha.sabores.length === 0) return linha.item.nome;
+  return linha.sabores.map((sabor) => `${FRACAO[linha.sabores.length]} ${sabor.nome}`).join(' / ');
+}
+
+/**
+ * Preço de uma unidade: o do item ou, fracionada, a soma de preço ÷ nº de sabores, arredondada no
+ * centavo (a mesma conta de pedidos_preco_fracionado no servidor, que é quem grava o valor).
+ */
+function precoBaseLinha(linha) {
+  if (linha.sabores.length === 0) return linha.item.preco;
+  const quantos = linha.sabores.length;
+  const centavos = linha.sabores.reduce((soma, sabor) => soma + Math.round(sabor.preco * 100), 0);
+  return Math.floor((2 * centavos + quantos) / (2 * quantos)) / 100;
+}
+
+/** Adicionais que servem para a linha: no fracionado, só os permitidos em todos os sabores. */
+function adicionaisPermitidos(linha) {
+  const produtos = linha.sabores.length > 0 ? linha.sabores : [linha.item];
+  return produtos[0].adicionais
+    .filter((id) => produtos.every((produto) => produto.adicionais.includes(id)))
+    .map((id) => porId.get(id))
+    .filter(Boolean);
+}
+
 function precoLinhaNova(linha) {
   const adicionais = [...linha.adicionais].reduce((soma, id) => soma + (porId.get(id)?.preco ?? 0), 0);
-  return linha.quantidade * (linha.item.preco + adicionais);
+  return linha.quantidade * (precoBaseLinha(linha) + adicionais);
 }
 
 function criarLinhaNova(linha, indice) {
@@ -200,13 +229,14 @@ function criarLinhaNova(linha, indice) {
   info.className = 'item-info';
   const nome = document.createElement('span');
   nome.className = 'item-nome';
-  nome.textContent = linha.quantidade > 1 ? `${linha.quantidade}x ${linha.item.nome}` : linha.item.nome;
+  const nomeLinha = nomeLinhaNova(linha);
+  nome.textContent = linha.quantidade > 1 ? `${linha.quantidade}x ${nomeLinha}` : nomeLinha;
   const obs = document.createElement('input');
   obs.className = 'item-obs';
   obs.maxLength = 255;
   obs.placeholder = 'Nenhuma observação';
   obs.value = linha.observacao;
-  obs.setAttribute('aria-label', `Observação de ${linha.item.nome}`);
+  obs.setAttribute('aria-label', `Observação de ${nomeLinha}`);
   obs.addEventListener('input', () => { linha.observacao = obs.value; });
   info.append(nome, obs);
 
@@ -219,7 +249,7 @@ function criarLinhaNova(linha, indice) {
   remover.type = 'button';
   remover.className = 'btn-remover-item';
   remover.textContent = 'X';
-  remover.title = `Remover ${linha.item.nome}`;
+  remover.title = `Remover ${nomeLinha}`;
   remover.addEventListener('click', () => {
     itensPedidoAtual.splice(indice, 1);
     atualizarListaItensModal();
@@ -230,7 +260,7 @@ function criarLinhaNova(linha, indice) {
   div.append(topo);
 
   // Adicionais permitidos para este produto (ex.: bordas na pizza).
-  const permitidos = linha.item.adicionais.map((id) => porId.get(id)).filter(Boolean);
+  const permitidos = adicionaisPermitidos(linha);
   if (permitidos.length > 0) {
     const grupo = document.createElement('div');
     grupo.className = 'item-adicionais';
@@ -422,12 +452,46 @@ function voltarParaNovoPedido() {
   abrir(modalPedido);
 }
 
+// ----- ½ e ¼: com uma fração marcada, cada "+" escolhe um sabor; o último fecha o item -----
+
+const botoesFracao = document.getElementById('botoes-fracao');
+const progressoFracao = document.getElementById('progresso-fracao');
+const listaProdutos = document.getElementById('lista-produtos-conteudo');
+let saboresPorItem = 1;   // 1 = item inteiro, 2 = ½, 4 = ¼
+let saboresEscolhidos = []; // itens do cardápio, na ordem do clique (pode repetir)
+
+function atualizarFracao() {
+  for (const botao of botoesFracao.querySelectorAll('.btn-fracao')) {
+    const marcado = Number(botao.dataset.sabores) === saboresPorItem;
+    botao.classList.toggle('ativo', marcado);
+    botao.setAttribute('aria-pressed', String(marcado));
+  }
+
+  listaProdutos.classList.toggle('modo-fracao', saboresPorItem > 1);
+  progressoFracao.hidden = saboresPorItem === 1;
+  if (saboresPorItem > 1) {
+    const escolhidos = saboresEscolhidos.map((sabor) => sabor.nome).join(', ');
+    progressoFracao.textContent = `${FRACAO[saboresPorItem]}: escolha ${saboresPorItem} sabores `
+      + `(${saboresEscolhidos.length} de ${saboresPorItem})${escolhidos ? ` — ${escolhidos}` : ''}`;
+  }
+}
+
+function marcarFracao(quantos) {
+  saboresPorItem = saboresPorItem === quantos ? 1 : quantos; // clicar de novo desmarca
+  saboresEscolhidos = [];
+  atualizarFracao();
+}
+
+for (const botao of botoesFracao.querySelectorAll('.btn-fracao')) {
+  botao.addEventListener('click', () => marcarFracao(Number(botao.dataset.sabores)));
+}
+
 function selecionarCategoria(idCategoria, nome) {
   fechar(modalCategorias);
   document.getElementById('titulo-categoria-modal').textContent = nome;
 
   const produtos = cardapio.filter((item) => item.tipo === 'produto' && item.id_categoria === idCategoria);
-  document.getElementById('lista-produtos-conteudo').replaceChildren(...produtos.map((produto) => {
+  listaProdutos.replaceChildren(...produtos.map((produto) => {
     const div = document.createElement('div');
     div.className = 'produto-linha';
     const nomeProduto = document.createElement('span');
@@ -438,21 +502,51 @@ function selecionarCategoria(idCategoria, nome) {
     mais.className = 'btn-adicionar-plus';
     mais.textContent = '+';
     mais.title = `Adicionar ${produto.nome}`;
-    mais.addEventListener('click', () => adicionarItemAoPedido(produto));
+    mais.addEventListener('click', (evento) => {
+      evento.stopPropagation(); // senão o clique também conta na linha
+      escolherProduto(produto);
+    });
+    // Com ½ ou ¼ marcado, clicar em qualquer ponto da linha já escolhe o sabor.
+    div.addEventListener('click', () => {
+      if (saboresPorItem > 1) escolherProduto(produto);
+    });
     div.append(nomeProduto, mais);
     return div;
   }));
 
+  botoesFracao.hidden = !produtos.some((produto) => produto.aceita_fracao);
+  saboresPorItem = 1;
+  saboresEscolhidos = [];
+  atualizarFracao();
   abrir(modalProdutos);
 }
 
-/** "+" de novo no mesmo produto soma 1 na linha que já está no pedido. */
-function adicionarItemAoPedido(produto) {
-  const existente = itensPedidoAtual.find((linha) => linha.item.id_item === produto.id_item);
+function escolherProduto(produto) {
+  if (saboresPorItem === 1) {
+    adicionarItemAoPedido(produto, []);
+    return;
+  }
+  saboresEscolhidos.push(produto);
+  if (saboresEscolhidos.length < saboresPorItem) {
+    atualizarFracao();
+    return;
+  }
+  const sabores = saboresEscolhidos;
+  saboresEscolhidos = [];
+  adicionarItemAoPedido(sabores[0], sabores);
+}
+
+/** "+" de novo no mesmo produto (ou nos mesmos sabores) soma 1 na linha que já está no pedido. */
+function adicionarItemAoPedido(produto, sabores) {
+  const chave = (linha) => (linha.sabores.length > 0
+    ? linha.sabores.map((sabor) => sabor.id_item).join(',')
+    : `inteiro:${linha.item.id_item}`);
+  const nova = { item: produto, sabores, quantidade: 1, observacao: '', adicionais: new Set() };
+  const existente = itensPedidoAtual.find((linha) => chave(linha) === chave(nova));
   if (existente) {
     if (existente.quantidade < 99) existente.quantidade++;
   } else {
-    itensPedidoAtual.push({ item: produto, quantidade: 1, observacao: '', adicionais: new Set() });
+    itensPedidoAtual.push(nova);
   }
   fechar(modalProdutos);
   abrir(modalPedido);
@@ -471,7 +565,9 @@ async function salvarPedido() {
     }
     const corpo = {
       itens: itensPedidoAtual.map((linha) => ({
-        id_item: linha.item.id_item,
+        ...(linha.sabores.length > 0
+          ? { sabores: linha.sabores.map((sabor) => sabor.id_item) }
+          : { id_item: linha.item.id_item }),
         quantidade: linha.quantidade,
         observacao: linha.observacao.trim() || null,
         adicionais: [...linha.adicionais],

@@ -20,12 +20,13 @@ INSERT INTO funcionario_funcoes (id_funcionario, funcao) VALUES
     (5, 'cozinha');
 
 -- Categorias na ordem dos filtros do protótipo (a tela ordena pelo id).
-INSERT INTO categorias (id_categoria, nome) VALUES
-    (1, 'Pizzas'),
-    (2, 'Esfirras'),
-    (3, 'Bebidas'),
-    (4, 'Alcoólicas'),
-    (5, 'Adicionais');
+-- Pizzas e esfirras podem ser pedidas em ½ (2 sabores) ou ¼ (4 sabores).
+INSERT INTO categorias (id_categoria, nome, aceita_fracao) VALUES
+    (1, 'Pizzas',     TRUE),
+    (2, 'Esfirras',   TRUE),
+    (3, 'Bebidas',    FALSE),
+    (4, 'Alcoólicas', FALSE),
+    (5, 'Adicionais', FALSE);
 
 INSERT INTO itens_cardapio (id_item, id_categoria, nome, descricao, tipo, preco) VALUES
     (1,  1, 'Mussarela',           'Molho de tomate, mussarela e orégano',           'produto',   45.00),

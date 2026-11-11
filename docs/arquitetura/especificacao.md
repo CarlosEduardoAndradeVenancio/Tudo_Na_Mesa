@@ -99,7 +99,7 @@ erDiagram
 | **Situação da mesa** (RF10) | Calculada pela view `vw_situacao_mesas`: *inativa* > *ocupada* (comanda aberta) > *reservada* (reserva cobrindo o instante atual) > *livre*. Comanda de retirada não ocupa mesa (RF08). |
 | **RN01 / CA04 — ordem das comandas** | `ORDER BY numero da mesa, nome_cliente` na listagem de comandas abertas; comandas de balcão no fim. |
 | **RN02 — várias funções** | Linhas em `funcionario_funcoes`; um login só, permissões somadas. |
-| **RN03 — preço histórico** | `pedido_itens` e `pedido_item_adicionais` copiam o **preço** do cardápio no momento do pedido. O nome vem de `itens_cardapio` por `JOIN`: renomear um item muda o nome nos pedidos antigos. |
+| **RN03 — preço histórico** | `pedido_itens`, `pedido_item_sabores` e `pedido_item_adicionais` copiam o **preço** do cardápio no momento do pedido. Item em ½ ou ¼: o preço da linha é a soma de preço ÷ nº de sabores de cada sabor, arredondada no centavo (`pedidos_preco_fracionado`). O nome vem de `itens_cardapio` por `JOIN`: renomear um item muda o nome nos pedidos antigos. |
 | **RN04 — várias comandas por mesa** | Nada impede duas comandas abertas na mesma mesa; comanda de mesa exige mesa **ativa** e nome do cliente (`CHECK` + `comandas/rules.php`). |
 | **RN05 — reserva sem sobreposição** | Para cada mesa da reserva, conflita se `inicio_novo < fim_existente AND fim_novo > inicio_existente` entre as reservas existentes (não há `status`: a desistência exclui a reserva). Checar com `SELECT ... FOR UPDATE` nas mesas **dentro** de `transacao()`, junto com o `INSERT` (senão dois caixas ao mesmo tempo passam). |
 | **RN06 — pedido imutável** | Pedido `pronto`, `entregue` ou `cancelado` não aceita edição nem cancelamento (`pedidos/rules.php`, resposta 422). |
@@ -162,6 +162,7 @@ Segue o plano de sprints da documentação; cada etapa entrega algo que já roda
 | 10 | `pedidos_itens` vira `pedido_itens`: ganha `preco_unitario`, `observacao` e `cancelado`; nova `pedido_item_adicionais` (com `preco_unitario`) | RN03 (preço histórico; o nome vem do cardápio), RF05 (observação por item), cancelar item sem apagar (CA05), adicionais por item (HU05) |
 | 11 | Nova `pedido_historico` | CA05: toda edição/cancelamento com funcionário e justificativa |
 | 12 | `pedidos`: perde `valor_total`, `data`, `hora`; ganha `criado_em`, `id_func_criacao`, `atualizado_em`, `id_func_atualiza`; `status` com `cancelado` | Total derivado; datas como DATETIME; quem fez a última mudança de status (não há histórico de status) |
+| 13 | `categorias` ganha `aceita_fracao`; nova `pedido_item_sabores` (`id_pedido_item`, `posicao` 1–4, `id_item`, `preco_unitario`) | Pizza/esfirra em ½ (2 sabores) ou ¼ (4 sabores): uma linha do pedido com os sabores na ordem; o preço da linha é a soma das frações (RN03) |
 
 ## 7. Decisões tomadas nesta base — confirmar com o grupo
 

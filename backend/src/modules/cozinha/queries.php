@@ -29,7 +29,7 @@ function cozinha_buscar_fila(): array
     );
 }
 
-/** Linhas não canceladas dos pedidos informados, com o nome atual do item. */
+/** Linhas não canceladas dos pedidos informados, com o nome atual do item (ou os sabores: "½ Calabresa / ½ Mussarela"). */
 function cozinha_buscar_itens(array $idsPedidos): array
 {
     if ($idsPedidos === []) {
@@ -37,7 +37,16 @@ function cozinha_buscar_itens(array $idsPedidos): array
     }
     $marcadores = implode(',', array_fill(0, count($idsPedidos), '?'));
     return consultar(
-        "SELECT pi.id_pedido_item, pi.id_pedido, i.nome, pi.quantidade, pi.observacao
+        "SELECT pi.id_pedido_item, pi.id_pedido,
+                COALESCE((
+                    SELECT GROUP_CONCAT(
+                               CONCAT(IF((SELECT COUNT(*) FROM pedido_item_sabores s2
+                                           WHERE s2.id_pedido_item = s.id_pedido_item) = 2, '½', '¼'), ' ', si.nome)
+                               ORDER BY s.posicao SEPARATOR ' / ')
+                      FROM pedido_item_sabores s
+                      JOIN itens_cardapio si ON si.id_item = s.id_item
+                     WHERE s.id_pedido_item = pi.id_pedido_item), i.nome) AS nome,
+                pi.quantidade, pi.observacao
            FROM pedido_itens pi
            JOIN itens_cardapio i ON i.id_item = pi.id_item
           WHERE pi.id_pedido IN ({$marcadores}) AND pi.cancelado = FALSE

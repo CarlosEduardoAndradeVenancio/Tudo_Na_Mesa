@@ -24,6 +24,10 @@ _Evitar_: Situação do pedido
 Uma quantidade de um item do cardápio dentro de um pedido, com o preço copiado no momento da inclusão (RN03). O nome é sempre o atual do cardápio.
 _Evitar_: Produto vendido
 
+**Sabor**:
+Produto escolhido como parte de um item de pedido em ½ (2 sabores) ou ¼ (4 sabores). Só vale para categorias que aceitam fração (pizzas e esfirras); o preço do item é a soma de preço ÷ nº de sabores de cada sabor.
+_Evitar_: Metade, pedaço
+
 **Adicional**:
 Item do cardápio que acompanha um produto dentro do item de pedido, como borda recheada ou bacon extra. Só pode ser escolhido se estiver permitido para aquele produto.
 _Evitar_: Complemento, extra, observação

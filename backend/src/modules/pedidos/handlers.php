@@ -78,7 +78,8 @@ function pedidos_listar_da_comanda(array $params): void
 
 /**
  * POST /comandas/{id}/pedidos
- *   {"itens": [{"id_item": 1, "quantidade": 2, "observacao": "sem cebola", "adicionais": [7]}]}
+ *   {"itens": [{"id_item": 1, "quantidade": 2, "observacao": "sem cebola", "adicionais": [7]},
+ *              {"sabores": [2, 1], "quantidade": 1, "adicionais": []}]}   <- ½ Calabresa / ½ Mussarela
  * O garçom responsável é quem está logado (CA05); os preços são copiados agora (RN03).
  */
 function pedidos_anotar(array $params): void
@@ -106,7 +107,7 @@ function pedidos_anotar(array $params): void
         }
 
         $cardapio = pedidos_buscar_cardapio(pedidos_ids_citados($itens));
-        $permitidos = pedidos_buscar_permitidos(array_column($itens, 'id_item'));
+        $permitidos = pedidos_buscar_permitidos(pedidos_produtos_citados($itens));
 
         $problema = pedidos_validar_itens($itens, $cardapio, $permitidos);
         if ($problema !== null) {
