@@ -329,3 +329,48 @@ a {
     padding: 1.5rem 1.25rem;
   }
 }
+
+/* Campo de senha com botão de olho (assets/js/senha.js) */
+.campo-senha {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+/* Seletor mais específico que os das telas, para o texto não passar por baixo do ícone */
+.campo-senha > input.campo-senha-input[type] {
+  width: 100%;
+  padding-right: 3rem;
+}
+
+.botao-olho {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--cor-texto-campo);
+  cursor: pointer;
+}
+
+.botao-olho:hover,
+.botao-olho:focus-visible {
+  color: var(--cor-destaque);
+}
+
+.botao-olho svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

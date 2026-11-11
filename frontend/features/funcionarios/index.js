@@ -3,6 +3,7 @@
 import { api } from '/assets/js/api.js';
 import { abrirTela } from '/assets/js/layout.js';
 import { rotuloFuncoes } from '/assets/js/navegacao.js';
+import { ativarMostrarSenha } from '/assets/js/senha.js';
 
 await abrirTela('funcionarios');
 
@@ -13,6 +14,7 @@ const tituloModal = document.getElementById('modal-titulo');
 const campoNome = document.getElementById('input-nome');
 const campoCpf = document.getElementById('input-cpf');
 const campoSenha = document.getElementById('input-senha');
+ativarMostrarSenha(campoSenha);
 const campoFuncao = document.getElementById('input-funcao');
 const campoFuncao2 = document.getElementById('input-funcao2');
 const radioAtivo = document.getElementById('radio-ativo');
