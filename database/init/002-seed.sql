@@ -19,28 +19,35 @@ INSERT INTO funcionario_funcoes (id_funcionario, funcao) VALUES
     (3, 'caixa'),
     (5, 'cozinha');
 
+-- Categorias na ordem dos filtros do protótipo (a tela ordena pelo id).
 INSERT INTO categorias (id_categoria, nome) VALUES
     (1, 'Pizzas'),
-    (2, 'Bebidas'),
-    (3, 'Outros'),
-    (4, 'Adicionais');
+    (2, 'Esfirras'),
+    (3, 'Bebidas'),
+    (4, 'Alcoólicas'),
+    (5, 'Adicionais');
 
 INSERT INTO itens_cardapio (id_item, id_categoria, nome, descricao, tipo, preco) VALUES
-    (1, 1, 'Mussarela',          'Molho de tomate, mussarela e orégano',       'produto',   45.00),
-    (2, 1, 'Calabresa',          'Molho de tomate, mussarela, calabresa e cebola', 'produto', 48.00),
-    (3, 1, 'Portuguesa',         'Mussarela, presunto, ovo, cebola e azeitona', 'produto',   52.00),
-    (4, 2, 'Refrigerante 2 L',   'Garrafa de 2 litros',                        'produto',   12.00),
-    (5, 2, 'Suco natural 500 ml','Laranja ou limão',                           'produto',    9.00),
-    (6, 3, 'Batata frita',       'Porção de 400 g',                            'produto',   25.00),
-    (7, 4, 'Borda de catupiry',  'Borda recheada com catupiry',                'adicional',  8.00),
-    (8, 4, 'Borda de cheddar',   'Borda recheada com cheddar',                 'adicional',  8.00),
-    (9, 4, 'Bacon extra',        'Porção extra de bacon',                      'adicional',  6.00);
+    (1,  1, 'Mussarela',           'Molho de tomate, mussarela e orégano',           'produto',   45.00),
+    (2,  1, 'Calabresa',           'Molho de tomate, mussarela, calabresa e cebola', 'produto',   48.00),
+    (3,  1, 'Portuguesa',          'Mussarela, presunto, ovo, cebola e azeitona',    'produto',   52.00),
+    (4,  2, 'Esfirra de carne',    'Carne temperada com tomate',                     'produto',    6.50),
+    (5,  2, 'Esfirra de queijo',   'Queijo mussarela derretido',                     'produto',    6.00),
+    (6,  2, 'Esfirra de frango',   'Frango desfiado com catupiry',                   'produto',    7.00),
+    (7,  3, 'Refrigerante 2 L',    'Garrafa de 2 litros',                            'produto',   12.00),
+    (8,  3, 'Suco natural 500 ml', 'Laranja ou limão',                               'produto',    9.00),
+    (9,  3, 'Água mineral 500 ml', 'Sem gás',                                        'produto',    4.00),
+    (10, 4, 'Cerveja long neck',   'Garrafa de 355 ml',                              'produto',   10.00),
+    (11, 4, 'Vinho tinto (taça)',  'Taça de 150 ml',                                 'produto',   15.00),
+    (12, 5, 'Borda de catupiry',   'Borda recheada com catupiry',                    'adicional',  8.00),
+    (13, 5, 'Borda de cheddar',    'Borda recheada com cheddar',                     'adicional',  8.00),
+    (14, 5, 'Bacon extra',         'Porção extra de bacon',                          'adicional',  6.00);
 
 -- Bordas e bacon só combinam com pizzas.
 INSERT INTO item_adicionais_permitidos (id_item, id_adicional) VALUES
-    (1, 7), (1, 8), (1, 9),
-    (2, 7), (2, 8), (2, 9),
-    (3, 7), (3, 8), (3, 9);
+    (1, 12), (1, 13), (1, 14),
+    (2, 12), (2, 13), (2, 14),
+    (3, 12), (3, 13), (3, 14);
 
 INSERT INTO mesas (numero, capacidade) VALUES
     (1, 4), (2, 4), (3, 4), (4, 6), (5, 6), (6, 8);

@@ -72,7 +72,7 @@ Produto ou adicional oferecido pela pizzaria, com categoria, descrição, preço
 _Evitar_: Item de pedido, prato
 
 **Categoria**:
-Agrupamento de itens do cardápio, mantido pelo administrador (Pizzas, Bebidas, Outros, Adicionais).
+Agrupamento de itens do cardápio, mantido pelo administrador (Pizzas, Esfirras, Bebidas, Alcoólicas, Adicionais).
 _Evitar_: Tipo
 
 **Pagamento**:
