@@ -40,8 +40,7 @@ function cozinha_buscar_itens(array $idsPedidos): array
         "SELECT pi.id_pedido_item, pi.id_pedido,
                 COALESCE((
                     SELECT GROUP_CONCAT(
-                               CONCAT(IF((SELECT COUNT(*) FROM pedido_item_sabores s2
-                                           WHERE s2.id_pedido_item = s.id_pedido_item) = 2, '½', '¼'), ' ', si.nome)
+                               CONCAT('½ ', si.nome)
                                ORDER BY s.posicao SEPARATOR ' / ')
                       FROM pedido_item_sabores s
                       JOIN itens_cardapio si ON si.id_item = s.id_item

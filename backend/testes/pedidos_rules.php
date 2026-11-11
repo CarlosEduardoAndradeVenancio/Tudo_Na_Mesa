@@ -90,17 +90,19 @@ verificar('ids citados: itens e adicionais sem repetir', [1, 7, 4],
         ['id_item' => 1, 'quantidade' => 1, 'observacao' => null, 'adicionais' => [7]],
     ]));
 
-// --- Item fracionado (½ e ¼) -----------------------------------------------
+// --- Item fracionado (½) -----------------------------------------------
 verificar(
     'fração: sabores definem o id_item e mantêm a ordem (com repetição)',
-    [['id_item' => 2, 'quantidade' => 1, 'observacao' => null, 'adicionais' => [], 'sabores' => [2, 1, 1, 3]]],
-    static fn () => pedidos_normalizar_itens([['sabores' => ['2', 1, 1, 3], 'quantidade' => 1]])
+    [['id_item' => 2, 'quantidade' => 1, 'observacao' => null, 'adicionais' => [], 'sabores' => [2, 2]]],
+    static fn () => pedidos_normalizar_itens([['sabores' => ['2', 2], 'quantidade' => 1]])
 );
-$saboresInvalidos = 'Escolha 2 sabores (½) ou 4 sabores (¼).';
+$saboresInvalidos = 'Escolha 2 sabores (½).';
 verificar('fração: 1 sabor', $saboresInvalidos,
     static fn () => pedidos_normalizar_itens([['sabores' => [1], 'quantidade' => 1]]));
 verificar('fração: 3 sabores', $saboresInvalidos,
     static fn () => pedidos_normalizar_itens([['sabores' => [1, 2, 3], 'quantidade' => 1]]));
+verificar('fração: 4 sabores (¼ não existe mais)', $saboresInvalidos,
+    static fn () => pedidos_normalizar_itens([['sabores' => [1, 2, 3, 3], 'quantidade' => 1]]));
 verificar('fração: sabores não lista', $saboresInvalidos,
     static fn () => pedidos_normalizar_itens([['sabores' => 1, 'quantidade' => 1]]));
 verificar('fração: sabor inválido', 'Sabor sem identificação válida.',
@@ -115,11 +117,7 @@ verificar('fração: produtos citados são os sabores', [1, 2, 4],
 
 // --- Preço fracionado: soma de preço ÷ nº de sabores -------------------------
 verificar('preço ½: (48 + 45) / 2', '46.50', static fn () => pedidos_preco_fracionado(['48.00', '45.00']));
-verificar('preço ¼: (45 + 45 + 48 + 52) / 4', '47.50',
-    static fn () => pedidos_preco_fracionado(['45.00', '45.00', '48.00', '52.00']));
 verificar('preço ½: centavo ímpar arredonda para cima', '6.25', static fn () => pedidos_preco_fracionado(['6.50', '6.00']));
-verificar('preço ¼: 12,125 vira 12,13', '12.13',
-    static fn () => pedidos_preco_fracionado(['48.50', '0.00', '0.00', '0.00']));
 verificar('preço ½: 6,50 + 6,51 = 6,51 (6,505 arredonda para cima)', '6.51',
     static fn () => pedidos_preco_fracionado(['6.50', '6.51']));
 verificar('preço: aceita "45" sem centavos', '45.50', static fn () => pedidos_preco_fracionado(['45', '46']));
@@ -168,11 +166,11 @@ $fracao = static fn (array $sabores, array $adicionais = []) =>
 
 verificar('fração: ½ de duas pizzas com adicional permitido nas duas', null,
     static fn () => pedidos_validar_itens([$fracao([1, 2], [7])], $cardapioFracao, $permitidosFracao));
-verificar('fração: ¼ com sabor repetido', null,
-    static fn () => pedidos_validar_itens([$fracao([1, 1, 2, 2])], $cardapioFracao, $permitidosFracao));
-verificar('fração: categoria que não aceita', '"Refrigerante" não pode ser pedido em ½ ou ¼.',
+verificar('fração: ½ com sabor repetido', null,
+    static fn () => pedidos_validar_itens([$fracao([1, 1])], $cardapioFracao, $permitidosFracao));
+verificar('fração: categoria que não aceita', '"Refrigerante" não pode ser pedido em ½.',
     static fn () => pedidos_validar_itens([$fracao([4, 4])], $cardapioFracao, $permitidosFracao));
-verificar('fração: sabores de categorias diferentes', '"Refrigerante" não pode ser pedido em ½ ou ¼.',
+verificar('fração: sabores de categorias diferentes', '"Refrigerante" não pode ser pedido em ½.',
     static fn () => pedidos_validar_itens([$fracao([1, 4])], $cardapioFracao, $permitidosFracao));
 verificar('fração: sabor inativo', 'O item "Portuguesa" não está mais disponível no cardápio.',
     static fn () => pedidos_validar_itens([$fracao([1, 3])], $cardapioFracao, $permitidosFracao));

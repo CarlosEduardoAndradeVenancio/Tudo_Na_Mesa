@@ -410,7 +410,7 @@ input.item-obs {
   left: 2rem;
 }
 
-/* ===== ½ e ¼ no modal de produtos (pizzas e esfirras) ===== */
+/* ===== ½ no modal de produtos (pizzas e esfirras) ===== */
 
 /* Linha do topo: voltar à esquerda, título no centro e frações à direita. As colunas das pontas
    têm a mesma largura, então o título fica no meio mesmo sem os botões de fração. */
@@ -473,7 +473,7 @@ input.item-obs {
   outline: none;
 }
 
-/* Com ½ ou ¼ marcado, a linha inteira do produto escolhe o sabor. */
+/* Com ½ marcado, a linha inteira do produto escolhe o sabor. */
 .lista-produtos.modo-fracao .produto-linha {
   cursor: pointer;
 }

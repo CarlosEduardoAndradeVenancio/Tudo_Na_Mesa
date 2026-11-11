@@ -17,8 +17,7 @@ const PEDIDOS_SQL_TOTAL_ITEM = 'pi.quantidade * (pi.preco_unitario + COALESCE(
  */
 const PEDIDOS_SQL_NOME_ITEM = "COALESCE((
         SELECT GROUP_CONCAT(
-                   CONCAT(IF((SELECT COUNT(*) FROM pedido_item_sabores s2
-                               WHERE s2.id_pedido_item = s.id_pedido_item) = 2, '½', '¼'), ' ', si.nome)
+                   CONCAT('½ ', si.nome)
                    ORDER BY s.posicao SEPARATOR ' / ')
           FROM pedido_item_sabores s
           JOIN itens_cardapio si ON si.id_item = s.id_item
@@ -286,7 +285,7 @@ function pedidos_buscar_historico_da_comanda(int $idComanda): array
 
 /**
  * Quantidade e valor vendido de cada item nos pedidos do período (datas AAAA-MM-DD, inclusive, pela
- * hora do pedido). Não entram pedidos nem itens cancelados. Cada sabor de um item em ½ ou ¼ conta
+ * hora do pedido). Não entram pedidos nem itens cancelados. Cada sabor de um item em ½ conta
  * quantidade ÷ nº de sabores (2 meias Calabresa = 1 Calabresa), com o valor pelo preço copiado do sabor;
  * cada adicional conta a quantidade da linha. Os valores são aproximados no centavo (o total cobrado
  * de verdade é o das comandas). Ordem: mais pedidos primeiro.
@@ -306,7 +305,7 @@ function pedidos_buscar_mais_pedidos(string $de, string $ate): array
                   WHERE {$doPeriodo}
                     AND NOT EXISTS (SELECT 1 FROM pedido_item_sabores s WHERE s.id_pedido_item = pi.id_pedido_item)
                  UNION ALL
-                 -- Sabores de itens em ½ ou ¼.
+                 -- Sabores de itens em ½.
                  SELECT s.id_item, pi.quantidade / n.sabores, pi.quantidade * s.preco_unitario / n.sabores
                    FROM pedido_item_sabores s
                    JOIN (SELECT id_pedido_item, COUNT(*) AS sabores

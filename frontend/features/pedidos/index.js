@@ -1,6 +1,6 @@
 // Detalhe da comanda (/features/pedidos/?comanda=<número>), aberto a partir de comandas.
 // HU05: lista os pedidos e anota pedidos novos (categoria -> produto -> "+"), com observação e
-// adicionais permitidos. Pizzas e esfirras podem ser em ½ (2 sabores) ou ¼ (4 sabores).
+// adicionais permitidos. Pizzas e esfirras podem ser em ½ (2 sabores).
 // Os preços são copiados no servidor ao gravar (RN03); aqui é estimativa.
 // HU07: editar (quantidade e cancelar item) e cancelar o pedido, sempre com motivo (CA05);
 // ✏️ e ✕ só aparecem em pedido não iniciado ou em andamento de comanda aberta (RN06; o servidor confere).
@@ -185,7 +185,7 @@ let porId = new Map();
 let itensPedidoAtual = [];
 let pedidoEmEdicao = null; // null = criando novo
 
-const FRACAO = { 2: '½', 4: '¼' };
+const FRACAO = { 2: '½' };
 
 /** "½ Calabresa / ½ Mussarela" ou o nome do item inteiro. */
 function nomeLinhaNova(linha) {
@@ -452,12 +452,12 @@ function voltarParaNovoPedido() {
   abrir(modalPedido);
 }
 
-// ----- ½ e ¼: com uma fração marcada, cada "+" escolhe um sabor; o último fecha o item -----
+// ----- ½: com a fração marcada, cada "+" escolhe um sabor; o último fecha o item -----
 
 const botoesFracao = document.getElementById('botoes-fracao');
 const progressoFracao = document.getElementById('progresso-fracao');
 const listaProdutos = document.getElementById('lista-produtos-conteudo');
-let saboresPorItem = 1;   // 1 = item inteiro, 2 = ½, 4 = ¼
+let saboresPorItem = 1;   // 1 = item inteiro, 2 = ½
 let saboresEscolhidos = []; // itens do cardápio, na ordem do clique (pode repetir)
 
 function atualizarFracao() {
@@ -506,7 +506,7 @@ function selecionarCategoria(idCategoria, nome) {
       evento.stopPropagation(); // senão o clique também conta na linha
       escolherProduto(produto);
     });
-    // Com ½ ou ¼ marcado, clicar em qualquer ponto da linha já escolhe o sabor.
+    // Com ½ marcado, clicar em qualquer ponto da linha já escolhe o sabor.
     div.addEventListener('click', () => {
       if (saboresPorItem > 1) escolherProduto(produto);
     });

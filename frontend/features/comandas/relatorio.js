@@ -4,7 +4,7 @@
 // Faturamento = soma dos pagamentos do período (GET /pagamentos?de=&ate=, só caixa); ticket médio =
 // faturamento dividido pelas comandas fechadas no período.
 // A tabela é o ranking dos itens dos pedidos do período (GET /pedidos/mais-pedidos): quantidade e
-// valor vendido de cada item; sabores em ½ ou ¼ contam como fração (2 meias Calabresa = 1).
+// valor vendido de cada item; sabores em ½ contam como fração (2 meias Calabresa = 1).
 import { api } from '/assets/js/api.js';
 import { abrirTela } from '/assets/js/layout.js';
 import { iniciarFiltroPeriodo } from '/assets/js/filtro-periodo.js';

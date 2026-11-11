@@ -241,7 +241,7 @@ function pedidos_listar_mais_pedidos(array $params): void
             'nome'       => $item['nome'],
             'tipo'       => $item['tipo'],
             'categoria'  => $item['categoria'],
-            'quantidade' => (float) $item['quantidade'], // ½ e ¼ dão frações (2,5 pizzas)
+            'quantidade' => (float) $item['quantidade'], // ½ dá frações (2,5 pizzas)
             'total'      => (float) $item['total'],      // só para exibir
         ], pedidos_buscar_mais_pedidos($de, $ate)),
     ]);

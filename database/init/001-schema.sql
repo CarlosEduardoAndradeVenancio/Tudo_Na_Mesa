@@ -44,7 +44,7 @@ CREATE TABLE categorias (
     id_categoria INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     nome         VARCHAR(50) NOT NULL,
     ativa        BOOLEAN     NOT NULL DEFAULT TRUE,
-    aceita_fracao BOOLEAN    NOT NULL DEFAULT FALSE,   -- pizza/esfirra: meio a meio (½) ou 4 sabores (¼)
+    aceita_fracao BOOLEAN    NOT NULL DEFAULT FALSE,   -- pizza/esfirra: meio a meio (½)
     CONSTRAINT uq_categorias_nome UNIQUE (nome)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -211,17 +211,17 @@ CREATE TABLE pedido_itens (
         FOREIGN KEY (id_item) REFERENCES itens_cardapio (id_item)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Sabores de um item fracionado (½ = 2 sabores, ¼ = 4 sabores), na ordem escolhida.
+-- Sabores de um item meio a meio (½ = 2 sabores), na ordem escolhida.
 -- Item inteiro não tem linhas aqui. pedido_itens.id_item guarda o 1º sabor, e o preco_unitario
 -- da linha é a soma de preço ÷ nº de sabores de cada um, arredondada no centavo (RN03: cópia).
 -- O preço de cada sabor também é cópia; o nome vem de itens_cardapio.
 CREATE TABLE pedido_item_sabores (
     id_pedido_item INT UNSIGNED     NOT NULL,
-    posicao        TINYINT UNSIGNED NOT NULL,              -- 1 a 4
+    posicao        TINYINT UNSIGNED NOT NULL,              -- 1 ou 2
     id_item        INT UNSIGNED     NOT NULL,
     preco_unitario DECIMAL(10,2)    NOT NULL,              -- preço inteiro do sabor no momento
     PRIMARY KEY (id_pedido_item, posicao),
-    CONSTRAINT ck_pedido_item_sabores_posicao CHECK (posicao BETWEEN 1 AND 4),
+    CONSTRAINT ck_pedido_item_sabores_posicao CHECK (posicao BETWEEN 1 AND 2),
     CONSTRAINT ck_pedido_item_sabores_preco CHECK (preco_unitario >= 0),
     CONSTRAINT fk_pedido_item_sabores_pedido_item
         FOREIGN KEY (id_pedido_item) REFERENCES pedido_itens (id_pedido_item),

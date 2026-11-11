@@ -20,7 +20,7 @@ INSERT INTO funcionario_funcoes (id_funcionario, funcao) VALUES
     (5, 'cozinha');
 
 -- Categorias na ordem dos filtros do protótipo (a tela ordena pelo id).
--- Pizzas e esfirras podem ser pedidas em ½ (2 sabores) ou ¼ (4 sabores).
+-- Pizzas e esfirras podem ser pedidas em ½ (2 sabores).
 INSERT INTO categorias (id_categoria, nome, aceita_fracao) VALUES
     (1, 'Pizzas',     TRUE),
     (2, 'Esfirras',   TRUE),

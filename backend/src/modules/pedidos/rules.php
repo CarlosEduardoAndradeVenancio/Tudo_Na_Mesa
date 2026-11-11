@@ -2,8 +2,8 @@
 // Módulo pedidos — regras de negócio, sem HTTP e sem SQL (funções que só recebem argumentos e decidem).
 // HU05: anotar pedido com itens, quantidade, observação por item e adicionais permitidos (RF05/CA05);
 // o preço é copiado do cardápio na inclusão (RN03). Só em comanda aberta.
-// Pizza/esfirra fracionada: uma linha com 2 sabores (½) ou 4 sabores (¼) da mesma categoria; o preço
-// da linha é a soma de preço ÷ nº de sabores de cada um (pedidos_preco_fracionado).
+// Pizza/esfirra meio a meio: uma linha com 2 sabores (½) da mesma categoria; o preço da linha é a
+// soma de preço ÷ nº de sabores de cada um (pedidos_preco_fracionado).
 // HU07: alterar quantidades, cancelar itens ou o pedido inteiro, sempre com motivo (CA05);
 // RN06: pedido pronto, entregue ou cancelado não muda mais.
 // Prefixo das funções: pedidos_.
@@ -15,8 +15,8 @@ const PEDIDOS_MAX_QUANTIDADE  = 99;
 const PEDIDOS_MAX_OBSERVACAO  = 255; // tamanho de pedido_itens.observacao
 const PEDIDOS_MAX_MOTIVO      = 255; // tamanho de pedido_historico.motivo
 
-/** Quantos sabores um item fracionado pode ter: 2 (½) ou 4 (¼). */
-const PEDIDOS_QTDS_SABORES = [2, 4];
+/** Quantos sabores um item fracionado pode ter: só 2 (½). */
+const PEDIDOS_QTDS_SABORES = [2];
 
 /** Status em que o pedido ainda pode ser alterado ou cancelado (RN06). */
 const PEDIDOS_STATUS_ALTERAVEIS = ['pendente', 'em_preparo'];
@@ -38,7 +38,7 @@ function pedidos_para_inteiro(mixed $valor): ?int
  *   [['id_item' => 1, 'quantidade' => 2, 'observacao' => 'sem cebola' | null, 'adicionais' => [7],
  *     'sabores' => []], ...]
  * ou a mensagem de erro (string). Não consulta o cardápio: isso é pedidos_validar_itens().
- * Item fracionado manda "sabores": [1, 2] (½) ou [1, 2, 3, 3] (¼) no lugar de "id_item"; sabor pode
+ * Item fracionado manda "sabores": [1, 2] (½) no lugar de "id_item"; sabor pode
  * repetir, a ordem é mantida e o id_item da linha passa a ser o 1º sabor.
  */
 function pedidos_normalizar_itens(mixed $bruto): array|string
@@ -110,11 +110,11 @@ function pedidos_normalizar_itens(mixed $bruto): array|string
     return $itens;
 }
 
-/** Lista de 2 ou 4 ids de sabores (pode repetir), ou a mensagem de erro. */
+/** Lista de 2 ids de sabores (pode repetir), ou a mensagem de erro. */
 function pedidos_normalizar_sabores(mixed $bruto): array|string
 {
     if (!is_array($bruto) || !array_is_list($bruto) || !in_array(count($bruto), PEDIDOS_QTDS_SABORES, true)) {
-        return 'Escolha 2 sabores (½) ou 4 sabores (¼).';
+        return 'Escolha 2 sabores (½).';
     }
     $sabores = [];
     foreach ($bruto as $valor) {
@@ -205,10 +205,10 @@ function pedidos_validar_itens(array $itens, array $cardapio, array $permitidos)
             }
             if ($fracionado) {
                 if (!($produto['aceita_fracao'] ?? false)) {
-                    return "\"{$produto['nome']}\" não pode ser pedido em ½ ou ¼.";
+                    return "\"{$produto['nome']}\" não pode ser pedido em ½.";
                 }
                 if ($produto['id_categoria'] !== $cardapio[$idsProdutos[0]]['id_categoria']) {
-                    return 'Os sabores de um item em ½ ou ¼ devem ser da mesma categoria.';
+                    return 'Os sabores de um item em ½ devem ser da mesma categoria.';
                 }
             }
         }
