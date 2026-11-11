@@ -1,4 +1,4 @@
-// Tela de funcionários: cadastro (HU09), edição com CPF e senha (HU12) e inativação.
+// Tela de funcionários: cadastro (HU09), edição com CPF e senha (HU12) e inativação ou reativação pelo botão do modal.
 // Cards filtrados por ativos/inativos; um modal serve para cadastrar e para editar.
 import { api } from '/assets/js/api.js';
 import { abrirTela } from '/assets/js/layout.js';
@@ -17,10 +17,8 @@ const campoSenha = document.getElementById('input-senha');
 ativarMostrarSenha(campoSenha);
 const campoFuncao = document.getElementById('input-funcao');
 const campoFuncao2 = document.getElementById('input-funcao2');
-const radioAtivo = document.getElementById('radio-ativo');
-const radioInativo = document.getElementById('radio-inativo');
 const msgErro = document.getElementById('msg-erro');
-const botaoInativar = document.getElementById('btn-inativar');
+const botaoAtividade = document.getElementById('btn-atividade');
 
 let funcionarios = [];
 let filtroAtual = 'ativos';
@@ -90,7 +88,6 @@ function limparFormulario() {
   form.reset();
   campoFuncao.value = 'garcom';
   campoFuncao2.value = '';
-  radioAtivo.checked = true;
   mostrarErro('');
 }
 
@@ -98,7 +95,7 @@ function abrirModalNovo() {
   funcionarioSendoEditado = null;
   limparFormulario();
 
-  botaoInativar.hidden = true;
+  botaoAtividade.hidden = true;
   tituloModal.textContent = 'Novo Funcionário';
   campoSenha.placeholder = 'Digite a senha do funcionário';
   modal.classList.add('aberto');
@@ -108,15 +105,17 @@ function abrirModalEditar(funcionario) {
   funcionarioSendoEditado = funcionario;
   limparFormulario();
 
-  // O botão Inativar só faz sentido para quem ainda está ativo.
-  botaoInativar.hidden = !funcionario.ativo;
+  // Ativo: botão vermelho Inativar; inativo: botão laranja Reativar.
+  botaoAtividade.hidden = false;
+  botaoAtividade.textContent = funcionario.ativo ? 'Inativar' : 'Reativar';
+  botaoAtividade.classList.toggle('btn-excluir', funcionario.ativo);
+  botaoAtividade.classList.toggle('btn-salvar', !funcionario.ativo);
   tituloModal.textContent = 'Editar Funcionário';
   campoNome.value = nomeCompleto(funcionario);
   campoCpf.value = formatarCpf(funcionario.cpf);
   campoSenha.placeholder = 'Deixe em branco para manter a senha atual';
   campoFuncao.value = funcionario.funcoes[0] ?? 'garcom';
   campoFuncao2.value = funcionario.funcoes[1] ?? '';
-  (funcionario.ativo ? radioAtivo : radioInativo).checked = true;
 
   modal.classList.add('aberto');
 }
@@ -124,7 +123,7 @@ function abrirModalEditar(funcionario) {
 function fecharModal() {
   modal.classList.remove('aberto');
   funcionarioSendoEditado = null;
-  botaoInativar.hidden = true;
+  botaoAtividade.hidden = true;
 }
 
 /** "Ana Maria Souza" → nome "Ana", sobrenome "Maria Souza" (o backend guarda os dois separados). */
@@ -138,7 +137,6 @@ async function salvarFuncionario() {
   const cpf = campoCpf.value.trim();
   const senha = campoSenha.value;
   const funcoes = [...new Set([campoFuncao.value, campoFuncao2.value].filter(Boolean))];
-  const ativo = radioAtivo.checked;
 
   if (!nome || !cpf) {
     mostrarErro('Preencha nome, CPF e função.');
@@ -159,16 +157,10 @@ async function salvarFuncionario() {
 
   try {
     if (funcionarioSendoEditado === null) {
-      const { id_funcionario } = await api('/funcionarios', {
-        metodo: 'POST',
-        corpo: { nome, sobrenome, cpf, senha, funcoes },
-      });
-      // O cadastro sempre cria ativo; se marcaram Inativo, inativa em seguida.
-      if (!ativo) {
-        await api(`/funcionarios/${id_funcionario}`, { metodo: 'PUT', corpo: { ativo: false } });
-      }
+      await api('/funcionarios', { metodo: 'POST', corpo: { nome, sobrenome, cpf, senha, funcoes } });
     } else {
-      const corpo = { nome, sobrenome, cpf, funcoes, ativo };
+      // Sem "ativo": salvar mantém a atividade; quem muda é o botão Inativar/Reativar.
+      const corpo = { nome, sobrenome, cpf, funcoes };
       if (senha) corpo.senha = senha; // em branco mantém a senha atual
       await api(`/funcionarios/${funcionarioSendoEditado.id_funcionario}`, { metodo: 'PUT', corpo });
     }
@@ -181,14 +173,15 @@ async function salvarFuncionario() {
   await carregarFuncionarios();
 }
 
-async function inativarFuncionario() {
+async function alternarAtividade() {
   const funcionario = funcionarioSendoEditado;
   if (funcionario === null) return;
 
-  if (!window.confirm(`Deseja inativar o funcionário ${nomeCompleto(funcionario)}?`)) return;
+  const acao = funcionario.ativo ? 'inativar' : 'reativar';
+  if (!window.confirm(`Deseja ${acao} o funcionário ${nomeCompleto(funcionario)}?`)) return;
 
   try {
-    await api(`/funcionarios/${funcionario.id_funcionario}`, { metodo: 'PUT', corpo: { ativo: false } });
+    await api(`/funcionarios/${funcionario.id_funcionario}`, { metodo: 'PUT', corpo: { ativo: !funcionario.ativo } });
   } catch (e) {
     mostrarErro(e.message);
     return;
@@ -200,7 +193,7 @@ async function inativarFuncionario() {
 
 document.getElementById('btn-novo').addEventListener('click', abrirModalNovo);
 document.getElementById('btn-cancelar').addEventListener('click', fecharModal);
-botaoInativar.addEventListener('click', inativarFuncionario);
+botaoAtividade.addEventListener('click', alternarAtividade);
 form.addEventListener('submit', (evento) => {
   evento.preventDefault();
   salvarFuncionario();

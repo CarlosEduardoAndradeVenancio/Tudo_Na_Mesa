@@ -68,21 +68,14 @@
             </select>
           </div>
 
-          <div class="campo-grupo largo campo-radio">
-            <label>Atividade:</label>
-            <input type="radio" id="radio-ativo" name="atividade" value="ativos" checked>
-            <label for="radio-ativo">Ativo</label>
-            <input type="radio" id="radio-inativo" name="atividade" value="inativos">
-            <label for="radio-inativo">Inativo</label>
-          </div>
-
           <p id="msg-erro" class="msg-erro" hidden></p>
         </div>
 
         <div class="modal-botoes">
           <button type="button" class="btn-cancelar" id="btn-cancelar">Cancelar</button>
           <button type="submit" class="btn-salvar">Salvar</button>
-          <button type="button" class="btn-excluir" id="btn-inativar" hidden>Inativar</button>
+          <!-- Só na edição: Inativar (ativo) ou Reativar (inativo). O cadastro sempre cria ativo. -->
+          <button type="button" class="btn-excluir" id="btn-atividade" hidden>Inativar</button>
         </div>
       </form>
     </div>

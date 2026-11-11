@@ -90,30 +90,6 @@ body {
   color: var(--cor-texto-campo);
 }
 
-.campo-radio {
-  flex-direction: row !important;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem 0.75rem !important;
-  margin-top: 0.5rem;
-}
-
-.campo-radio > label:first-child {
-  flex-basis: 100%;
-  margin: 0;
-}
-
-.campo-radio > input[type="radio"] {
-  width: auto;
-  padding: 0;
-  margin: 0;
-}
-
-.campo-radio > label:not(:first-child) {
-  display: inline;
-  margin: 0;
-}
-
 .form-grid .msg-erro {
   grid-column: 1 / -1;
 }
