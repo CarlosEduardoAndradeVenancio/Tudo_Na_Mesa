@@ -44,6 +44,7 @@ rota('GET',  '/comandas/{id}/pedidos', 'pedidos_listar_da_comanda', ['garcom', '
 rota('POST', '/comandas/{id}/pedidos', 'pedidos_anotar',            ['garcom', 'caixa']);
 rota('PUT',  '/pedidos/{id}',          'pedidos_editar',            ['garcom', 'caixa']);
 rota('POST', '/pedidos/{id}/cancelar', 'pedidos_cancelar',          ['garcom', 'caixa']);
+rota('GET',  '/pedidos/mais-pedidos',  'pedidos_listar_mais_pedidos', ['caixa']); // relatório do caixa
 
 // --- cozinha (HU06, RF06) ----------------------------------------
 rota('GET',  '/cozinha/fila',                'cozinha_listar_fila',  ['cozinha']);

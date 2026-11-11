@@ -11,9 +11,25 @@
   <header id="cabecalho"></header>
 
   <main class="conteudo-relatorio">
+    <!-- Só na impressão: título e período do relatório. -->
+    <div class="cabecalho-impressao">
+      <h1>Relatório de Pagamentos</h1>
+      <p id="impressao-periodo"></p>
+    </div>
+
     <div class="acoes-topo">
+      <!-- Período do relatório (máx. 31 dias). -->
+      <div class="filtro-periodo">
+        <span class="filtro-periodo-titulo">Período:</span>
+        <label class="visualmente-oculto" for="periodo-de">Data inicial</label>
+        <input type="date" id="periodo-de">
+        <span>a</span>
+        <label class="visualmente-oculto" for="periodo-ate">Data final</label>
+        <input type="date" id="periodo-ate">
+      </div>
       <button type="button" class="btn-imprimir" id="btn-imprimir">Imprimir / Salvar PDF</button>
     </div>
+    <p id="msg-erro-periodo" class="msg-erro" hidden></p>
 
     <!-- 1. Resumo Executivo (KPIs) -->
     <div class="kpi-grid">

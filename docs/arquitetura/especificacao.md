@@ -70,8 +70,9 @@ Marcados ✔ já estão implementados na base; o resto é o roteiro dos módulos
 | comandas | `POST /comandas/{id}/transferir` | garçom, caixa | HU14 |
 | pedidos | `GET /comandas/{id}/pedidos` ✔ (pedidos, linhas, adicionais e totais) · `POST /comandas/{id}/pedidos` ✔ | garçom, caixa | HU05 |
 | pedidos | `PUT /pedidos/{id}` ✔ (`{motivo, itens: [{id_pedido_item, quantidade \| cancelado}]}`) · `POST /pedidos/{id}/cancelar` ✔ (`{motivo}`) | garçom, caixa | HU07 |
+| pedidos | `GET /pedidos/mais-pedidos?de=&ate=` ✔ (itens mais pedidos no período de até 31 dias: quantidade, com ½ e ¼ como fração, e valor vendido; relatório geral) | caixa | — |
 | cozinha | `GET /cozinha/fila` ✔ (pendentes, em preparo e prontos + entregues do dia, por ordem de chegada) · `PUT /cozinha/pedidos/{id}/status` ✔ (`{"status": "<próximo>"}`) | cozinha | HU06 |
-| pagamentos | `POST /comandas/{id}/pagamento` ✔ (`{forma_pagamento, valor_total}`; caixa) · `GET /comandas/{id}/pagamento` ✔ (garçom, caixa) · `GET /pagamentos?data=` ✔ (lista do dia; caixa) | caixa | HU08 ✔, HU11 |
+| pagamentos | `POST /comandas/{id}/pagamento` ✔ (`{forma_pagamento, valor_total}`; caixa) · `GET /comandas/{id}/pagamento` ✔ (garçom, caixa) · `GET /pagamentos?de=&ate=&forma=` ✔ (período de até 31 dias, padrão hoje; total e resumo por forma; caixa) | caixa | HU08 ✔, HU11 (parcial) |
 
 ## 3. Regras de negócio na base de dados e no PHP
 

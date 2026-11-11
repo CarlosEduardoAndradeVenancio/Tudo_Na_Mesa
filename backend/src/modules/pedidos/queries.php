@@ -282,3 +282,51 @@ function pedidos_buscar_historico_da_comanda(int $idComanda): array
     );
 }
 
+// --- Relatório: itens mais pedidos -------------------------------------------
+
+/**
+ * Quantidade e valor vendido de cada item nos pedidos do período (datas AAAA-MM-DD, inclusive, pela
+ * hora do pedido). Não entram pedidos nem itens cancelados. Cada sabor de um item em ½ ou ¼ conta
+ * quantidade ÷ nº de sabores (2 meias Calabresa = 1 Calabresa), com o valor pelo preço copiado do sabor;
+ * cada adicional conta a quantidade da linha. Os valores são aproximados no centavo (o total cobrado
+ * de verdade é o das comandas). Ordem: mais pedidos primeiro.
+ */
+function pedidos_buscar_mais_pedidos(string $de, string $ate): array
+{
+    $doPeriodo = "p.status <> 'cancelado' AND pi.cancelado = FALSE
+                  AND p.criado_em >= ? AND p.criado_em < ? + INTERVAL 1 DAY";
+    return consultar(
+        "SELECT i.id_item, i.nome, i.tipo, c.nome AS categoria,
+                SUM(x.quantidade) AS quantidade, ROUND(SUM(x.valor), 2) AS total
+           FROM (
+                 -- Itens inteiros (sem sabores).
+                 SELECT pi.id_item, pi.quantidade, pi.quantidade * pi.preco_unitario AS valor
+                   FROM pedido_itens pi
+                   JOIN pedidos p ON p.id_pedido = pi.id_pedido
+                  WHERE {$doPeriodo}
+                    AND NOT EXISTS (SELECT 1 FROM pedido_item_sabores s WHERE s.id_pedido_item = pi.id_pedido_item)
+                 UNION ALL
+                 -- Sabores de itens em ½ ou ¼.
+                 SELECT s.id_item, pi.quantidade / n.sabores, pi.quantidade * s.preco_unitario / n.sabores
+                   FROM pedido_item_sabores s
+                   JOIN (SELECT id_pedido_item, COUNT(*) AS sabores
+                           FROM pedido_item_sabores GROUP BY id_pedido_item) n
+                     ON n.id_pedido_item = s.id_pedido_item
+                   JOIN pedido_itens pi ON pi.id_pedido_item = s.id_pedido_item
+                   JOIN pedidos p ON p.id_pedido = pi.id_pedido
+                  WHERE {$doPeriodo}
+                 UNION ALL
+                 -- Adicionais (valem para cada unidade da linha).
+                 SELECT pa.id_adicional, pi.quantidade, pi.quantidade * pa.preco_unitario
+                   FROM pedido_item_adicionais pa
+                   JOIN pedido_itens pi ON pi.id_pedido_item = pa.id_pedido_item
+                   JOIN pedidos p ON p.id_pedido = pi.id_pedido
+                  WHERE {$doPeriodo}
+                ) x
+           JOIN itens_cardapio i ON i.id_item = x.id_item
+           JOIN categorias c ON c.id_categoria = i.id_categoria
+          GROUP BY i.id_item
+          ORDER BY quantidade DESC, total DESC, i.nome",
+        [$de, $ate, $de, $ate, $de, $ate]
+    );
+}

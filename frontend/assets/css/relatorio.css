@@ -15,22 +15,21 @@
 }
 
 .kpi-card {
-  background-color: var(--cor-superficie);
+  background-color: var(--cor-campo);
   border-radius: 1rem;
   padding: 1.5rem;
-  border-left: 0.4rem solid var(--cor-destaque);
 }
 
 .kpi-card h3 {
   margin: 0 0 0.5rem 0;
   font-size: 0.95rem;
-  color: var(--cor-texto-suave);
+  color: var(--cor-texto-campo);
 }
 
 .kpi-card .valor {
   font-size: 1.8rem;
   font-weight: bold;
-  color: var(--cor-texto);
+  color: var(--cor-texto-campo);
   margin: 0;
 }
 
@@ -75,8 +74,50 @@ td {
 
 .acoes-topo {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
   margin-bottom: 1.5rem;
+}
+
+/* Período do relatório: "Período: [início] a [fim]" (padrão: hoje; não aceita dia futuro). */
+.filtro-periodo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  color: var(--cor-rotulo);
+  font-size: 0.95rem;
+}
+
+.filtro-periodo-titulo {
+  color: var(--cor-destaque);
+  font-weight: bold;
+}
+
+/* Rótulo só para leitor de tela (os campos já são explicados por "Período: ... a ..."). */
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* O cabeçalho do documento só existe no papel. */
+.cabecalho-impressao {
+  display: none;
+}
+
+.filtro-periodo input {
+  padding: 0.55rem 1rem;
+  border: none;
+  border-radius: 1.5rem;
+  background-color: var(--cor-campo);
+  color: var(--cor-texto-campo);
+  font: inherit;
 }
 
 .btn-imprimir {
@@ -114,5 +155,121 @@ td {
   th,
   td {
     padding: 0.6rem 0.5rem;
+  }
+}
+
+/* ===== Impressão: documento formal, sem cores, sem botões nem campos ===== */
+@media print {
+  @page {
+    size: A4;
+    margin: 1.8cm 1.5cm;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 11pt;
+  }
+
+  #cabecalho,
+  .acoes-topo,
+  .msg-erro {
+    display: none !important;
+  }
+
+  .conteudo-relatorio {
+    max-width: none;
+    padding: 0;
+  }
+
+  .cabecalho-impressao {
+    display: block;
+    border-bottom: 2px solid #000;
+    padding-bottom: 0.6rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .cabecalho-impressao h1 {
+    margin: 0 0 0.4rem;
+    font-size: 17pt;
+    font-weight: bold;
+    color: #000;
+  }
+
+  .cabecalho-impressao p {
+    margin: 0;
+    font-size: 10pt;
+  }
+
+  /* Resumo em quadros com borda fina, lado a lado. */
+  .kpi-grid {
+    grid-template-columns: repeat(auto-fit, minmax(4cm, 1fr));
+    gap: 0;
+    margin-bottom: 1.2rem;
+    border: 1px solid #000;
+  }
+
+  .kpi-card {
+    background: none;
+    border: none;
+    border-left: 1px solid #000;
+    border-radius: 0;
+    padding: 0.5rem 0.7rem;
+  }
+
+  .kpi-card:first-child {
+    border-left: none;
+  }
+
+  .kpi-card h3 {
+    color: #000;
+    font-size: 9pt;
+    font-weight: normal;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .kpi-card .valor,
+  .kpi-card .valor.positivo,
+  .kpi-card .valor.negativo {
+    color: #000;
+    font-size: 14pt;
+  }
+
+  .secao-tabela {
+    background: none;
+    border-radius: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .secao-tabela h2 {
+    color: #000;
+    font-size: 12pt;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.4rem;
+  }
+
+  table {
+    font-size: 10pt;
+    border: 1px solid #000;
+  }
+
+  th,
+  td {
+    color: #000;
+    padding: 0.3rem 0.5rem;
+    border: 1px solid #000;
+  }
+
+  th {
+    background: none;
+    font-weight: bold;
+  }
+
+  tr {
+    break-inside: avoid;
   }
 }

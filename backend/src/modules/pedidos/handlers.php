@@ -2,6 +2,7 @@
 // Módulo pedidos — handlers HTTP: leem a requisição, chamam regras e queries, devolvem JSON.
 // HU05: anotar pedido numa comanda aberta e listar os pedidos da comanda com totais (RF05/CA05, RN03).
 // HU07: alterar quantidades, cancelar itens ou o pedido inteiro, com motivo em pedido_historico (CA05, RN06).
+// Relatório do caixa: itens mais pedidos num período.
 // Prefixo das funções: pedidos_.
 
 declare(strict_types=1);
@@ -217,3 +218,31 @@ function pedidos_cancelar(array $params): void
     resposta_json(['id_pedido' => $idPedido, 'status' => 'cancelado']);
 }
 
+/**
+ * GET /pedidos/mais-pedidos?de=AAAA-MM-DD&ate=AAAA-MM-DD (padrão: hoje; até 31 dias)
+ * Relatório do caixa: itens mais pedidos no período, com quantidade e valor vendido.
+ * O período segue a mesma regra do histórico de pagamentos (pagamentos_validar_periodo).
+ */
+function pedidos_listar_mais_pedidos(array $params): void
+{
+    $de  = trim((string) ($_GET['de'] ?? date('Y-m-d')));
+    $ate = trim((string) ($_GET['ate'] ?? $de));
+
+    $problema = pagamentos_validar_periodo($de, $ate);
+    if ($problema !== null) {
+        erro(422, $problema);
+    }
+
+    resposta_json([
+        'de'    => $de,
+        'ate'   => $ate,
+        'itens' => array_map(static fn (array $item): array => [
+            'id_item'    => (int) $item['id_item'],
+            'nome'       => $item['nome'],
+            'tipo'       => $item['tipo'],
+            'categoria'  => $item['categoria'],
+            'quantidade' => (float) $item['quantidade'], // ½ e ¼ dão frações (2,5 pizzas)
+            'total'      => (float) $item['total'],      // só para exibir
+        ], pedidos_buscar_mais_pedidos($de, $ate)),
+    ]);
+}

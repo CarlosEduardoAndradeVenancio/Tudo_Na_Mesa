@@ -1,32 +1,22 @@
-// Relatório geral de comandas do dia: as abertas agora e as encerradas hoje.
-// Faturamento = soma dos pagamentos de hoje (GET /pagamentos, só caixa); ticket médio = faturamento
-// dividido pelas comandas fechadas hoje. Tudo sai das rotas que já existem.
+// Relatório geral de comandas de um período (de/até, até 31 dias, ou um mês; padrão: hoje).
+// Entram as comandas encerradas no período e as abertas: se o período chega até hoje, todas as
+// abertas agora; senão, só as abertas no período que ainda não fecharam.
+// Faturamento = soma dos pagamentos do período (GET /pagamentos?de=&ate=, só caixa); ticket médio =
+// faturamento dividido pelas comandas fechadas no período.
+// A tabela é o ranking dos itens dos pedidos do período (GET /pedidos/mais-pedidos): quantidade e
+// valor vendido de cada item; sabores em ½ ou ¼ contam como fração (2 meias Calabresa = 1).
 import { api } from '/assets/js/api.js';
 import { abrirTela } from '/assets/js/layout.js';
+import { iniciarFiltroPeriodo } from '/assets/js/filtro-periodo.js';
 
 await abrirTela('relatorio-comandas');
 
 document.getElementById('btn-imprimir').addEventListener('click', () => window.print());
 
 const formatarValor = (valor) => valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const formatarQuantidade = (n) => n.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
 
-const [{ comandas: abertas }, { comandas: encerradas }, { data: hoje, total: faturamento }] = await Promise.all([
-  api('/comandas'),
-  api('/comandas?status=encerrada'),
-  api('/pagamentos'),
-]);
-
-// "hoje" vem do backend (fuso America/Sao_Paulo), no mesmo formato AAAA-MM-DD de encerrada_em.
-const fechadasHoje = encerradas.filter((c) => c.encerrada_em?.startsWith(hoje));
-const comandas = [...abertas, ...fechadasHoje];
-const ticketMedio = fechadasHoje.length > 0 ? faturamento / fechadasHoje.length : 0;
-
-document.getElementById('kpi-total').textContent = String(comandas.length);
-document.getElementById('kpi-abertas').textContent = String(abertas.length);
-document.getElementById('kpi-fechadas').textContent = String(fechadasHoje.length);
-document.getElementById('kpi-faturamento').textContent = formatarValor(faturamento);
-document.getElementById('kpi-ticket').textContent = formatarValor(ticketMedio);
-
+const msgErro = document.getElementById('msg-erro-periodo');
 const corpoTabela = document.getElementById('tabela-relatorio-corpo');
 
 function celula(texto, negrito = false) {
@@ -41,22 +31,68 @@ function celula(texto, negrito = false) {
   return td;
 }
 
-if (comandas.length === 0) {
+function linhaVazia(texto) {
   const linha = document.createElement('tr');
-  const vazia = celula('Nenhuma comanda encontrada.');
-  vazia.colSpan = 4;
+  const vazia = celula(texto);
+  vazia.colSpan = 5;
   vazia.className = 'celula-vazia';
   linha.append(vazia);
-  corpoTabela.append(linha);
-} else {
-  for (const comanda of comandas) {
+  return linha;
+}
+
+/** Dia (AAAA-MM-DD) de uma data do backend (AAAA-MM-DDTHH:MM:SS) dentro do período, inclusive. */
+const noPeriodo = (dataHora, de, ate) => {
+  const dia = dataHora?.slice(0, 10);
+  return dia !== undefined && dia >= de && dia <= ate;
+};
+
+async function carregar(de, ate, hoje) {
+  const periodo = `de=${encodeURIComponent(de)}&ate=${encodeURIComponent(ate)}`;
+  const [{ comandas: abertasAgora }, { comandas: encerradas }, { total: faturamento }, { itens }] = await Promise.all([
+    api('/comandas'),
+    api('/comandas?status=encerrada'),
+    api(`/pagamentos?${periodo}`),
+    api(`/pedidos/mais-pedidos?${periodo}`),
+  ]);
+
+  // Período até hoje: todas as abertas agora. Período passado: só as abertas nele que ainda não fecharam.
+  const abertas = ate === hoje ? abertasAgora : abertasAgora.filter((c) => noPeriodo(c.aberta_em, de, ate));
+  const fechadas = encerradas.filter((c) => noPeriodo(c.encerrada_em, de, ate));
+  const comandas = [...abertas, ...fechadas];
+  const ticketMedio = fechadas.length > 0 ? faturamento / fechadas.length : 0;
+
+  document.getElementById('kpi-total').textContent = String(comandas.length);
+  document.getElementById('kpi-abertas').textContent = String(abertas.length);
+  document.getElementById('kpi-fechadas').textContent = String(fechadas.length);
+  document.getElementById('kpi-faturamento').textContent = formatarValor(faturamento);
+  document.getElementById('kpi-ticket').textContent = formatarValor(ticketMedio);
+
+  if (itens.length === 0) {
+    corpoTabela.replaceChildren(linhaVazia('Nenhum item pedido no período.'));
+    return;
+  }
+
+  corpoTabela.replaceChildren(...itens.map((item, indice) => {
     const linha = document.createElement('tr');
     linha.append(
-      celula(`#${comanda.id_comanda}`, true),
-      celula(comanda.tipo === 'mesa' ? `Mesa ${comanda.numero_mesa}` : 'Balcão / Retirada'),
-      celula(comanda.nome_cliente),
-      celula(comanda.status === 'aberta' ? 'ABERTA' : 'ENCERRADA'),
+      celula(`${indice + 1}º`, true),
+      celula(item.nome, true),
+      celula(item.categoria),
+      celula(formatarQuantidade(item.quantidade)),
+      celula(formatarValor(item.total)),
     );
-    corpoTabela.append(linha);
-  }
+    return linha;
+  }));
 }
+
+// "hoje" vem do backend (fuso America/Sao_Paulo): GET /pagamentos sem período responde com o dia atual.
+const { de: hoje } = await api('/pagamentos');
+await carregar(hoje, hoje, hoje);
+
+iniciarFiltroPeriodo(hoje, (de, ate) => {
+  msgErro.hidden = true;
+  carregar(de, ate, hoje).catch((e) => {
+    msgErro.textContent = e.message; // ex.: "Consulte no máximo 31 dias por vez."
+    msgErro.hidden = false;
+  });
+});
