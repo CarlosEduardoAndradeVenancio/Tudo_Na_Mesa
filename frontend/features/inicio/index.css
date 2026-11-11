@@ -18,7 +18,9 @@ body {
   flex-direction: row;
   gap: 1.5rem;
   flex-wrap: wrap;
-  max-width: 75rem;
+  /* No máximo 3 cards por linha (3 × 12rem do .card + 2 × 1.5rem de gap): as 6 telas do
+     administrador ficam em 2 linhas de 3; com menos telas, a última linha fica centralizada. */
+  max-width: calc(3 * 12rem + 2 * 1.5rem);
   width: 100%;
   margin: 0 auto;
   text-align: center;
