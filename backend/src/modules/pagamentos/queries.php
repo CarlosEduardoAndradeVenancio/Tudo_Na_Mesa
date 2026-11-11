@@ -1,7 +1,7 @@
 <?php
 // Módulo pagamentos — SQL. Só acesso a dados, sem regra de negócio.
 // HU08: travar a comanda, somar o total no SQL, gravar o pagamento e encerrar a comanda
-// (tudo na mesma transação). Lista do dia para a tela de pagamentos.
+// (tudo na mesma transação). HU11: histórico por período com resumo por forma de pagamento.
 // Prefixo das funções: pagamentos_.
 
 declare(strict_types=1);
@@ -61,14 +61,42 @@ function pagamentos_buscar_por_id(int $idPagamento): ?array
     return consultar_um(PAGAMENTOS_SELECT . ' WHERE pg.id_pagamento = ?', [$idPagamento]);
 }
 
-/** Pagamentos de um dia (AAAA-MM-DD), do mais recente para o mais antigo. Usa idx_pagamentos_pago_em. */
-function pagamentos_buscar_do_dia(string $data): array
+/**
+ * Pagamentos do período (datas AAAA-MM-DD, inclusive), do mais recente para o mais antigo.
+ * $forma vazia = todas. Usa idx_pagamentos_pago_em.
+ */
+function pagamentos_buscar_periodo(string $de, string $ate, string $forma): array
 {
+    [$filtro, $valores] = pagamentos_filtro_periodo($de, $ate, $forma);
     return consultar(
-        PAGAMENTOS_SELECT . ' WHERE pg.pago_em >= ? AND pg.pago_em < ? + INTERVAL 1 DAY
-                              ORDER BY pg.pago_em DESC, pg.id_pagamento DESC',
-        [$data, $data]
+        PAGAMENTOS_SELECT . " WHERE {$filtro} ORDER BY pg.pago_em DESC, pg.id_pagamento DESC",
+        $valores
     );
+}
+
+/** Quantidade e soma por forma de pagamento no mesmo filtro (fechamento de caixa). Soma em DECIMAL. */
+function pagamentos_resumo_periodo(string $de, string $ate, string $forma): array
+{
+    [$filtro, $valores] = pagamentos_filtro_periodo($de, $ate, $forma);
+    return consultar(
+        "SELECT pg.forma_pagamento, COUNT(*) AS quantidade, SUM(pg.valor_total) AS total
+           FROM pagamentos pg
+          WHERE {$filtro}
+          GROUP BY pg.forma_pagamento",
+        $valores
+    );
+}
+
+/** WHERE comum às duas consultas do período: [sql, valores]. */
+function pagamentos_filtro_periodo(string $de, string $ate, string $forma): array
+{
+    $sql = 'pg.pago_em >= ? AND pg.pago_em < ? + INTERVAL 1 DAY';
+    $valores = [$de, $ate];
+    if ($forma !== '') {
+        $sql .= ' AND pg.forma_pagamento = ?';
+        $valores[] = $forma;
+    }
+    return [$sql, $valores];
 }
 
 function pagamentos_buscar_da_comanda(int $idComanda): ?array

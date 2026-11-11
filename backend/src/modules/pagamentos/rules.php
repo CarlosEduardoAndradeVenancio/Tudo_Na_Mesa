@@ -2,7 +2,8 @@
 // Módulo pagamentos — regras de negócio, sem HTTP e sem SQL (funções que só recebem argumentos e decidem).
 // HU08 (RF07/CA07): um pagamento integral por comanda aberta; o valor é o total calculado no SQL
 // e precisa bater com o que o caixa viu na tela. Pagar encerra a comanda e libera a mesa (view).
-// A fazer: HU11 (histórico com filtros e comandas encerradas).
+// HU11 (RF09/CA10): histórico por período, com total por forma de pagamento; cada comanda
+// encerrada tem exatamente um pagamento, então a lista de pagamentos é a das comandas encerradas.
 // Prefixo das funções: pagamentos_.
 
 declare(strict_types=1);
@@ -97,4 +98,33 @@ function pagamentos_validar_data(string $data): ?string
         return 'Data inválida. Use o formato AAAA-MM-DD.';
     }
     return null;
+}
+
+/** Período máximo da consulta, em dias (um mês cheio para o fechamento mensal). */
+const PAGAMENTOS_MAX_DIAS_PERIODO = 31;
+
+/** Período de/até (AAAA-MM-DD, inclusive). Devolve a mensagem de erro (422) ou null. */
+function pagamentos_validar_periodo(string $de, string $ate): ?string
+{
+    $problema = pagamentos_validar_data($de) ?? pagamentos_validar_data($ate);
+    if ($problema !== null) {
+        return $problema;
+    }
+    if ($de > $ate) {
+        return 'A data inicial deve ser anterior ou igual à data final.';
+    }
+    $dias = (new DateTimeImmutable($de))->diff(new DateTimeImmutable($ate))->days + 1;
+    if ($dias > PAGAMENTOS_MAX_DIAS_PERIODO) {
+        return 'Consulte no máximo ' . PAGAMENTOS_MAX_DIAS_PERIODO . ' dias por vez.';
+    }
+    return null;
+}
+
+/** Filtro opcional de forma: '' = todas. */
+function pagamentos_validar_filtro_forma(string $forma): ?string
+{
+    if ($forma === '') {
+        return null;
+    }
+    return pagamentos_validar_forma($forma);
 }

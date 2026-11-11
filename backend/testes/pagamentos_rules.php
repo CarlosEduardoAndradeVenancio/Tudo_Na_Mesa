@@ -84,6 +84,32 @@ verificar('data: 29/02 de ano bissexto', null, static fn () => pagamentos_valida
 verificar('data: 30/02 é recusada', 'Data inválida. Use o formato AAAA-MM-DD.', static fn () => pagamentos_validar_data('2026-02-30'));
 verificar('data: formato brasileiro é recusado', 'Data inválida. Use o formato AAAA-MM-DD.', static fn () => pagamentos_validar_data('07/11/2026'));
 
+// --- HU11: período e forma -------------------------------------------------
+verificar('período: um dia', null, static fn () => pagamentos_validar_periodo('2026-11-07', '2026-11-07'));
+verificar('período: mês de 31 dias', null, static fn () => pagamentos_validar_periodo('2026-10-01', '2026-10-31'));
+verificar(
+    'período: 32 dias é recusado',
+    'Consulte no máximo 31 dias por vez.',
+    static fn () => pagamentos_validar_periodo('2026-10-01', '2026-11-01')
+);
+verificar(
+    'período: invertido é recusado',
+    'A data inicial deve ser anterior ou igual à data final.',
+    static fn () => pagamentos_validar_periodo('2026-11-07', '2026-11-06')
+);
+verificar(
+    'período: data final inválida',
+    'Data inválida. Use o formato AAAA-MM-DD.',
+    static fn () => pagamentos_validar_periodo('2026-11-01', '2026-11-31')
+);
+verificar('filtro de forma: vazio = todas', null, static fn () => pagamentos_validar_filtro_forma(''));
+verificar('filtro de forma: pix', null, static fn () => pagamentos_validar_filtro_forma('pix'));
+verificar(
+    'filtro de forma: desconhecida',
+    'Escolha a forma de pagamento: dinheiro, PIX, cartão de crédito ou cartão de débito.',
+    static fn () => pagamentos_validar_filtro_forma('vale')
+);
+
 // --- Resumo -----------------------------------------------------------------
 echo "\n";
 echo $falhas === 0

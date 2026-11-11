@@ -1,8 +1,8 @@
 <?php
 // Módulo pagamentos — handlers HTTP: leem a requisição, chamam regras e queries, devolvem JSON.
 // HU08 (RF07/CA07): fechar a conta — o pagamento e o encerramento da comanda acontecem na mesma
-// transação; a mesa fica livre sozinha (vw_situacao_mesas). Lista dos pagamentos do dia.
-// A fazer: HU11 (histórico com filtros e comandas encerradas).
+// transação; a mesa fica livre sozinha (vw_situacao_mesas).
+// HU11 (RF09/CA10): histórico por período com total por forma de pagamento.
 // Prefixo das funções: pagamentos_.
 
 declare(strict_types=1);
@@ -75,26 +75,47 @@ function pagamentos_fechar_comanda(array $params): void
     resposta_json(pagamentos_formatar(pagamentos_buscar_por_id($idPagamento)), 201);
 }
 
-/** GET /pagamentos?data=AAAA-MM-DD (padrão: hoje) — pagamentos do dia e o total recebido. */
+/**
+ * GET /pagamentos?de=AAAA-MM-DD&ate=AAAA-MM-DD&forma=pix  (padrão: hoje, todas as formas)
+ * HU11: pagamentos do período (= comandas encerradas), total e resumo por forma para o fechamento de caixa.
+ * Os itens consumidos de cada comanda vêm de GET /comandas/{id}/pedidos.
+ */
 function pagamentos_listar(array $params): void
 {
-    $data = trim((string) ($_GET['data'] ?? date('Y-m-d')));
-    $problema = pagamentos_validar_data($data);
+    $hoje  = date('Y-m-d');
+    $de    = trim((string) ($_GET['de'] ?? $hoje));
+    $ate   = trim((string) ($_GET['ate'] ?? $de));
+    $forma = trim((string) ($_GET['forma'] ?? ''));
+
+    $problema = pagamentos_validar_periodo($de, $ate) ?? pagamentos_validar_filtro_forma($forma);
     if ($problema !== null) {
         erro(422, $problema);
     }
 
-    $linhas = pagamentos_buscar_do_dia($data);
-
+    $resumo = [];
     $totalCentavos = 0; // soma em centavos inteiros, sem erro de float
-    foreach ($linhas as $linha) {
-        $totalCentavos += pagamentos_para_centavos((string) $linha['valor_total']);
+    foreach (pagamentos_resumo_periodo($de, $ate, $forma) as $linha) {
+        $centavos = pagamentos_para_centavos((string) $linha['total']);
+        $totalCentavos += $centavos;
+        $resumo[$linha['forma_pagamento']] = [
+            'forma_pagamento' => $linha['forma_pagamento'],
+            'quantidade'      => (int) $linha['quantidade'],
+            'total'           => $centavos / 100, // só para exibir
+        ];
     }
+    // Sempre na ordem de PAGAMENTOS_FORMAS, só com as formas que tiveram pagamento.
+    $resumo = array_values(array_filter(array_map(
+        static fn (string $chave) => $resumo[$chave] ?? null,
+        array_keys(PAGAMENTOS_FORMAS)
+    )));
 
     resposta_json([
-        'data'       => $data,
-        'total'      => $totalCentavos / 100, // só para exibir
-        'pagamentos' => array_map('pagamentos_formatar', $linhas),
+        'de'         => $de,
+        'ate'        => $ate,
+        'forma'      => $forma === '' ? null : $forma,
+        'total'      => $totalCentavos / 100,
+        'resumo'     => $resumo,
+        'pagamentos' => array_map('pagamentos_formatar', pagamentos_buscar_periodo($de, $ate, $forma)),
     ]);
 }
 
