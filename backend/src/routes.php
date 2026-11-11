@@ -55,5 +55,7 @@ rota('GET',  '/comandas/{id}/pagamento', 'pagamentos_buscar_comanda', ['garcom',
 rota('POST', '/comandas/{id}/pagamento', 'pagamentos_fechar_comanda', ['caixa']);
 rota('GET',  '/pagamentos',              'pagamentos_listar',         ['caixa']);
 
-// Próximas rotas, por módulo (ver docs/arquitetura/especificacao.md, seção "Endpoints previstos"):
-//   reservas
+// --- reservas (HU03, RN05: só caixa e administrador) -------------
+rota('GET',    '/reservas',      'reservas_listar',          ['caixa']);
+rota('POST',   '/reservas',      'reservas_registrar',       ['caixa']);
+rota('DELETE', '/reservas/{id}', 'reservas_excluir_reserva', ['caixa']); // desistência
