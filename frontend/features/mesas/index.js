@@ -1,8 +1,12 @@
-// Tela de mesas: situação das mesas (RF10) e cadastro/edição/inativação pelo administrador (HU13).
-// A situação vem pronta do backend (vw_situacao_mesas: ocupada = comanda aberta); a tela nunca a grava.
-// Garçom e caixa só consultam: o modal da mesa mostra o status sem salvar.
-// As reservas (HU03) ainda não têm backend: o filtro "Reservas" mostra as mesas que a view já
-// calcula como reservadas, e o filtro por data e o "+ Nova Reserva" do protótipo entram com a HU03.
+// Tela de mesas, como no protótipo (branch frontend, mesas/mesas.html): filtro de data, abas
+// livres / reservas / ocupadas, card com o número (e cliente + horário nas reservas) e modal com o status.
+// Adaptações às regras:
+// - A situação vem do backend (vw_situacao_mesas): ocupada = comanda aberta. Por isso "Mesa ocupada"
+//   abre uma comanda para o cliente, e a mesa só volta a livre quando a conta é paga (ADR 0004).
+// - Reservas (HU03): só caixa e administrador registram e consultam (RN05). Na data escolhida, mesa com
+//   reserva aparece em "Reservas"; trocar o status de uma mesa reservada para livre exclui a reserva
+//   (desistência), como o protótipo fazia. O garçom não vê a data e vê as reservas que a view marca agora.
+// - O administrador também edita número, capacidade e ativa/inativa (HU13) e tem a aba "Mesas inativas".
 // Atualiza sozinha a cada 3 s (ADR 0006).
 import { api } from '/assets/js/api.js';
 import { abrirTela } from '/assets/js/layout.js';
@@ -10,30 +14,18 @@ import { iniciarPolling } from '/assets/js/polling.js';
 
 const usuario = await abrirTela('mesas');
 const ehAdministrador = usuario.funcoes.includes('administrador');
-
-const SITUACOES = {
-  livre: 'Mesa livre',
-  ocupada: 'Mesa ocupada',
-  reservada: 'Reserva',
-  inativa: 'Mesa inativa',
-};
+const podeReservar = ehAdministrador || usuario.funcoes.includes('caixa');
 
 const container = document.getElementById('lista-mesas');
-const modalEditar = document.getElementById('modal-editar');
-const formEditar = document.getElementById('form-editar');
-const selectStatus = document.getElementById('select-status');
-const campoNumeroEditar = document.getElementById('editar-numero');
-const campoCapacidadeEditar = document.getElementById('editar-capacidade');
-const botaoCancelarEditar = document.getElementById('btn-cancelar-editar');
-const botaoSalvarEditar = document.getElementById('btn-salvar-editar');
-const modalNovo = document.getElementById('modal-novo');
-const formNovo = document.getElementById('form-novo');
+const filtroData = document.getElementById('filtro-data');
 
 let mesas = [];
+let reservasPorMesa = new Map(); // id_mesa -> reservas da data escolhida
 let filtroAtual = 'reservada';
-let mesaSendoEditada = null;
+let hoje = '';
 
 const tresDigitos = (n) => String(n).padStart(3, '0');
+const hora = (dataHora) => dataHora.slice(11, 16); // "2026-11-10T20:00:00" -> "20:00"
 
 function mostrarErro(id, texto) {
   const p = document.getElementById(id);
@@ -41,25 +33,79 @@ function mostrarErro(id, texto) {
   p.hidden = !texto;
 }
 
+/**
+ * Situação da mesa na data escolhida. Hoje: ocupada (comanda aberta) > reservada (reserva no dia) > livre.
+ * Outro dia: reservada se tem reserva naquele dia, senão livre (ninguém ocupa a mesa no futuro).
+ */
+function situacaoNoDia(mesa) {
+  if (mesa.situacao === 'inativa') return 'inativa';
+  if (!podeReservar) return mesa.situacao;
+  const ehHoje = filtroData.value === hoje;
+  if (ehHoje && mesa.situacao === 'ocupada') return 'ocupada';
+  if (reservasPorMesa.has(mesa.id_mesa)) return 'reservada';
+  return 'livre';
+}
+
+/** A reserva do dia que o modal mostra: a primeira que ainda não terminou (ou a primeira do dia). */
+function reservaDoDia(mesa) {
+  const reservas = reservasPorMesa.get(mesa.id_mesa) ?? [];
+  const agora = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16); // hora local
+  return reservas.find((reserva) => reserva.fim_em.slice(0, 16) > agora) ?? reservas[0] ?? null;
+}
+
 // ===== Lista =====
+
+function criarCard(mesa) {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.addEventListener('click', () => abrirModal(mesa));
+
+  const numero = document.createElement('h2');
+  numero.textContent = tresDigitos(mesa.numero);
+  card.append(numero);
+
+  // Nas reservas: cliente em negrito e o horário embaixo, como no protótipo.
+  if (situacaoNoDia(mesa) === 'reservada') {
+    for (const reserva of reservasPorMesa.get(mesa.id_mesa) ?? []) {
+      const cliente = document.createElement('p');
+      const nome = document.createElement('strong');
+      nome.textContent = reserva.nome_cliente;
+      cliente.append(nome);
+      const horario = document.createElement('p');
+      horario.className = 'info-reserva';
+      horario.textContent = `${hora(reserva.inicio_em)}h - ${hora(reserva.fim_em)}h`;
+      card.append(cliente, horario);
+    }
+  }
+  return card;
+}
 
 function mostrarMesas() {
   container.replaceChildren(...mesas
-    .filter((mesa) => mesa.situacao === filtroAtual)
-    .map((mesa) => {
-      const card = document.createElement('div');
-      card.className = 'card';
-      card.addEventListener('click', () => abrirModal(mesa));
-
-      const titulo = document.createElement('h2');
-      titulo.textContent = tresDigitos(mesa.numero);
-      card.append(titulo);
-      return card;
-    }));
+    .filter((mesa) => situacaoNoDia(mesa) === filtroAtual)
+    .map(criarCard));
 }
 
 async function carregarMesas() {
-  ({ mesas } = await api('/mesas'));
+  const [dadosMesas, dadosReservas] = await Promise.all([
+    api('/mesas'),
+    podeReservar ? api(`/reservas${filtroData.value ? `?data=${filtroData.value}` : ''}`) : null,
+  ]);
+  mesas = dadosMesas.mesas;
+  if (dadosReservas) {
+    const porMesa = new Map();
+    for (const reserva of dadosReservas.reservas) {
+      if (!porMesa.has(reserva.id_mesa)) porMesa.set(reserva.id_mesa, []);
+      porMesa.get(reserva.id_mesa).push(reserva);
+    }
+    reservasPorMesa = porMesa;
+    if (!hoje) {
+      // Primeira carga: o backend responde com o dia de hoje (fuso America/Sao_Paulo).
+      hoje = dadosReservas.data;
+      filtroData.value = hoje;
+      filtroData.min = hoje;
+    }
+  }
   mostrarMesas();
 }
 
@@ -73,31 +119,67 @@ for (const botao of document.querySelectorAll('.filtros button')) {
   });
 }
 
+filtroData.addEventListener('change', () => {
+  if (filtroData.value) carregarMesas().catch((e) => window.alert(e.message));
+});
+
 // ===== Modal da mesa =====
 
-function preencherStatus(opcoes, valor) {
-  selectStatus.replaceChildren(...opcoes.map(([chave, texto]) => {
+const modalEditar = document.getElementById('modal-editar');
+const formEditar = document.getElementById('form-editar');
+const campoNumeroEditar = document.getElementById('editar-numero');
+const campoCapacidadeEditar = document.getElementById('editar-capacidade');
+const selectAtiva = document.getElementById('editar-ativa');
+const grupoStatus = document.getElementById('grupo-status');
+const selectStatus = document.getElementById('select-status');
+const grupoCliente = document.getElementById('grupo-cliente');
+const campoCliente = document.getElementById('input-cliente');
+const botaoSalvarEditar = document.getElementById('btn-salvar-editar');
+
+let mesaSendoEditada = null;
+let statusOriginal = 'livre';
+let reservaAberta = null;
+
+/** O select ganha a opção "Reserva" só quando a mesa está reservada (como no protótipo). */
+function prepararOpcaoReserva(temReserva) {
+  selectStatus.querySelector('option[value="reserva"]')?.remove();
+  if (temReserva) {
     const opcao = document.createElement('option');
-    opcao.value = chave;
-    opcao.textContent = texto;
-    return opcao;
-  }));
-  selectStatus.value = valor;
+    opcao.value = 'reserva';
+    opcao.textContent = 'Reserva';
+    selectStatus.append(opcao);
+  }
+}
+
+/** Reserva: mostra o responsável (só leitura). Ocupar: pede o nome do cliente da comanda. */
+function verificarStatus() {
+  const valor = selectStatus.value;
+  const ocupar = valor === 'ocupada' && statusOriginal !== 'ocupada';
+  grupoCliente.hidden = valor === 'reserva' ? !reservaAberta : !ocupar;
+  campoCliente.readOnly = valor === 'reserva';
+  campoCliente.value = reservaAberta?.nome_cliente ?? '';
 }
 
 function abrirModal(mesa) {
   mesaSendoEditada = mesa;
+  formEditar.reset();
   document.getElementById('modal-titulo').textContent = `Mesa ${tresDigitos(mesa.numero)}`;
   mostrarErro('msg-erro-editar', '');
 
   if (ehAdministrador) {
-    // O administrador edita a mesa e a ativa/inativa (HU13); livre/ocupada não se escolhe.
     campoNumeroEditar.value = mesa.numero;
     campoCapacidadeEditar.value = mesa.capacidade;
-    preencherStatus([['ativa', 'Ativa'], ['inativa', 'Inativa']], mesa.situacao === 'inativa' ? 'inativa' : 'ativa');
-  } else {
-    preencherStatus(Object.entries(SITUACOES), mesa.situacao);
+    selectAtiva.value = mesa.situacao === 'inativa' ? 'inativa' : 'ativa';
   }
+
+  const situacao = situacaoNoDia(mesa);
+  reservaAberta = situacao === 'reservada' ? reservaDoDia(mesa) : null;
+  statusOriginal = situacao === 'reservada' ? 'reserva' : situacao;
+
+  grupoStatus.hidden = situacao === 'inativa';
+  prepararOpcaoReserva(situacao === 'reservada');
+  if (situacao !== 'inativa') selectStatus.value = statusOriginal;
+  verificarStatus();
 
   modalEditar.classList.add('aberto');
 }
@@ -107,40 +189,94 @@ function fecharModal() {
   mesaSendoEditada = null;
 }
 
+selectStatus.addEventListener('change', verificarStatus);
+
+/** O que salvar no status: nada, ocupar (abrir comanda) ou excluir a reserva (desistência). Erro em texto. */
+function acaoDoStatus(mesa) {
+  if (mesa.situacao === 'inativa') return { acao: null };
+  const novo = selectStatus.value;
+  if (novo === statusOriginal) return { acao: null };
+
+  if (novo === 'ocupada') {
+    if (podeReservar && filtroData.value !== hoje) return { erro: 'Só é possível ocupar a mesa no dia de hoje.' };
+    const cliente = campoCliente.value.trim();
+    if (!cliente) return { erro: 'Informe o nome do cliente para ocupar a mesa.' };
+    return { acao: 'ocupar', cliente };
+  }
+  if (statusOriginal === 'ocupada') {
+    return { erro: 'A mesa fica livre quando a conta das comandas abertas for paga.' };
+  }
+  if (statusOriginal === 'reserva' && novo === 'livre') {
+    if (!reservaAberta) return { erro: 'Só o caixa pode excluir reservas.' };
+    return { acao: 'excluir-reserva' };
+  }
+  return { acao: null };
+}
+
 formEditar.addEventListener('submit', async (evento) => {
   evento.preventDefault();
-  if (!ehAdministrador || mesaSendoEditada === null) return;
+  const mesa = mesaSendoEditada;
+  if (mesa === null) return;
+  mostrarErro('msg-erro-editar', '');
 
+  const status = acaoDoStatus(mesa);
+  if (status.erro) {
+    mostrarErro('msg-erro-editar', status.erro);
+    return;
+  }
+  if (status.acao === 'excluir-reserva' && !window.confirm(
+    `Excluir a reserva de ${reservaAberta.nome_cliente} (${hora(reservaAberta.inicio_em)}h - ${hora(reservaAberta.fim_em)}h)?`,
+  )) {
+    return;
+  }
+
+  const mudouCadastro = ehAdministrador && (
+    Number(campoNumeroEditar.value) !== mesa.numero
+    || Number(campoCapacidadeEditar.value) !== mesa.capacidade
+    || (selectAtiva.value === 'inativa') !== (mesa.situacao === 'inativa')
+  );
+
+  botaoSalvarEditar.disabled = true;
   try {
-    await api(`/mesas/${mesaSendoEditada.id_mesa}`, {
-      metodo: 'PUT',
-      corpo: {
-        numero: campoNumeroEditar.value,
-        capacidade: campoCapacidadeEditar.value,
-        ativa: selectStatus.value === 'ativa',
-      },
-    });
+    if (mudouCadastro) {
+      await api(`/mesas/${mesa.id_mesa}`, {
+        metodo: 'PUT',
+        corpo: {
+          numero: campoNumeroEditar.value,
+          capacidade: campoCapacidadeEditar.value,
+          ativa: selectAtiva.value === 'ativa',
+        },
+      });
+    }
+    if (status.acao === 'ocupar') {
+      await api('/comandas', { metodo: 'POST', corpo: { id_mesa: mesa.id_mesa, nome_cliente: status.cliente } });
+    }
+    if (status.acao === 'excluir-reserva') {
+      await api(`/reservas/${reservaAberta.id_reserva}`, { metodo: 'DELETE' });
+    }
   } catch (e) {
     mostrarErro('msg-erro-editar', e.message); // ex.: mesa ocupada não pode ser inativada
+    await carregarMesas().catch(() => {});
     return;
+  } finally {
+    botaoSalvarEditar.disabled = false;
   }
 
   fecharModal();
   await carregarMesas();
 });
 
-botaoCancelarEditar.addEventListener('click', fecharModal);
+document.getElementById('btn-cancelar-editar').addEventListener('click', fecharModal);
 
 // ===== Modal Nova Mesa (administrador) =====
+
+const modalNovo = document.getElementById('modal-novo');
+const formNovo = document.getElementById('form-novo');
 
 function abrirModalNovo() {
   formNovo.reset();
   mostrarErro('msg-erro-novo', '');
   modalNovo.classList.add('aberto');
-}
-
-function fecharModalNovo() {
-  modalNovo.classList.remove('aberto');
 }
 
 formNovo.addEventListener('submit', async (evento) => {
@@ -162,11 +298,67 @@ formNovo.addEventListener('submit', async (evento) => {
     return;
   }
 
-  fecharModalNovo();
+  modalNovo.classList.remove('aberto');
   await carregarMesas();
 });
 
-document.getElementById('btn-cancelar-novo').addEventListener('click', fecharModalNovo);
+document.getElementById('btn-cancelar-novo').addEventListener('click', () => modalNovo.classList.remove('aberto'));
+
+// ===== Modal Nova Reserva (caixa e administrador) =====
+
+const modalReserva = document.getElementById('modal-reserva');
+const formReserva = document.getElementById('form-reserva');
+const selectMesaReserva = document.getElementById('reserva-mesa');
+const campoDataReserva = document.getElementById('reserva-data');
+
+function abrirModalReserva() {
+  formReserva.reset();
+  mostrarErro('msg-erro-reserva', '');
+
+  selectMesaReserva.replaceChildren(...mesas
+    .filter((mesa) => mesa.situacao !== 'inativa')
+    .sort((a, b) => a.numero - b.numero)
+    .map((mesa) => {
+      const opcao = document.createElement('option');
+      opcao.value = mesa.id_mesa;
+      opcao.textContent = `Mesa ${tresDigitos(mesa.numero)}`;
+      return opcao;
+    }));
+
+  campoDataReserva.min = hoje;
+  campoDataReserva.value = filtroData.value || hoje;
+  document.getElementById('reserva-entrada').value = '19:00'; // valores iniciais do protótipo
+  document.getElementById('reserva-saida').value = '21:00';
+  modalReserva.classList.add('aberto');
+}
+
+formReserva.addEventListener('submit', async (evento) => {
+  evento.preventDefault();
+  mostrarErro('msg-erro-reserva', '');
+
+  const data = campoDataReserva.value;
+  const corpo = {
+    id_mesa: Number(selectMesaReserva.value),
+    nome_cliente: document.getElementById('reserva-responsavel').value.trim(),
+    inicio_em: `${data}T${document.getElementById('reserva-entrada').value}`,
+    fim_em: `${data}T${document.getElementById('reserva-saida').value}`,
+    quantidade_pessoas: Number(document.getElementById('reserva-pessoas').value),
+  };
+
+  try {
+    await api('/reservas', { metodo: 'POST', corpo });
+  } catch (e) {
+    mostrarErro('msg-erro-reserva', e.message); // ex.: conflito de horário (RN05) ou mesa pequena
+    return;
+  }
+
+  modalReserva.classList.remove('aberto');
+  // Como no protótipo: depois de salvar, mostra o dia da reserva.
+  filtroData.value = data;
+  await carregarMesas();
+});
+
+document.getElementById('btn-cancelar-reserva').addEventListener('click', () => modalReserva.classList.remove('aberto'));
 
 // Clique fora do modal fecha (como no protótipo)
 for (const overlay of document.querySelectorAll('.modal-overlay')) {
@@ -182,11 +374,13 @@ if (ehAdministrador) {
   document.getElementById('btn-nova-mesa').addEventListener('click', abrirModalNovo);
   document.getElementById('filtro-inativas').hidden = false;
 } else {
-  // Garçom e caixa só consultam: sem campos de edição, status travado e só "Fechar".
   for (const grupo of document.querySelectorAll('.so-administrador')) grupo.hidden = true;
-  selectStatus.disabled = true;
-  botaoSalvarEditar.hidden = true;
-  botaoCancelarEditar.textContent = 'Fechar';
+}
+
+if (podeReservar) {
+  filtroData.hidden = false;
+  document.getElementById('btn-nova-reserva').hidden = false;
+  document.getElementById('btn-nova-reserva').addEventListener('click', abrirModalReserva);
 }
 
 iniciarPolling(carregarMesas, 3000);

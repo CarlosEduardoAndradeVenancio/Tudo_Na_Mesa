@@ -64,7 +64,7 @@ Marcados ✔ já estão implementados na base; o resto é o roteiro dos módulos
 | funcionarios | `GET /funcionarios` ✔ · `POST /funcionarios` ✔ · `PUT /funcionarios/{id}` ✔ (dados, CPF, senha e `ativo`) | adm | HU09 ✔, HU12 ✔ |
 | mesas | `GET /mesas` ✔ (com situação) | garçom, caixa | RF10 |
 | mesas | `POST /mesas` ✔ · `PUT /mesas/{id}` ✔ (número, capacidade e `ativa`) | adm | HU13 |
-| reservas | `GET /reservas?data=` · `POST /reservas` · `DELETE /reservas/{id}` (desistência: a reserva é excluída) | caixa | HU03 |
+| reservas | `GET /reservas?data=` ✔ (reservas que tocam o dia) · `POST /reservas` ✔ (`{id_mesa, nome_cliente, inicio_em, fim_em, quantidade_pessoas}`; 409 em sobreposição, RN05) · `DELETE /reservas/{id}` ✔ (desistência: a reserva é excluída) | caixa | HU03 ✔ |
 | comandas | `GET /comandas?status=` ✔ (`aberta` por padrão, ordem RN01) · `GET /comandas/{id}` ✔ · `POST /comandas` ✔ (mesa) | garçom, caixa | HU04 |
 | comandas | `POST /comandas/retirada` ✔ (balcão/retirada; rota própria para o roteador garantir o perfil) | caixa | HU10 |
 | comandas | `POST /comandas/{id}/transferir` | garçom, caixa | HU14 |
@@ -130,7 +130,7 @@ Reservas não têm tela própria: a HU03 é feita pela tela `mesas/`, que chama 
 | `inicio/` ✔ — menu com as telas permitidas (CA01) | logado | HU01 |
 | `cardapio/` ✔ (leitura; gestão de itens, categorias e adicionais só para o administrador) | logado | HU02 ✔ |
 | `comandas/` ✔ (lista e abertura) · `pedidos/?comanda=<n>` ✔ (detalhe da comanda com pedidos, histórico e total; "Novo pedido", "Editar" e "Cancelar pedido") | garçom, caixa (balcão: só caixa) | HU04 ✔, HU10 ✔, HU05 ✔, HU07 ✔, HU14 |
-| `mesas/` ✔ (situação e cadastro) — também vai registrar e consultar reservas (só o caixa vê essas ações) | garçom, caixa | HU03, HU13 ✔, RF10 ✔ |
+| `mesas/` ✔ (situação por data, ocupar a mesa abrindo comanda, cadastro; reservas do dia, "+ Nova Reserva" e desistência — status Reserva → livre — só para o caixa) | garçom, caixa | HU03 ✔, HU13 ✔, RF10 ✔ |
 | `cozinha/` ✔ (fila com filtros por status, polling de 3 s e botão do próximo passo) | cozinha | HU06 ✔ |
 | `pagamentos/` ✔ (pagamentos do dia e total; o recebimento é o "Fechar conta" do detalhe da comanda) | caixa | HU08 ✔, HU11 |
 | `funcionarios/` ✔ (lista, cadastro e edição em modal) | administrador | HU09 ✔, HU12 ✔ |

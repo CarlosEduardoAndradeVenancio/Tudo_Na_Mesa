@@ -12,6 +12,8 @@
 
   <div class="linha-controles">
     <div class="filtros">
+      <!-- Filtro de data (como no protótipo); só caixa e administrador consultam reservas (RN05) -->
+      <input type="date" id="filtro-data" class="input-data-filtro" aria-label="Dia das reservas" hidden>
       <button type="button" data-filtro="livre">Mesas livres</button>
       <button type="button" data-filtro="reservada" class="ativo">Reservas</button>
       <button type="button" data-filtro="ocupada">Mesas ocupadas</button>
@@ -20,12 +22,14 @@
 
     <div class="acoes">
       <button type="button" class="btn-novo" id="btn-nova-mesa" hidden>+ Nova Mesa</button>
+      <button type="button" class="btn-novo" id="btn-nova-reserva" hidden>+ Nova Reserva</button>
     </div>
   </div>
 
   <div id="lista-mesas" class="grid"></div>
 
-  <!-- Modal da mesa: só leitura para garçom e caixa; edição (número, capacidade, ativa) para o administrador -->
+  <!-- Modal da mesa (como no protótipo): status livre/ocupada, e "Reserva" quando a mesa tem reserva no dia.
+       O administrador também edita número, capacidade e ativa/inativa (HU13). -->
   <div id="modal-editar" class="modal-overlay">
     <form id="form-editar" method="post">
       <div class="modal-conteudo">
@@ -41,9 +45,26 @@
           <input type="number" id="editar-capacidade" min="1" step="1">
         </div>
 
-        <div class="campo-grupo">
+        <div class="campo-grupo so-administrador">
+          <label for="editar-ativa">Cadastro:</label>
+          <select id="editar-ativa">
+            <option value="ativa">Ativa</option>
+            <option value="inativa">Inativa</option>
+          </select>
+        </div>
+
+        <div class="campo-grupo" id="grupo-status">
           <label for="select-status">Status da Mesa:</label>
-          <select id="select-status"></select>
+          <select id="select-status">
+            <option value="livre">Mesa livre</option>
+            <option value="ocupada">Mesa ocupada</option>
+          </select>
+        </div>
+
+        <!-- Reserva: nome do responsável (só leitura). Ocupar mesa livre: nome do cliente da comanda. -->
+        <div class="campo-grupo" id="grupo-cliente" hidden>
+          <label for="input-cliente">Nome do Cliente:</label>
+          <input type="text" id="input-cliente" maxlength="100" placeholder="Nome do cliente">
         </div>
 
         <p id="msg-erro-editar" class="msg-erro" hidden></p>
@@ -77,6 +98,53 @@
         <div class="modal-botoes">
           <button type="button" class="btn-cancelar" id="btn-cancelar-novo">Cancelar</button>
           <button type="submit" class="btn-salvar">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Cadastrar Nova Reserva (caixa e administrador; HU03, CA03) -->
+  <div id="modal-reserva" class="modal-overlay">
+    <div class="modal-conteudo">
+      <form id="form-reserva" method="post">
+        <h2>Nova Reserva</h2>
+
+        <div class="campo-grupo">
+          <label for="reserva-mesa">Número da Mesa:</label>
+          <select id="reserva-mesa" required></select>
+        </div>
+
+        <div class="campo-grupo">
+          <label for="reserva-responsavel">Nome do Responsável:</label>
+          <input type="text" id="reserva-responsavel" maxlength="100" placeholder="Digite o nome do responsável" required>
+        </div>
+
+        <div class="campo-grupo">
+          <label for="reserva-pessoas">Quantidade de Pessoas:</label>
+          <input type="number" id="reserva-pessoas" min="1" step="1" placeholder="Quantas pessoas" required>
+        </div>
+
+        <div class="campo-grupo">
+          <label for="reserva-data">Data:</label>
+          <input type="date" id="reserva-data" required>
+        </div>
+
+        <div class="linha-campos">
+          <div class="campo-grupo">
+            <label for="reserva-entrada">Horário de Entrada:</label>
+            <input type="time" id="reserva-entrada" required>
+          </div>
+          <div class="campo-grupo">
+            <label for="reserva-saida">Previsão de Saída:</label>
+            <input type="time" id="reserva-saida" required>
+          </div>
+        </div>
+
+        <p id="msg-erro-reserva" class="msg-erro" hidden></p>
+
+        <div class="modal-botoes">
+          <button type="button" class="btn-cancelar" id="btn-cancelar-reserva">Cancelar</button>
+          <button type="submit" class="btn-salvar">Salvar Reserva</button>
         </div>
       </form>
     </div>
