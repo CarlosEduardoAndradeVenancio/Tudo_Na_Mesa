@@ -236,23 +236,6 @@ CREATE TABLE pedido_item_adicionais (
         FOREIGN KEY (id_adicional) REFERENCES itens_cardapio (id_item)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Auditoria do pedido: toda edição/cancelamento, com funcionário e motivo (CA05).
-CREATE TABLE pedido_historico (
-    id_historico   INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    id_pedido      INT UNSIGNED NOT NULL,
-    id_funcionario INT UNSIGNED NOT NULL,
-    acao           ENUM('edicao', 'cancelamento') NOT NULL,
-    motivo         VARCHAR(255) NOT NULL,
-    detalhes       TEXT         NULL,                        -- ex.: "quantidade 2 -> 1"
-    criado_em      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT ck_pedido_historico_motivo CHECK (motivo <> ''),
-    CONSTRAINT fk_pedido_historico_pedido
-        FOREIGN KEY (id_pedido) REFERENCES pedidos (id_pedido),
-    CONSTRAINT fk_pedido_historico_funcionario
-        FOREIGN KEY (id_funcionario) REFERENCES funcionarios (id_funcionario),
-    INDEX idx_pedido_historico_pedido (id_pedido, criado_em)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 -- Um pagamento integral quita e encerra a comanda (relação 1:1 no MVP).
 CREATE TABLE pagamentos (
     id_pagamento    INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -261,7 +244,6 @@ CREATE TABLE pagamentos (
     forma_pagamento ENUM('dinheiro', 'pix', 'cartao_credito', 'cartao_debito') NOT NULL,
     pago_em         DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
     id_funcionario  INT UNSIGNED  NOT NULL,                  -- caixa que recebeu
-    funcao_recebimento ENUM('caixa', 'administrador') NOT NULL,
     CONSTRAINT uq_pagamentos_comanda UNIQUE (id_comanda),
     CONSTRAINT ck_pagamentos_valor CHECK (valor_total > 0),  -- comanda sem consumo não gera pagamento
     CONSTRAINT fk_pagamentos_comanda
