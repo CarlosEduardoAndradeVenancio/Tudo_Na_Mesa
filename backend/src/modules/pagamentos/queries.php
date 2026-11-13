@@ -32,28 +32,32 @@ function pagamentos_total_da_comanda(int $idComanda): string
 }
 
 /** Grava o pagamento e encerra a comanda. Usar dentro de transacao(). Devolve o id do pagamento. */
-function pagamentos_registrar(int $idComanda, string $total, string $forma, int $idFuncionario): int
+function pagamentos_registrar(int $idComanda, string $total, string $forma, int $idFuncionario, string $funcaoRecebimento): int
 {
     executar(
-        'INSERT INTO pagamentos (id_comanda, valor_total, forma_pagamento, id_funcionario) VALUES (?, ?, ?, ?)',
-        [$idComanda, $total, $forma, $idFuncionario]
+        'INSERT INTO pagamentos (id_comanda, valor_total, forma_pagamento, id_funcionario, funcao_recebimento) VALUES (?, ?, ?, ?, ?)',
+        [$idComanda, $total, $forma, $idFuncionario, $funcaoRecebimento]
     );
     $idPagamento = ultimo_id();
 
     executar(
-        "UPDATE comandas SET status = 'encerrada', encerrada_em = NOW(), id_func_encerramento = ?
+        "UPDATE comandas SET status = 'encerrada', encerrada_em = NOW()
           WHERE id_comanda = ?",
-        [$idFuncionario, $idComanda]
+        [$idComanda]
     );
 
     return $idPagamento;
 }
 
-const PAGAMENTOS_SELECT = 'SELECT pg.id_pagamento, pg.id_comanda, pg.valor_total, pg.forma_pagamento, pg.pago_em,
-                                  f.nome AS recebido_por, c.tipo, c.nome_cliente, m.numero AS numero_mesa
+const PAGAMENTOS_SELECT = 'SELECT pg.id_pagamento, pg.id_comanda, c.numero, pg.valor_total, pg.forma_pagamento, pg.pago_em,
+                                  CONCAT_WS(CHAR(32), f.nome, f.sobrenome) AS recebido_por,
+                                  pg.funcao_recebimento,
+                                  CONCAT_WS(CHAR(32), fo.nome, fo.sobrenome) AS aberta_por,
+                                  c.tipo, c.nome_cliente, m.numero AS numero_mesa
                              FROM pagamentos pg
                              JOIN comandas c ON c.id_comanda = pg.id_comanda
                              JOIN funcionarios f ON f.id_funcionario = pg.id_funcionario
+                             JOIN funcionarios fo ON fo.id_funcionario = c.id_func_abertura
                              LEFT JOIN mesas m ON m.id_mesa = c.id_mesa';
 
 function pagamentos_buscar_por_id(int $idPagamento): ?array

@@ -19,7 +19,7 @@
       <div class="busca-comandas">
         <div class="caixa-pesquisa">
           <label for="busca-comanda">Procurar comanda</label>
-          <input type="number" id="busca-comanda" placeholder="Número da comanda" min="1">
+        <input type="number" id="busca-comanda" placeholder="Número da comanda" min="1" max="65535">
         </div>
 
         <button type="button" id="btn-buscar">Buscar</button>
@@ -32,6 +32,11 @@
     <div id="modal-nova" class="modal-overlay">
       <form id="form-nova-comanda" class="modal-conteudo" method="post">
         <h2>Nova comanda</h2>
+
+        <div class="campo-grupo">
+          <label for="numero-comanda">Número da comanda:</label>
+          <input type="number" id="numero-comanda" name="numero" min="1" max="65535" step="1" required>
+        </div>
 
         <div class="campo-grupo">
           <label for="tipo-comanda">Tipo de atendimento:</label>

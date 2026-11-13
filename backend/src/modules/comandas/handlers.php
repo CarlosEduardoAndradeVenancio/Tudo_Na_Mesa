@@ -13,6 +13,8 @@ function comandas_formatar(array $comanda): array
 
     return [
         'id_comanda'   => (int) $comanda['id_comanda'],
+        'numero'       => (int) $comanda['numero'],
+        'aberta_por'   => $comanda['aberta_por'],
         'tipo'         => $comanda['tipo'],
         'id_mesa'      => $comanda['id_mesa'] === null ? null : (int) $comanda['id_mesa'],
         'numero_mesa'  => $comanda['numero_mesa'] === null ? null : (int) $comanda['numero_mesa'],
@@ -20,7 +22,6 @@ function comandas_formatar(array $comanda): array
         'status'       => $comanda['status'],
         'aberta_em'    => $iso($comanda['aberta_em']),
         'encerrada_em' => $iso($comanda['encerrada_em']),
-        'aberta_por'   => $comanda['aberta_por'],
     ];
 }
 
@@ -52,11 +53,12 @@ function comandas_buscar(array $params): void
     resposta_json(comandas_formatar($comanda));
 }
 
-/** Comanda de mesa: {"id_mesa": 3, "nome_cliente": "Ana"}. Garçom e caixa. */
+/** Comanda de mesa: {"numero": 7, "id_mesa": 3, "nome_cliente": "Ana"}. Garçom e caixa. */
 function comandas_abrir(array $params): void
 {
     $dados   = entrada_json();
     $cliente = trim(campo_texto($dados, 'nome_cliente'));
+    $numero  = comandas_para_numero($dados['numero'] ?? null);
     $idMesa  = comandas_para_id($dados['id_mesa'] ?? null);
 
     $problema = comandas_validar_cliente($cliente);
@@ -66,31 +68,53 @@ function comandas_abrir(array $params): void
     if ($idMesa === null) {
         erro(422, 'Escolha a mesa da comanda.');
     }
+    if ($numero === null) {
+        erro(422, 'Informe um número de comanda válido entre 1 e 65535.');
+    }
 
     $idFuncionario = usuario_logado()['id'];
 
-    $id = transacao(static function () use ($idMesa, $cliente, $idFuncionario): int {
-        $problema = comandas_validar_mesa(comandas_travar_mesa($idMesa));
-        if ($problema !== null) {
-            erro(422, $problema); // seguro dentro da transação: nada foi confirmado
+    try {
+        $id = transacao(static function () use ($numero, $idMesa, $cliente, $idFuncionario): int {
+            $problema = comandas_validar_mesa(comandas_travar_mesa($idMesa));
+            if ($problema !== null) {
+                erro(422, $problema); // seguro dentro da transação: nada foi confirmado
+            }
+            return comandas_inserir_mesa($numero, $idMesa, $cliente, $idFuncionario);
+        });
+    } catch (PDOException $e) {
+        if (violou_restricao_unica($e, 'uq_comandas_numero_aberta')) {
+            erro(409, "Já existe uma comanda aberta com o número {$numero}.");
         }
-        return comandas_inserir_mesa($idMesa, $cliente, $idFuncionario);
-    });
+        throw $e;
+    }
 
     resposta_json(comandas_formatar(comandas_buscar_por_id($id)), 201);
 }
 
-/** Comanda de retirada/balcão (RF08): {"nome_cliente": "Ana"}. Só caixa (o roteador confere). */
+/** Comanda de retirada/balcão (RF08): {"numero": 7, "nome_cliente": "Ana"}. Só caixa. */
 function comandas_abrir_retirada(array $params): void
 {
-    $cliente = trim(campo_texto(entrada_json(), 'nome_cliente'));
+    $dados = entrada_json();
+    $cliente = trim(campo_texto($dados, 'nome_cliente'));
+    $numero = comandas_para_numero($dados['numero'] ?? null);
 
     $problema = comandas_validar_cliente($cliente);
     if ($problema !== null) {
         erro(422, $problema);
     }
+    if ($numero === null) {
+        erro(422, 'Informe um número de comanda válido entre 1 e 65535.');
+    }
 
-    $id = comandas_inserir_retirada($cliente, usuario_logado()['id']);
+    try {
+        $id = comandas_inserir_retirada($numero, $cliente, usuario_logado()['id']);
+    } catch (PDOException $e) {
+        if (violou_restricao_unica($e, 'uq_comandas_numero_aberta')) {
+            erro(409, "Já existe uma comanda aberta com o número {$numero}.");
+        }
+        throw $e;
+    }
 
     resposta_json(comandas_formatar(comandas_buscar_por_id($id)), 201);
 }

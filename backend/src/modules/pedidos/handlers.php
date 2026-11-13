@@ -62,7 +62,6 @@ function pedidos_listar_da_comanda(array $params): void
             'numero'      => $indice + 1, // "Pedido 01, 02..." dentro da comanda
             'status'      => $pedido['status'],
             'criado_em'   => str_replace(' ', 'T', $pedido['criado_em']),
-            'anotado_por' => $pedido['anotado_por'],
             'total'       => (float) $pedido['total'],
             'itens'       => $linhasPorPedido[$idPedido] ?? [],
             'historico'   => $historicoPorPedido[$idPedido] ?? [],
@@ -95,9 +94,7 @@ function pedidos_anotar(array $params): void
         erro(422, $itens);
     }
 
-    $idFuncionario = usuario_logado()['id'];
-
-    $idPedido = transacao(static function () use ($idComanda, $itens, $idFuncionario): int {
+    $idPedido = transacao(static function () use ($idComanda, $itens): int {
         $comanda = pedidos_travar_comanda($idComanda);
         if ($comanda === null) {
             erro(404, 'Comanda não encontrada.');
@@ -115,7 +112,7 @@ function pedidos_anotar(array $params): void
             erro(422, $problema);
         }
 
-        return pedidos_inserir($idComanda, $idFuncionario, $itens, $cardapio);
+        return pedidos_inserir($idComanda, $itens, $cardapio);
     });
 
     resposta_json(['id_pedido' => $idPedido, 'id_comanda' => $idComanda, 'status' => 'pendente'], 201);
@@ -189,7 +186,7 @@ function pedidos_editar(array $params): void
         }
 
         pedidos_aplicar_mudancas($idPedido, $conferido['mudancas']);
-        pedidos_marcar_atualizacao($idPedido, $idFuncionario);
+        pedidos_marcar_atualizacao($idPedido);
         pedidos_registrar_historico($idPedido, $idFuncionario, 'edicao', $motivo, $conferido['detalhes']);
     });
 
@@ -211,7 +208,7 @@ function pedidos_cancelar(array $params): void
         $pedido = pedidos_travar_alteravel($idPedido);
 
         $anterior = $pedido['status'] === 'em_preparo' ? 'em preparo' : $pedido['status'];
-        pedidos_marcar_atualizacao($idPedido, $idFuncionario, 'cancelado');
+        pedidos_marcar_atualizacao($idPedido, 'cancelado');
         pedidos_registrar_historico($idPedido, $idFuncionario, 'cancelamento', $motivo, "Status anterior: {$anterior}");
     });
 

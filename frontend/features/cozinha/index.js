@@ -78,7 +78,7 @@ function mostrarPedidos() {
 
     // Número global do pedido (id) e a comanda dele: "Pedido 2 - Comanda 12".
     linha.querySelector('.pedido-nome').textContent =
-      `Pedido ${pedido.id_pedido} - Comanda ${doisDigitos(pedido.id_comanda)}`;
+      `Pedido ${pedido.id_pedido} - Comanda ${doisDigitos(pedido.numero_comanda)}`;
     const listaItens = linha.querySelector('.pedido-itens');
     for (const item of pedido.itens) {
       const itemLista = document.createElement('li');

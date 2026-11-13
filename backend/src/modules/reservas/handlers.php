@@ -18,7 +18,6 @@ function reservas_formatar(array $reserva): array
         'inicio_em'          => str_replace(' ', 'T', $reserva['inicio_em']),
         'fim_em'             => str_replace(' ', 'T', $reserva['fim_em']),
         'quantidade_pessoas' => (int) $reserva['quantidade_pessoas'],
-        'registrada_por'     => $reserva['registrada_por'],
     ];
 }
 
@@ -57,9 +56,7 @@ function reservas_registrar(array $params): void
         erro(422, $problema);
     }
 
-    $idFuncionario = usuario_logado()['id'];
-
-    $id = transacao(static function () use ($idMesa, $cliente, $inicio, $fim, $pessoas, $idFuncionario): int {
+    $id = transacao(static function () use ($idMesa, $cliente, $inicio, $fim, $pessoas): int {
         $mesa = reservas_travar_mesa($idMesa);
         $problema = reservas_validar_mesa($mesa, $pessoas);
         if ($problema !== null) {
@@ -74,7 +71,7 @@ function reservas_registrar(array $params): void
             erro(409, "A mesa {$mesa['numero']} já está reservada em {$dia} das {$de} às {$ate} ({$conflito['nome_cliente']}).");
         }
 
-        return reservas_inserir($idMesa, $cliente, $inicio, $fim, $pessoas, $idFuncionario);
+        return reservas_inserir($idMesa, $cliente, $inicio, $fim, $pessoas);
     });
 
     resposta_json(reservas_formatar(reservas_buscar_por_id($id)), 201);

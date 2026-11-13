@@ -17,8 +17,8 @@ export function formatarValor(valor) {
 }
 
 /** 3 → "Comanda 03" */
-export function nomeComanda(idComanda) {
-  return `Comanda ${String(idComanda).padStart(2, '0')}`;
+export function nomeComanda(numero) {
+  return `Comanda ${String(numero).padStart(2, '0')}`;
 }
 
 /** "Mesa 001" ou "Retirada" */

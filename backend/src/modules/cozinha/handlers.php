@@ -1,7 +1,7 @@
 <?php
 // Módulo cozinha — handlers HTTP: leem a requisição, chamam regras e queries, devolvem JSON.
 // HU06: fila de pedidos por ordem de chegada e mudança de status um passo por vez (RF06/CA06).
-// Quem mudou fica em pedidos.id_func_atualiza e quando em atualizado_em (não há histórico de status; D4).
+// O instante da mudança fica em pedidos.atualizado_em (não há histórico de status; D4).
 // Prefixo das funções: cozinha_.
 
 declare(strict_types=1);
@@ -38,6 +38,7 @@ function cozinha_listar_fila(array $params): void
             'criado_em'     => str_replace(' ', 'T', $pedido['criado_em']),
             'atualizado_em' => str_replace(' ', 'T', $pedido['atualizado_em']),
             'id_comanda'    => (int) $pedido['id_comanda'],
+            'numero_comanda' => (int) $pedido['numero_comanda'],
             'tipo'          => $pedido['tipo'],
             'numero_mesa'   => $pedido['numero_mesa'] === null ? null : (int) $pedido['numero_mesa'],
             'nome_cliente'  => $pedido['nome_cliente'],
@@ -62,9 +63,7 @@ function cozinha_mudar_status(array $params): void
         erro(422, $problema);
     }
 
-    $idFuncionario = usuario_logado()['id'];
-
-    transacao(static function () use ($id, $novo, $idFuncionario): void {
+    transacao(static function () use ($id, $novo): void {
         $pedido = cozinha_travar_pedido($id);
         if ($pedido === null) {
             erro(404, 'Pedido não encontrado.');
@@ -75,7 +74,7 @@ function cozinha_mudar_status(array $params): void
             erro(409, $conflito);
         }
 
-        cozinha_salvar_status($id, $novo, $idFuncionario);
+        cozinha_salvar_status($id, $novo);
     });
 
     resposta_json(['id_pedido' => $id, 'status' => $novo]);

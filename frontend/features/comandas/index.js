@@ -1,6 +1,7 @@
 // Tela de comandas: comandas abertas em cards (RN01/CA04: mesa e cliente), busca pelo número e
 // abertura de comanda de mesa (HU04) ou de balcão/retirada (HU10, só caixa).
-// O número da comanda é gerado pelo banco. A mesa fica "ocupada" sozinha (vw_situacao_mesas).
+// O número físico é informado ao abrir e pode ser reutilizado após o pagamento. A mesa fica
+// "ocupada" sozinha (vw_situacao_mesas).
 // Clicar numa comanda abre o detalhe em /features/pedidos/?comanda=<número>.
 import { api } from '/assets/js/api.js';
 import { abrirTela } from '/assets/js/layout.js';
@@ -17,6 +18,7 @@ const tipoNova = document.getElementById('tipo-comanda');
 const grupoMesaNova = document.getElementById('grupo-mesa-nova');
 const campoMesaNova = document.getElementById('mesa-comanda');
 const campoCliente = document.getElementById('cliente-comanda');
+const campoNumeroComanda = document.getElementById('numero-comanda');
 const mensagemNova = document.getElementById('mensagem-form-comanda');
 
 // Só o caixa abre comanda de balcão/retirada e vê o relatório (que usa os pagamentos do dia).
@@ -42,7 +44,7 @@ function criarCartao(comanda) {
   cartao.className = 'card';
 
   const titulo = document.createElement('h2');
-  titulo.textContent = `Comanda ${comanda.id_comanda}`;
+  titulo.textContent = `Comanda ${comanda.numero}`;
 
   const atendimento = document.createElement('p');
   atendimento.textContent = textoAtendimento(comanda);
@@ -71,7 +73,7 @@ function mostrarComandas() {
 
   const filtradas = numeroBuscado === null
     ? comandas
-    : comandas.filter((comanda) => comanda.id_comanda === numeroBuscado);
+    : comandas.filter((comanda) => comanda.numero === numeroBuscado);
 
   if (filtradas.length === 0) {
     listaComandas.textContent = 'Nenhuma comanda encontrada.';
@@ -129,9 +131,11 @@ formNova.addEventListener('submit', async (evento) => {
 
   const tipo = tipoNova.value;
   const cliente = campoCliente.value.trim();
+  const numeroComanda = Number(campoNumeroComanda.value);
   const numeroMesa = Number(campoMesaNova.value);
 
-  if (!tipo || !cliente || (tipo === 'mesa' && (!Number.isInteger(numeroMesa) || numeroMesa < 1))) {
+  if (!Number.isInteger(numeroComanda) || numeroComanda < 1 || numeroComanda > 65535
+      || !tipo || !cliente || (tipo === 'mesa' && (!Number.isInteger(numeroMesa) || numeroMesa < 1))) {
     mensagemNova.textContent = 'Preencha os campos obrigatórios com valores válidos.';
     return;
   }
@@ -143,9 +147,9 @@ formNova.addEventListener('submit', async (evento) => {
         mensagemNova.textContent = `A mesa ${numeroMesa} não existe ou está inativa.`;
         return;
       }
-      await api('/comandas', { metodo: 'POST', corpo: { id_mesa: idMesa, nome_cliente: cliente } });
+      await api('/comandas', { metodo: 'POST', corpo: { numero: numeroComanda, id_mesa: idMesa, nome_cliente: cliente } });
     } else {
-      await api('/comandas/retirada', { metodo: 'POST', corpo: { nome_cliente: cliente } });
+      await api('/comandas/retirada', { metodo: 'POST', corpo: { numero: numeroComanda, nome_cliente: cliente } });
     }
   } catch (e) {
     mensagemNova.textContent = e.message;

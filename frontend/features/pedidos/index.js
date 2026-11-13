@@ -43,7 +43,7 @@ titulo.replaceWith(containerTitulo);
 containerTitulo.append(titulo, subtitulo);
 
 function mostrarComanda(comanda) {
-  titulo.textContent = `Comanda ${String(comanda.id_comanda).padStart(3, '0')}`;
+  titulo.textContent = `Comanda ${String(comanda.numero).padStart(2, '0')}`;
   document.title = `${titulo.textContent} — TudoNaMesa`;
   const atendimento = comanda.tipo === 'mesa' ? `Mesa ${comanda.numero_mesa}` : 'Balcão / Retirada';
   subtitulo.textContent = `${atendimento} — Cliente: ${comanda.nome_cliente}`;

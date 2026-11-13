@@ -95,12 +95,9 @@ CREATE TABLE reservas (
     inicio_em          DATETIME          NOT NULL,
     fim_em             DATETIME          NOT NULL,           -- previsão de encerramento (RF03)
     quantidade_pessoas SMALLINT UNSIGNED NOT NULL,
-    id_funcionario     INT UNSIGNED      NOT NULL,           -- quem registrou
     criado_em          DATETIME          NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT ck_reservas_periodo CHECK (fim_em > inicio_em),
     CONSTRAINT ck_reservas_pessoas CHECK (quantidade_pessoas > 0),
-    CONSTRAINT fk_reservas_funcionario
-        FOREIGN KEY (id_funcionario) REFERENCES funcionarios (id_funcionario),
     INDEX idx_reservas_periodo (inicio_em, fim_em)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -120,7 +117,8 @@ CREATE TABLE reserva_mesas (
 -- Comandas, pedidos e pagamentos
 -- ---------------------------------------------------------------
 CREATE TABLE comandas (
-    id_comanda           INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,  -- é o "número da comanda"
+    id_comanda           INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,  -- identificador interno
+    numero               SMALLINT UNSIGNED NOT NULL,
     tipo                 ENUM('mesa', 'retirada') NOT NULL DEFAULT 'mesa',  -- retirada = online ou balcão, sem mesa (RF08)
     id_mesa              INT UNSIGNED NULL,                        -- vazio na comanda de retirada
     nome_cliente         VARCHAR(100) NOT NULL,
@@ -128,20 +126,21 @@ CREATE TABLE comandas (
     aberta_em            DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     id_func_abertura     INT UNSIGNED NOT NULL,
     encerrada_em         DATETIME     NULL,                        -- ao encerrar
-    id_func_encerramento INT UNSIGNED NULL,
+    numero_aberta SMALLINT UNSIGNED AS (
+        CASE WHEN status = 'aberta' THEN numero ELSE NULL END
+    ) PERSISTENT, -- NULL ao encerrar: libera o número para reutilização
     CONSTRAINT ck_comandas_tipo_mesa CHECK (
         (tipo = 'mesa' AND id_mesa IS NOT NULL) OR (tipo = 'retirada' AND id_mesa IS NULL)
     ),
     CONSTRAINT ck_comandas_encerramento CHECK (
-        (status = 'aberta' AND encerrada_em IS NULL AND id_func_encerramento IS NULL)
-        OR (status <> 'aberta' AND encerrada_em IS NOT NULL AND id_func_encerramento IS NOT NULL)
+        (status = 'aberta' AND encerrada_em IS NULL)
+        OR (status <> 'aberta' AND encerrada_em IS NOT NULL)
     ),
     CONSTRAINT fk_comandas_mesa
         FOREIGN KEY (id_mesa) REFERENCES mesas (id_mesa),
     CONSTRAINT fk_comandas_func_abertura
         FOREIGN KEY (id_func_abertura) REFERENCES funcionarios (id_funcionario),
-    CONSTRAINT fk_comandas_func_encerramento
-        FOREIGN KEY (id_func_encerramento) REFERENCES funcionarios (id_funcionario),
+    CONSTRAINT uq_comandas_numero_aberta UNIQUE (numero_aberta),
     INDEX idx_comandas_status_mesa (status, id_mesa)  -- comandas abertas de cada mesa
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -181,15 +180,9 @@ CREATE TABLE pedidos (
     status           ENUM('pendente', 'em_preparo', 'pronto', 'entregue', 'cancelado')
                      NOT NULL DEFAULT 'pendente',
     criado_em        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    id_func_criacao  INT UNSIGNED NOT NULL,
     atualizado_em    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    id_func_atualiza INT UNSIGNED,
     CONSTRAINT fk_pedidos_comanda
         FOREIGN KEY (id_comanda) REFERENCES comandas (id_comanda),
-    CONSTRAINT fk_pedidos_func_criacao
-        FOREIGN KEY (id_func_criacao) REFERENCES funcionarios (id_funcionario),
-    CONSTRAINT fk_pedidos_func_atualiza
-        FOREIGN KEY (id_func_atualiza) REFERENCES funcionarios (id_funcionario),
     INDEX idx_pedidos_status_criado (status, criado_em)         -- fila da cozinha
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -268,6 +261,7 @@ CREATE TABLE pagamentos (
     forma_pagamento ENUM('dinheiro', 'pix', 'cartao_credito', 'cartao_debito') NOT NULL,
     pago_em         DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
     id_funcionario  INT UNSIGNED  NOT NULL,                  -- caixa que recebeu
+    funcao_recebimento ENUM('caixa', 'administrador') NOT NULL,
     CONSTRAINT uq_pagamentos_comanda UNIQUE (id_comanda),
     CONSTRAINT ck_pagamentos_valor CHECK (valor_total > 0),  -- comanda sem consumo não gera pagamento
     CONSTRAINT fk_pagamentos_comanda

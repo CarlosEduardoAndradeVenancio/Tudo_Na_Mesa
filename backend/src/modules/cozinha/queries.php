@@ -19,7 +19,7 @@ function cozinha_buscar_fila(): array
                   WHERE p2.id_comanda = p.id_comanda AND p2.id_pedido <= p.id_pedido) AS numero,
                 EXISTS (SELECT 1 FROM pedido_historico h
                          WHERE h.id_pedido = p.id_pedido AND h.acao = 'edicao') AS alterado,
-                c.id_comanda, c.tipo, c.nome_cliente, m.numero AS numero_mesa
+                c.id_comanda, c.numero AS numero_comanda, c.tipo, c.nome_cliente, m.numero AS numero_mesa
            FROM pedidos p
            JOIN comandas c ON c.id_comanda = p.id_comanda
            LEFT JOIN mesas m ON m.id_mesa = c.id_mesa
@@ -78,10 +78,10 @@ function cozinha_travar_pedido(int $idPedido): ?array
     return consultar_um('SELECT id_pedido, status FROM pedidos WHERE id_pedido = ? FOR UPDATE', [$idPedido]);
 }
 
-function cozinha_salvar_status(int $idPedido, string $status, int $idFuncionario): void
+function cozinha_salvar_status(int $idPedido, string $status): void
 {
     executar(
-        'UPDATE pedidos SET status = ?, id_func_atualiza = ? WHERE id_pedido = ?',
-        [$status, $idFuncionario, $idPedido]
+        'UPDATE pedidos SET status = ?, atualizado_em = NOW() WHERE id_pedido = ?',
+        [$status, $idPedido]
     );
 }

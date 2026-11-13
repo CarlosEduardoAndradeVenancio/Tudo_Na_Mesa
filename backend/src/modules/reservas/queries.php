@@ -6,13 +6,12 @@
 
 declare(strict_types=1);
 
-/** Campos de uma reserva com a mesa e quem registrou (uma linha por mesa da reserva). */
+/** Campos de uma reserva com a mesa (uma linha por mesa da reserva). */
 const RESERVAS_SELECT = 'SELECT r.id_reserva, r.nome_cliente, r.inicio_em, r.fim_em, r.quantidade_pessoas,
-                                r.criado_em, f.nome AS registrada_por, m.id_mesa, m.numero AS numero_mesa
+                                r.criado_em, m.id_mesa, m.numero AS numero_mesa
                            FROM reservas r
                            JOIN reserva_mesas rm ON rm.id_reserva = r.id_reserva
-                           JOIN mesas m ON m.id_mesa = rm.id_mesa
-                           JOIN funcionarios f ON f.id_funcionario = r.id_funcionario';
+                           JOIN mesas m ON m.id_mesa = rm.id_mesa';
 
 /** Trava a mesa até o fim da transação (RN05). */
 function reservas_travar_mesa(int $idMesa): ?array
@@ -40,11 +39,11 @@ function reservas_buscar_conflito(int $idMesa, string $inicio, string $fim): ?ar
 }
 
 /** Grava a reserva e o vínculo com a mesa. Usar dentro de transacao(). Devolve o id. */
-function reservas_inserir(int $idMesa, string $cliente, string $inicio, string $fim, int $pessoas, int $idFuncionario): int
+function reservas_inserir(int $idMesa, string $cliente, string $inicio, string $fim, int $pessoas): int
 {
     executar(
-        'INSERT INTO reservas (nome_cliente, inicio_em, fim_em, quantidade_pessoas, id_funcionario) VALUES (?, ?, ?, ?, ?)',
-        [$cliente, $inicio, $fim, $pessoas, $idFuncionario]
+        'INSERT INTO reservas (nome_cliente, inicio_em, fim_em, quantidade_pessoas) VALUES (?, ?, ?, ?)',
+        [$cliente, $inicio, $fim, $pessoas]
     );
     $idReserva = ultimo_id();
     executar('INSERT INTO reserva_mesas (id_reserva, id_mesa) VALUES (?, ?)', [$idReserva, $idMesa]);

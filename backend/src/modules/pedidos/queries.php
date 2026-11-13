@@ -89,12 +89,9 @@ function pedidos_buscar_permitidos(array $idsItens): array
  * Linha fracionada: preco_unitario = pedidos_preco_fracionado() dos sabores. Usar dentro de transacao().
  * Devolve o id do pedido.
  */
-function pedidos_inserir(int $idComanda, int $idFuncionario, array $itens, array $cardapio): int
+function pedidos_inserir(int $idComanda, array $itens, array $cardapio): int
 {
-    executar(
-        'INSERT INTO pedidos (id_comanda, id_func_criacao, id_func_atualiza) VALUES (?, ?, ?)',
-        [$idComanda, $idFuncionario, $idFuncionario]
-    );
+    executar('INSERT INTO pedidos (id_comanda) VALUES (?)', [$idComanda]);
     $idPedido = ultimo_id();
 
     foreach ($itens as $item) {
@@ -130,10 +127,9 @@ function pedidos_inserir(int $idComanda, int $idFuncionario, array $itens, array
 function pedidos_buscar_da_comanda(int $idComanda): array
 {
     return consultar(
-        'SELECT p.id_pedido, p.status, p.criado_em, f.nome AS anotado_por,
+        'SELECT p.id_pedido, p.status, p.criado_em,
                 COALESCE(SUM(CASE WHEN pi.cancelado THEN 0 ELSE ' . PEDIDOS_SQL_TOTAL_ITEM . ' END), 0) AS total
            FROM pedidos p
-           JOIN funcionarios f ON f.id_funcionario = p.id_func_criacao
            LEFT JOIN pedido_itens pi ON pi.id_pedido = p.id_pedido
           WHERE p.id_comanda = ?
           GROUP BY p.id_pedido
@@ -244,18 +240,18 @@ function pedidos_aplicar_mudancas(int $idPedido, array $mudancas): void
  * Marca quem mexeu por último no pedido. atualizado_em vai explícito porque o ON UPDATE
  * não dispara quando nenhuma coluna de pedidos muda (só as linhas mudaram).
  */
-function pedidos_marcar_atualizacao(int $idPedido, int $idFuncionario, ?string $novoStatus = null): void
+function pedidos_marcar_atualizacao(int $idPedido, ?string $novoStatus = null): void
 {
     if ($novoStatus === null) {
         executar(
-            'UPDATE pedidos SET id_func_atualiza = ?, atualizado_em = NOW() WHERE id_pedido = ?',
-            [$idFuncionario, $idPedido]
+            'UPDATE pedidos SET atualizado_em = NOW() WHERE id_pedido = ?',
+            [$idPedido]
         );
         return;
     }
     executar(
-        'UPDATE pedidos SET status = ?, id_func_atualiza = ?, atualizado_em = NOW() WHERE id_pedido = ?',
-        [$novoStatus, $idFuncionario, $idPedido]
+        'UPDATE pedidos SET status = ?, atualizado_em = NOW() WHERE id_pedido = ?',
+        [$novoStatus, $idPedido]
     );
 }
 

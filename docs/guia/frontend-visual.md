@@ -130,7 +130,7 @@ protótipo não tinha imagem própria para ela.
 | --- | --- | --- |
 | Mesa com status editável | Situação somente leitura | RF10: a situação é calculada pela view `vw_situacao_mesas`. |
 | Comanda com tipos de balcão separados | Só `mesa` e `retirada` | Decisão 7 da especificação: um único tipo para balcão e online (`retirada`). |
-| Campo "Número da comanda" | Número gerado pelo sistema | Decisão 7: o número é o `id_comanda`; evita duplicidade. |
+| Campo "Número da comanda" | Número físico informado e reutilizável depois do pagamento | Identifica a comanda no estabelecimento; `id_comanda` continua sendo a chave interna. |
 | Status "Não iniciado/Em andamento/Finalizado" | `pendente/em_preparo/pronto/entregue` | Decisão 9: nomes do RF06. |
 | Dados em `localStorage` | Dados em memória | Evita parecer persistência real e não suja o navegador. |
 | CSS/JS inline e `onclick` | Arquivos externos e `addEventListener` | CSP do Apache. |

@@ -20,6 +20,19 @@ function comandas_para_id(mixed $valor): ?int
     return null;
 }
 
+/** Número visível da comanda (SMALLINT UNSIGNED). */
+function comandas_para_numero(mixed $valor): ?int
+{
+    if (is_int($valor)) {
+        return $valor >= 1 && $valor <= 65535 ? $valor : null;
+    }
+    if (is_string($valor) && preg_match('/^[0-9]{1,5}$/', trim($valor))) {
+        $numero = (int) trim($valor);
+        return $numero >= 1 ? $numero : null;
+    }
+    return null;
+}
+
 /** Devolve a mensagem de erro, ou null se o nome do cliente é aceitável (CA04). */
 function comandas_validar_cliente(string $nome): ?string
 {

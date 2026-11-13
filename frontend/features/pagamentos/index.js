@@ -48,7 +48,7 @@ function renderizarPagamentos() {
 
   for (const pagamento of pagamentos) {
     const linha = modeloLinhaPagamento.content.firstElementChild.cloneNode(true);
-    linha.querySelector('.pagamento-id').textContent = nomeComanda(pagamento.id_comanda);
+    linha.querySelector('.pagamento-id').textContent = nomeComanda(pagamento.numero);
     linha.querySelector('.pagamento-data').textContent = formatarData(pagamento.pago_em);
     linha.querySelector('.pagamento-valor').textContent = formatarValor(pagamento.valor_total);
     linha.querySelector('.pagamento-forma').textContent = NOMES_FORMAS[pagamento.forma_pagamento];
@@ -86,7 +86,7 @@ function popularSelectComandas() {
   for (const comanda of comandasDisponiveis) {
     const option = document.createElement('option');
     option.value = String(comanda.id_comanda);
-    option.textContent = `${nomeComanda(comanda.id_comanda)} - ${textoAtendimento(comanda)} - `
+    option.textContent = `${nomeComanda(comanda.numero)} - ${textoAtendimento(comanda)} - `
       + `${comanda.nome_cliente} (${formatarValor(comanda.total)})`;
     selectComanda.append(option);
   }
@@ -158,10 +158,12 @@ async function abrirDetalhesPagamento(pagamento) {
   detalhesPagamento.replaceChildren();
 
   const dadosDetalhes = [
-    ['Comanda', nomeComanda(pagamento.id_comanda)],
+    ['Comanda', nomeComanda(pagamento.numero)],
     ['Data', formatarData(pagamento.pago_em)],
     ['Valor', formatarValor(pagamento.valor_total)],
     ['Forma de pagamento', NOMES_FORMAS[pagamento.forma_pagamento]],
+    ['Aberta por', pagamento.aberta_por],
+    ['Pagamento recebido por', `${pagamento.recebido_por} (${pagamento.funcao_recebimento === 'administrador' ? 'Administrador' : 'Caixa'})`],
   ];
 
   for (const [rotulo, valor] of dadosDetalhes) {

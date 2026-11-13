@@ -508,8 +508,8 @@ O schema completo fica em `database/init/001-schema.sql`, comentado. O diagrama 
 | `reservas` · `reserva_mesas` | Reservas, cada uma com uma ou mais mesas |
 | `comandas` | O consumo de um cliente (`mesa` ou `retirada`/balcão), de aberta a encerrada (não há cancelamento) |
 | `pedidos` · `pedido_itens` · `pedido_item_adicionais` | O que foi pedido, com o preço **copiado** (o nome vem do cardápio) |
-| `pedido_historico` | Auditoria: edições e cancelamentos (com motivo). Mudança de status não entra: só a última fica em `pedidos.id_func_atualiza`/`atualizado_em` |
-| `pagamentos` | O recebimento que encerra a comanda |
+| `pedido_historico` | Edições e cancelamentos com motivo; a tela mostra a última mudança e a cozinha sinaliza pedidos editados |
+| `pagamentos` | O recebimento que encerra a comanda, com funcionário e função que recebeu |
 | `vw_situacao_mesas` (view) | Situação de cada mesa calculada na hora |
 
 ### 6.2 Convenções
