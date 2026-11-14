@@ -59,6 +59,12 @@
   cursor: pointer;
 }
 
+.dica-mesas-livres {
+  color: var(--cor-rotulo);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
 .mensagem-form-comanda {
   color: var(--cor-rotulo);
   line-height: 1.5;

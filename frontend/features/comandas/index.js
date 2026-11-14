@@ -1,5 +1,7 @@
 // Tela de comandas: comandas abertas em cards (RN01/CA04: mesa e cliente), busca pelo número e
 // abertura de comanda de mesa (HU04) ou de balcão/retirada (HU10, só caixa).
+// Ao escolher "Mesa", o número já vem com a mesa livre de menor número e a lista das livres aparece
+// embaixo; dá para trocar por outra (mesa ocupada também aceita outra comanda, uma por pessoa).
 // O número físico é informado ao abrir e pode ser reutilizado após o pagamento. A mesa fica
 // "ocupada" sozinha (vw_situacao_mesas).
 // Clicar numa comanda abre o detalhe em /features/pedidos/?comanda=<número>.
@@ -20,6 +22,7 @@ const campoMesaNova = document.getElementById('mesa-comanda');
 const campoCliente = document.getElementById('cliente-comanda');
 const campoNumeroComanda = document.getElementById('numero-comanda');
 const mensagemNova = document.getElementById('mensagem-form-comanda');
+const dicaMesasLivres = document.getElementById('mesas-livres');
 
 // Só o caixa abre comanda de balcão/retirada e vê o relatório (que usa os pagamentos do dia).
 if (ehCaixa) {
@@ -105,7 +108,32 @@ function atualizarCampoMesa() {
   const ehMesa = tipoNova.value === 'mesa';
   grupoMesaNova.hidden = !ehMesa;
   campoMesaNova.required = ehMesa;
-  if (!ehMesa) campoMesaNova.value = '';
+  campoMesaNova.value = '';
+  dicaMesasLivres.textContent = '';
+  if (ehMesa) sugerirMesaLivre();
+}
+
+/**
+ * Preenche a mesa livre de menor número (como o "+ Nova Mesa" sugere o próximo número) e lista as
+ * livres. Reservada (reserva acontecendo agora), ocupada e inativa ficam de fora. Se o usuário já
+ * digitou algo enquanto a lista carregava, só a dica é atualizada.
+ */
+async function sugerirMesaLivre() {
+  let mesas;
+  try {
+    ({ mesas } = await api('/mesas'));
+  } catch {
+    return; // sem sugestão; o campo continua digitável
+  }
+  if (tipoNova.value !== 'mesa') return;
+
+  const livres = mesas.filter((mesa) => mesa.situacao === 'livre').map((mesa) => mesa.numero);
+  if (livres.length === 0) {
+    dicaMesasLivres.textContent = 'Nenhuma mesa livre no momento.';
+    return;
+  }
+  if (campoMesaNova.value === '') campoMesaNova.value = livres[0];
+  dicaMesasLivres.textContent = `Mesas livres: ${livres.join(', ')}`;
 }
 
 function abrirModalNovaComanda() {
