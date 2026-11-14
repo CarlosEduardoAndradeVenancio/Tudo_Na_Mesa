@@ -80,6 +80,20 @@ function pagamentos_validar_total(int $totalCentavos): ?string
 }
 
 /**
+ * Só paga comanda com todos os pedidos entregues (cancelados não contam): o cliente não paga
+ * pelo que ainda está na cozinha ou esperando entrega. Recebe quantos pedidos ainda não foram entregues.
+ */
+function pagamentos_validar_pedidos_entregues(int $naoEntregues): ?string
+{
+    if ($naoEntregues > 0) {
+        return $naoEntregues === 1
+            ? 'Ainda há 1 pedido não entregue nesta comanda. O pagamento só é feito com todos os pedidos entregues.'
+            : "Ainda há {$naoEntregues} pedidos não entregues nesta comanda. O pagamento só é feito com todos os pedidos entregues.";
+    }
+    return null;
+}
+
+/**
  * O total que o caixa confirmou precisa ser o total atual: se alguém anotou, editou ou cancelou
  * pedido depois que a tela carregou, o pagamento é recusado (409) e a tela se atualiza.
  */

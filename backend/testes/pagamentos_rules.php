@@ -110,6 +110,19 @@ verificar(
     static fn () => pagamentos_validar_filtro_forma('vale')
 );
 
+// --- Pedidos entregues ------------------------------------------------------
+verificar('todos entregues: pode pagar', null, static fn () => pagamentos_validar_pedidos_entregues(0));
+verificar(
+    '1 pedido não entregue',
+    'Ainda há 1 pedido não entregue nesta comanda. O pagamento só é feito com todos os pedidos entregues.',
+    static fn () => pagamentos_validar_pedidos_entregues(1)
+);
+verificar(
+    '3 pedidos não entregues',
+    'Ainda há 3 pedidos não entregues nesta comanda. O pagamento só é feito com todos os pedidos entregues.',
+    static fn () => pagamentos_validar_pedidos_entregues(3)
+);
+
 // --- Resumo -----------------------------------------------------------------
 echo "\n";
 echo $falhas === 0

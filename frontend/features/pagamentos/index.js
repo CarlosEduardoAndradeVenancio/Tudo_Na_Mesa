@@ -68,19 +68,28 @@ async function carregarPagamentos() {
 
 // ---------- Modal: adicionar pagamento ----------
 
-/** Comandas abertas com o total de cada uma; comanda sem consumo não pode ser paga e fica de fora. */
+/**
+ * Comandas abertas que já podem ser pagas, com o total de cada uma: precisa ter consumo e todos os
+ * pedidos entregues (cancelados não contam). O backend confere de novo ao receber (409).
+ */
 async function carregarComandasDisponiveis() {
   const { comandas } = await api('/comandas');
-  const totais = await Promise.all(comandas.map((c) => api(`/comandas/${c.id_comanda}/pedidos`)));
+  const detalhes = await Promise.all(comandas.map((c) => api(`/comandas/${c.id_comanda}/pedidos`)));
   comandasDisponiveis = comandas
-    .map((comanda, i) => ({ ...comanda, total: totais[i].total }))
-    .filter((comanda) => comanda.total > 0);
+    .map((comanda, i) => ({
+      ...comanda,
+      total: detalhes[i].total,
+      entregue: detalhes[i].pedidos.every((p) => p.status === 'entregue' || p.status === 'cancelado'),
+    }))
+    .filter((comanda) => comanda.total > 0 && comanda.entregue);
 }
 
 function popularSelectComandas() {
   const primeira = document.createElement('option');
   primeira.value = '';
-  primeira.textContent = 'Selecione uma comanda';
+  primeira.textContent = comandasDisponiveis.length > 0
+    ? 'Selecione uma comanda'
+    : 'Nenhuma comanda com todos os pedidos entregues';
   selectComanda.replaceChildren(primeira);
 
   for (const comanda of comandasDisponiveis) {

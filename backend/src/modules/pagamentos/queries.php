@@ -31,6 +31,17 @@ function pagamentos_total_da_comanda(int $idComanda): string
     return (string) $linha['total'];
 }
 
+/** Quantos pedidos da comanda ainda não foram entregues (cancelados não contam). */
+function pagamentos_contar_nao_entregues(int $idComanda): int
+{
+    $linha = consultar_um(
+        "SELECT COUNT(*) AS quantidade FROM pedidos
+          WHERE id_comanda = ? AND status NOT IN ('entregue', 'cancelado')",
+        [$idComanda]
+    );
+    return (int) $linha['quantidade'];
+}
+
 /** Grava o pagamento e encerra a comanda. Usar dentro de transacao(). Devolve o id do pagamento. */
 function pagamentos_registrar(int $idComanda, string $total, string $forma, int $idFuncionario): int
 {

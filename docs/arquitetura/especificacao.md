@@ -187,7 +187,7 @@ Segue o plano de sprints da documentação; cada etapa entrega algo que já roda
 | 13 | **Não se muda o tipo** (produto ↔ adicional) de item com adicionais vinculados (409); a tela remove os vínculos antes | RF02, regra de `item_adicionais_permitidos` | Apagar os vínculos automaticamente |
 | 14 | **O status do pedido anda um passo por vez** e a requisição informa o status desejado: se não for o próximo do atual, a resposta é 409 (dois cliques ou duas telas não pulam etapa). A cozinha também marca **entregue** | RF06, CA06, seção 3.1 | Um `POST .../avancar` sem corpo; o garçom marcar a entrega pela tela da comanda |
 | 15 | **Editar pedido** = mudar quantidade ou cancelar item (CA05); item novo vai num **pedido novo**. Cancelar todos os itens pela edição é recusado: cancela-se o pedido inteiro. Pedido de comanda encerrada não muda (409) | CA05, RN06 | Permitir incluir itens e trocar adicionais/observação na edição |
-| 16 | **Fechar conta confere o total**: o caixa envia o total que viu; se alguém anotou, editou ou cancelou pedido depois, a resposta é 409 e a tela mostra o valor novo. O valor gravado é sempre o do SQL. Pedido ainda não entregue **não impede** o pagamento (só um aviso) | RF07, CA07 | Confiar no total calculado sem conferência; bloquear o pagamento com pedido não entregue |
+| 16 | **Fechar conta confere o total**: o caixa envia o total que viu; se alguém anotou, editou ou cancelou pedido depois, a resposta é 409 e a tela mostra o valor novo. O valor gravado é sempre o do SQL. Só se paga comanda com **todos os pedidos entregues** (cancelados não contam); senão, 409 ([F3](decisoes-para-revisar.md)) | RF07, CA07 | Confiar no total calculado sem conferência; deixar pagar com pedido não entregue |
 
 ## 8. Pontos em aberto
 

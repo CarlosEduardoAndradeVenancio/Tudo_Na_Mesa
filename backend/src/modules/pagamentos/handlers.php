@@ -59,6 +59,11 @@ function pagamentos_fechar_comanda(array $params): void
             erro(409, $problema);
         }
 
+        $problema = pagamentos_validar_pedidos_entregues(pagamentos_contar_nao_entregues($idComanda));
+        if ($problema !== null) {
+            erro(409, $problema);
+        }
+
         $total = pagamentos_total_da_comanda($idComanda);
         $totalCentavos = pagamentos_para_centavos($total);
 
