@@ -10,6 +10,7 @@
 // - O administrador também edita número, capacidade e ativa/inativa (HU13) e tem a aba "Mesas inativas".
 // Atualiza sozinha a cada 3 s (ADR 0006).
 import { api } from '/assets/js/api.js';
+import { ativarDataBr, ativarHoraBr } from '/assets/js/data-br.js';
 import { abrirTela } from '/assets/js/layout.js';
 import { iniciarPolling } from '/assets/js/polling.js';
 
@@ -18,7 +19,12 @@ const ehAdministrador = usuario.funcoes.includes('administrador');
 const podeReservar = ehAdministrador || usuario.funcoes.includes('caixa');
 
 const container = document.getElementById('lista-mesas');
-const filtroData = document.getElementById('filtro-data');
+// Datas em dd/mm/aaaa e horas em 24 h, qualquer que seja o idioma do navegador (data-br.js).
+const filtroData = ativarDataBr(document.getElementById('filtro-data'), {
+  restaurar: true,
+  aoMudar: () => carregarMesas().catch((e) => window.alert(e.message)),
+});
+filtroData.hidden = true;
 
 let mesas = [];
 let reservasPorMesa = new Map(); // id_mesa -> reservas da data escolhida
@@ -41,7 +47,7 @@ function mostrarErro(id, texto) {
 function situacaoNoDia(mesa) {
   if (mesa.situacao === 'inativa') return 'inativa';
   if (!podeReservar) return mesa.situacao;
-  const ehHoje = filtroData.value === hoje;
+  const ehHoje = filtroData.ultimoValido === hoje;
   if (ehHoje && mesa.situacao === 'ocupada') return 'ocupada';
   if (reservasPorMesa.has(mesa.id_mesa)) return 'reservada';
   return 'livre';
@@ -102,7 +108,7 @@ function mostrarMesas() {
 async function carregarMesas() {
   const [dadosMesas, dadosReservas] = await Promise.all([
     api('/mesas'),
-    podeReservar ? api(`/reservas${filtroData.value ? `?data=${filtroData.value}` : ''}`) : null,
+    podeReservar ? api(`/reservas${filtroData.ultimoValido ? `?data=${filtroData.ultimoValido}` : ''}`) : null,
   ]);
   mesas = dadosMesas.mesas;
   if (dadosReservas) {
@@ -115,26 +121,23 @@ async function carregarMesas() {
     if (!hoje) {
       // Primeira carga: o backend responde com o dia de hoje (fuso America/Sao_Paulo).
       hoje = dadosReservas.data;
-      filtroData.value = hoje;
       filtroData.min = hoje;
+      filtroData.definir(hoje);
     }
   }
   mostrarMesas();
 }
 
-for (const botao of document.querySelectorAll('.filtros button')) {
+for (const botao of document.querySelectorAll('.filtros button[data-filtro]')) {
   botao.addEventListener('click', () => {
     filtroAtual = botao.dataset.filtro;
-    for (const outro of document.querySelectorAll('.filtros button')) {
+    for (const outro of document.querySelectorAll('.filtros button[data-filtro]')) {
       outro.classList.toggle('ativo', outro === botao);
     }
     mostrarMesas();
   });
 }
 
-filtroData.addEventListener('change', () => {
-  if (filtroData.value) carregarMesas().catch((e) => window.alert(e.message));
-});
 
 // ===== Modal da mesa =====
 
@@ -211,7 +214,7 @@ function acaoDoStatus(mesa) {
   if (novo === statusOriginal) return { acao: null };
 
   if (novo === 'ocupada') {
-    if (podeReservar && filtroData.value !== hoje) return { erro: 'Só é possível ocupar a mesa no dia de hoje.' };
+    if (podeReservar && filtroData.ultimoValido !== hoje) return { erro: 'Só é possível ocupar a mesa no dia de hoje.' };
     const cliente = campoCliente.value.trim();
     if (!cliente) return { erro: 'Informe o nome do cliente para ocupar a mesa.' };
     return { acao: 'ocupar', cliente };
@@ -325,7 +328,9 @@ document.getElementById('btn-cancelar-novo').addEventListener('click', () => mod
 const modalReserva = document.getElementById('modal-reserva');
 const formReserva = document.getElementById('form-reserva');
 const selectMesaReserva = document.getElementById('reserva-mesa');
-const campoDataReserva = document.getElementById('reserva-data');
+const dataReserva = ativarDataBr(document.getElementById('reserva-data'));
+const entradaReserva = ativarHoraBr(document.getElementById('reserva-entrada'));
+const saidaReserva = ativarHoraBr(document.getElementById('reserva-saida'));
 
 function abrirModalReserva() {
   formReserva.reset();
@@ -337,14 +342,14 @@ function abrirModalReserva() {
     .map((mesa) => {
       const opcao = document.createElement('option');
       opcao.value = mesa.id_mesa;
-      opcao.textContent = `Mesa ${tresDigitos(mesa.numero)}`;
+      opcao.textContent = `Mesa ${tresDigitos(mesa.numero)} — ${mesa.capacidade} ${mesa.capacidade === 1 ? 'lugar' : 'lugares'}`;
       return opcao;
     }));
 
-  campoDataReserva.min = hoje;
-  campoDataReserva.value = filtroData.value || hoje;
-  document.getElementById('reserva-entrada').value = '19:00'; // valores iniciais do protótipo
-  document.getElementById('reserva-saida').value = '21:00';
+  dataReserva.min = hoje;
+  dataReserva.definir(filtroData.ultimoValido || hoje);
+  entradaReserva.definir('19:00'); // valores iniciais do protótipo
+  saidaReserva.definir('21:00');
   modalReserva.classList.add('aberto');
 }
 
@@ -352,12 +357,23 @@ formReserva.addEventListener('submit', async (evento) => {
   evento.preventDefault();
   mostrarErro('msg-erro-reserva', '');
 
-  const data = campoDataReserva.value;
+  const data = dataReserva.valor;
+  const entrada = entradaReserva.valor;
+  const saida = saidaReserva.valor;
+  if (!data) {
+    mostrarErro('msg-erro-reserva', 'Informe a data no formato dd/mm/aaaa, a partir de hoje.');
+    return;
+  }
+  if (!entrada || !saida) {
+    mostrarErro('msg-erro-reserva', 'Informe os horários no formato hh:mm (ex.: 19:00).');
+    return;
+  }
+
   const corpo = {
     id_mesa: Number(selectMesaReserva.value),
     nome_cliente: document.getElementById('reserva-responsavel').value.trim(),
-    inicio_em: `${data}T${document.getElementById('reserva-entrada').value}`,
-    fim_em: `${data}T${document.getElementById('reserva-saida').value}`,
+    inicio_em: `${data}T${entrada}`,
+    fim_em: `${data}T${saida}`,
     quantidade_pessoas: Number(document.getElementById('reserva-pessoas').value),
   };
 
@@ -370,7 +386,7 @@ formReserva.addEventListener('submit', async (evento) => {
 
   modalReserva.classList.remove('aberto');
   // Como no protótipo: depois de salvar, mostra o dia da reserva.
-  filtroData.value = data;
+  filtroData.definir(data);
   await carregarMesas();
 });
 

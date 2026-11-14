@@ -375,3 +375,62 @@ a {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+/* Campo de data dd/mm/aaaa com botão de calendário (assets/js/data-br.js) */
+.campo-data-br {
+  position: relative;
+  display: block;
+}
+
+/* Seletor mais específico que os das telas, para o texto não passar por baixo do ícone */
+.campo-data-br > input.campo-data-br-input[type] {
+  width: 100%;
+  padding-right: 3rem;
+}
+
+/* .campo-data-br .botao-calendario vence o ".filtros button" quando o campo está nos filtros. */
+.campo-data-br .botao-calendario {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  color: var(--cor-destaque);
+  cursor: pointer;
+}
+
+.campo-data-br .botao-calendario:hover,
+.campo-data-br .botao-calendario:focus-visible {
+  color: var(--cor-destaque-claro);
+}
+
+.botao-calendario svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Input type="date" nativo só para abrir o calendário: invisível, colado embaixo do campo. */
+.campo-data-br > .seletor-data-oculto {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}

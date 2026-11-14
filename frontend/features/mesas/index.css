@@ -33,7 +33,11 @@ body {
   border-radius: 2rem;
   font-size: 0.95rem;
   outline: none;
-  cursor: pointer;
+}
+
+/* Largura fixa do filtro de data (dd/mm/aaaa + ícone do calendário). */
+.filtros .campo-data-br {
+  width: 11rem;
 }
 
 .acoes {

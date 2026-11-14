@@ -13,7 +13,7 @@
   <div class="linha-controles">
     <div class="filtros">
       <!-- Filtro de data (como no protótipo); só caixa e administrador consultam reservas (RN05) -->
-      <input type="date" id="filtro-data" class="input-data-filtro" aria-label="Dia das reservas" hidden>
+      <input type="text" id="filtro-data" class="input-data-filtro" aria-label="Dia das reservas">
       <button type="button" data-filtro="livre">Mesas livres</button>
       <button type="button" data-filtro="reservada" class="ativo">Reservas</button>
       <button type="button" data-filtro="ocupada">Mesas ocupadas</button>
@@ -126,17 +126,17 @@
 
         <div class="campo-grupo">
           <label for="reserva-data">Data:</label>
-          <input type="date" id="reserva-data" required>
+          <input type="text" id="reserva-data" required>
         </div>
 
         <div class="linha-campos">
           <div class="campo-grupo">
             <label for="reserva-entrada">Horário de Entrada:</label>
-            <input type="time" id="reserva-entrada" required>
+            <input type="text" id="reserva-entrada" required>
           </div>
           <div class="campo-grupo">
             <label for="reserva-saida">Previsão de Saída:</label>
-            <input type="time" id="reserva-saida" required>
+            <input type="text" id="reserva-saida" required>
           </div>
         </div>
 
