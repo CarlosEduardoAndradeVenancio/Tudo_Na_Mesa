@@ -16,11 +16,9 @@ const campoNome = document.getElementById('input-nome');
 const campoDescricao = document.getElementById('input-descricao');
 const campoPreco = document.getElementById('input-preco');
 const grupoCategoria = document.getElementById('grupo-categoria');
-const radioAtivado = document.getElementById('radio-ativado');
-const radioDesativado = document.getElementById('radio-desativado');
 const grupoAdicionais = document.getElementById('grupo-adicionais');
 const msgErro = document.getElementById('msg-erro');
-const botaoInativar = document.getElementById('btn-inativar');
+const botaoAtividade = document.getElementById('btn-atividade');
 
 let itens = [];
 let categorias = []; // [{ id_categoria, nome }]
@@ -185,7 +183,6 @@ function limparFormulario(categoria, adicionais) {
   form.reset();
   preencherCategorias(categoria);
   preencherAdicionais(adicionais);
-  radioAtivado.checked = true;
   mostrarErro('');
 }
 
@@ -195,7 +192,7 @@ function abrirModalNovo() {
   limparFormulario(filtroAtual, []);
 
   tituloModal.textContent = 'Novo Item';
-  botaoInativar.hidden = true;
+  botaoAtividade.hidden = true;
   modal.classList.add('aberto');
 }
 
@@ -207,10 +204,13 @@ function abrirModalEditar(item) {
   campoNome.value = item.nome;
   campoDescricao.value = item.descricao;
   campoPreco.value = item.preco;
-  (item.ativo === false ? radioDesativado : radioAtivado).checked = true;
 
-  // O botão Inativar só faz sentido para item ativado.
-  botaoInativar.hidden = item.ativo === false;
+  // Ativado: botão vermelho Inativar; desativado: botão laranja Reativar.
+  const ativo = item.ativo !== false;
+  botaoAtividade.hidden = false;
+  botaoAtividade.textContent = ativo ? 'Inativar' : 'Reativar';
+  botaoAtividade.classList.toggle('btn-excluir', ativo);
+  botaoAtividade.classList.toggle('btn-salvar', !ativo);
   modal.classList.add('aberto');
 }
 
@@ -225,7 +225,6 @@ async function salvarItem() {
   const preco = campoPreco.value; // texto: o backend valida e não passa por float
   const idCategoria = categoriaMarcada();
   const tipo = tipoDaCategoria(idCategoria);
-  const ativo = radioAtivado.checked;
   const adicionais = tipo === 'produto'
     ? [...grupoAdicionais.querySelectorAll('input:checked')].map((c) => Number(c.value))
     : [];
@@ -245,16 +244,16 @@ async function salvarItem() {
   try {
     let idItem;
     if (editado === null) {
+      // O cadastro sempre cria ativado.
       ({ id_item: idItem } = await api('/cardapio/itens', { metodo: 'POST', corpo }));
-      // O cadastro sempre cria ativado; se marcaram Desativado, desativa em seguida.
-      if (!ativo) await api(`/cardapio/itens/${idItem}`, { metodo: 'PUT', corpo: { ativo: false } });
     } else {
       idItem = editado.id_item;
       // Ao virar adicional, os vínculos saem antes: o backend recusa trocar o tipo com vínculos.
       if (tipo !== editado.tipo && (editado.adicionais ?? []).length > 0) {
         await api(`/cardapio/itens/${idItem}/adicionais`, { metodo: 'PUT', corpo: { adicionais: [] } });
       }
-      await api(`/cardapio/itens/${idItem}`, { metodo: 'PUT', corpo: { ...corpo, ativo } });
+      // Sem "ativo": salvar mantém a situação; quem muda é o botão Inativar/Reativar.
+      await api(`/cardapio/itens/${idItem}`, { metodo: 'PUT', corpo });
     }
 
     const anteriores = editado?.adicionais ?? [];
@@ -273,14 +272,16 @@ async function salvarItem() {
   await carregar();
 }
 
-async function inativarItem() {
+async function alternarAtividade() {
   const item = itemSendoEditado;
   if (item === null) return;
 
-  if (!window.confirm(`Inativar "${item.nome}" do cardápio?`)) return;
+  const ativo = item.ativo !== false;
+  const pergunta = ativo ? `Inativar "${item.nome}" do cardápio?` : `Reativar "${item.nome}" no cardápio?`;
+  if (!window.confirm(pergunta)) return;
 
   try {
-    await api(`/cardapio/itens/${item.id_item}`, { metodo: 'PUT', corpo: { ativo: false } });
+    await api(`/cardapio/itens/${item.id_item}`, { metodo: 'PUT', corpo: { ativo: !ativo } });
   } catch (e) {
     mostrarErro(e.message);
     return;
@@ -294,7 +295,7 @@ if (ehAdministrador) {
   document.getElementById('acoes').hidden = false;
   document.getElementById('btn-novo').addEventListener('click', abrirModalNovo);
   document.getElementById('btn-cancelar').addEventListener('click', fecharModal);
-  botaoInativar.addEventListener('click', inativarItem);
+  botaoAtividade.addEventListener('click', alternarAtividade);
   form.addEventListener('submit', (evento) => {
     evento.preventDefault();
     salvarItem();

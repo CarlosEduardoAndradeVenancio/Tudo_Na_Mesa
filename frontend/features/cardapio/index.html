@@ -46,14 +46,6 @@
             <label>Categoria:</label>
           </div>
 
-          <div class="campo-grupo largo campo-radio">
-            <label>Status:</label>
-            <input type="radio" id="radio-ativado" name="status" value="ativado" checked>
-            <label for="radio-ativado">Ativado</label>
-            <input type="radio" id="radio-desativado" name="status" value="desativado">
-            <label for="radio-desativado">Desativado</label>
-          </div>
-
           <div class="campo-grupo largo campo-radio" id="grupo-adicionais">
             <label>Adicionais permitidos:</label>
           </div>
@@ -62,7 +54,8 @@
         </div>
 
         <div class="modal-botoes">
-          <button type="button" class="btn-excluir" id="btn-inativar" hidden>Inativar</button>
+          <!-- Só na edição: Inativar (ativado) ou Reativar (desativado). O cadastro sempre cria ativado. -->
+          <button type="button" class="btn-excluir" id="btn-atividade" hidden>Inativar</button>
           <button type="button" class="btn-cancelar" id="btn-cancelar">Cancelar</button>
           <button type="submit" class="btn-salvar">Salvar</button>
         </div>
