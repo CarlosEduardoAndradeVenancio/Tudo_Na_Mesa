@@ -2,7 +2,9 @@
 // CA02: só o administrador vê o "+ Novo item" e abre o modal ao clicar no card (o backend também confere).
 // O administrador carrega /cardapio/gestao (inclui desativados); os demais, /cardapio (só ativos).
 import { api } from '/assets/js/api.js';
+import { confirmar } from '/assets/js/dialogo.js';
 import { abrirTela } from '/assets/js/layout.js';
+import { mostrarToast } from '/assets/js/toast.js';
 
 const usuario = await abrirTela('cardapio');
 const ehAdministrador = usuario.funcoes.includes('administrador');
@@ -277,17 +279,19 @@ async function alternarAtividade() {
   if (item === null) return;
 
   const ativo = item.ativo !== false;
-  const pergunta = ativo ? `Inativar "${item.nome}" do cardápio?` : `Reativar "${item.nome}" no cardápio?`;
-  if (!window.confirm(pergunta)) return;
-
-  try {
-    await api(`/cardapio/itens/${item.id_item}`, { metodo: 'PUT', corpo: { ativo: !ativo } });
-  } catch (e) {
-    mostrarErro(e.message);
-    return;
-  }
+  const confirmou = await confirmar({
+    titulo: ativo ? 'Inativar item' : 'Reativar item',
+    mensagem: ativo
+      ? `"${item.nome}" sai do cardápio e não pode mais ser pedido.`
+      : `"${item.nome}" volta para o cardápio.`,
+    textoConfirmar: ativo ? 'Inativar' : 'Reativar',
+    perigo: ativo,
+    aoConfirmar: () => api(`/cardapio/itens/${item.id_item}`, { metodo: 'PUT', corpo: { ativo: !ativo } }),
+  });
+  if (!confirmou) return;
 
   fecharModal();
+  mostrarToast(ativo ? 'Item inativado.' : 'Item reativado.', 'sucesso');
   await carregar();
 }
 

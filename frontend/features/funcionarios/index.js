@@ -1,9 +1,11 @@
 // Tela de funcionários: cadastro (HU09), edição com CPF e senha (HU12) e inativação ou reativação pelo botão do modal.
 // Cards filtrados por ativos/inativos; um modal serve para cadastrar e para editar.
 import { api } from '/assets/js/api.js';
+import { confirmar } from '/assets/js/dialogo.js';
 import { abrirTela } from '/assets/js/layout.js';
 import { rotuloFuncoes } from '/assets/js/navegacao.js';
 import { ativarMostrarSenha } from '/assets/js/senha.js';
+import { mostrarToast } from '/assets/js/toast.js';
 
 await abrirTela('funcionarios');
 
@@ -177,17 +179,20 @@ async function alternarAtividade() {
   const funcionario = funcionarioSendoEditado;
   if (funcionario === null) return;
 
-  const acao = funcionario.ativo ? 'inativar' : 'reativar';
-  if (!window.confirm(`Deseja ${acao} o funcionário ${nomeCompleto(funcionario)}?`)) return;
-
-  try {
-    await api(`/funcionarios/${funcionario.id_funcionario}`, { metodo: 'PUT', corpo: { ativo: !funcionario.ativo } });
-  } catch (e) {
-    mostrarErro(e.message);
-    return;
-  }
+  const ativo = funcionario.ativo;
+  const confirmou = await confirmar({
+    titulo: ativo ? 'Inativar funcionário' : 'Reativar funcionário',
+    mensagem: ativo
+      ? `${nomeCompleto(funcionario)} não vai mais conseguir entrar no sistema.`
+      : `${nomeCompleto(funcionario)} volta a entrar no sistema.`,
+    textoConfirmar: ativo ? 'Inativar' : 'Reativar',
+    perigo: ativo,
+    aoConfirmar: () => api(`/funcionarios/${funcionario.id_funcionario}`, { metodo: 'PUT', corpo: { ativo: !ativo } }),
+  });
+  if (!confirmou) return;
 
   fecharModal();
+  mostrarToast(ativo ? 'Funcionário inativado.' : 'Funcionário reativado.', 'sucesso');
   await carregarFuncionarios();
 }
 

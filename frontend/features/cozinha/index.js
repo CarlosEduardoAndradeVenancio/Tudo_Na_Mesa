@@ -5,6 +5,7 @@
 import { api } from '/assets/js/api.js';
 import { abrirTela } from '/assets/js/layout.js';
 import { iniciarPolling } from '/assets/js/polling.js';
+import { mostrarToast } from '/assets/js/toast.js';
 
 await abrirTela('cozinha');
 
@@ -113,7 +114,7 @@ async function mudarStatus(pedido, novoStatus) {
     await api(`/cozinha/pedidos/${pedido.id_pedido}/status`, { metodo: 'PUT', corpo: { status: novoStatus } });
   } catch (e) {
     // 409: outra tela já mudou o status; a fila recarregada mostra o estado real.
-    window.alert(e.message);
+    mostrarToast(e.message);
   } finally {
     enviando.delete(pedido.id_pedido);
     await carregarFila().catch(() => {});

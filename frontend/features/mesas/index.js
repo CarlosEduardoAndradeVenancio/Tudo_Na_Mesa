@@ -11,8 +11,10 @@
 // Atualiza sozinha a cada 3 s (ADR 0006).
 import { api } from '/assets/js/api.js';
 import { ativarDataBr, ativarHoraBr } from '/assets/js/data-br.js';
+import { confirmar } from '/assets/js/dialogo.js';
 import { abrirTela } from '/assets/js/layout.js';
 import { iniciarPolling } from '/assets/js/polling.js';
+import { mostrarToast } from '/assets/js/toast.js';
 
 const usuario = await abrirTela('mesas');
 const ehAdministrador = usuario.funcoes.includes('administrador');
@@ -22,7 +24,7 @@ const container = document.getElementById('lista-mesas');
 // Datas em dd/mm/aaaa e horas em 24 h, qualquer que seja o idioma do navegador (data-br.js).
 const filtroData = ativarDataBr(document.getElementById('filtro-data'), {
   restaurar: true,
-  aoMudar: () => carregarMesas().catch((e) => window.alert(e.message)),
+  aoMudar: () => carregarMesas().catch((e) => mostrarToast(e.message)),
 });
 filtroData.hidden = true;
 
@@ -240,9 +242,13 @@ formEditar.addEventListener('submit', async (evento) => {
     mostrarErro('msg-erro-editar', status.erro);
     return;
   }
-  if (status.acao === 'excluir-reserva' && !window.confirm(
-    `Excluir a reserva de ${reservaAberta.nome_cliente} (${hora(reservaAberta.inicio_em)}h - ${hora(reservaAberta.fim_em)}h)?`,
-  )) {
+  if (status.acao === 'excluir-reserva' && !(await confirmar({
+    titulo: 'Excluir reserva',
+    mensagem: `A reserva de ${reservaAberta.nome_cliente} (${hora(reservaAberta.inicio_em)}h - ${hora(reservaAberta.fim_em)}h) será excluída e a mesa fica livre.`,
+    textoConfirmar: 'Excluir',
+    textoCancelar: 'Voltar',
+    perigo: true,
+  }))) {
     return;
   }
 

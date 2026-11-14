@@ -17,7 +17,11 @@ e uma chave própria em `TELAS` (ex.: `relatorio-pagamentos`).
 - **Estilos base** em `/assets/css/global.css` (cores em variáveis): `.card`, `.filtros`, `.btn-novo`,
   `.btn-relatorio`, `.campo-grupo`, `.btn-cancelar`/`.btn-salvar`, `.msg-erro` e o modal
   (`.modal-overlay` + `.modal-conteudo`, aberto com a classe `aberto`).
-- **Erros** aparecem num `<p class="msg-erro" hidden>` dentro do modal (ou `alert` quando não há modal).
+- **Erros** aparecem num `<p class="msg-erro" hidden>` dentro do modal; quando não há modal, num toast.
+- **Nada de `alert`, `confirm` ou `prompt`** (o navegador desenha do jeito dele): use
+  `mostrarToast(mensagem, 'erro' | 'sucesso' | 'aviso')` de `/assets/js/toast.js` e
+  `confirmar({...})` / `pedirTexto({...})` de `/assets/js/dialogo.js`, que montam um modal com as classes acima.
+  Com `aoConfirmar`, a ação roda com o diálogo aberto e o erro aparece nele.
 - **Quem pode abrir** cada tela fica em `/assets/js/navegacao.js` (`TELAS`), espelhando as rotas da API.
 - Falar com a API **só** por `api()` (`/assets/js/api.js`): trata JSON, erros (`ErroApi`), e sessão expirada.
 - Telas que precisam de dados frescos (cozinha, mesas, comandas, pedidos) usam `iniciarPolling(funcao, 3000)`

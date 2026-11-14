@@ -3,6 +3,7 @@
 import { api } from '/assets/js/api.js';
 import { abrirTela } from '/assets/js/layout.js';
 import { PAGINAS, TELAS, caminhoDaTela, podeAcessar, rotuloFuncoes } from '/assets/js/navegacao.js';
+import { mostrarToast } from '/assets/js/toast.js';
 
 const usuario = await abrirTela('inicio');
 
@@ -46,7 +47,7 @@ botaoSair.addEventListener('click', async () => {
     await api('/autenticacao/logout', { metodo: 'POST' });
     location.replace(PAGINAS.login);
   } catch (e) {
-    alert(e.message);
+    mostrarToast(e.message);
     botaoSair.disabled = false;
   }
 });

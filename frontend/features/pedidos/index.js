@@ -6,8 +6,10 @@
 // ✏️ e ✕ só aparecem em pedido não iniciado ou em andamento de comanda aberta (RN06; o servidor confere).
 // O pagamento é feito na tela de pagamentos.
 import { api } from '/assets/js/api.js';
+import { pedirTexto } from '/assets/js/dialogo.js';
 import { abrirTela } from '/assets/js/layout.js';
 import { iniciarPolling } from '/assets/js/polling.js';
+import { mostrarToast } from '/assets/js/toast.js';
 
 await abrirTela('pedidos');
 
@@ -366,7 +368,7 @@ async function abrirModalNovoPedido() {
   try {
     await carregarCardapio();
   } catch (e) {
-    window.alert(e.message);
+    mostrarToast(e.message);
     return;
   }
   pedidoEmEdicao = null;
@@ -561,7 +563,7 @@ async function salvarPedido() {
 
   if (pedidoEmEdicao === null) {
     if (itensPedidoAtual.length === 0) {
-      window.alert('Adicione pelo menos um item ao pedido.');
+      mostrarErro('Adicione pelo menos um item ao pedido.');
       return;
     }
     const corpo = {
@@ -605,14 +607,20 @@ async function enviar(requisicao) {
 
 /** ✕: nada é apagado; o pedido é cancelado com motivo obrigatório (CA05). */
 async function cancelarPedido(pedido) {
-  const motivo = window.prompt(`Motivo do cancelamento do Pedido ${doisDigitos(pedido.numero)}:`);
-  if (motivo === null) return;
-
-  try {
-    await api(`/pedidos/${pedido.id_pedido}/cancelar`, { metodo: 'POST', corpo: { motivo } });
-  } catch (e) {
-    window.alert(e.message);
-  }
+  const motivo = await pedirTexto({
+    titulo: `Cancelar Pedido ${doisDigitos(pedido.numero)}`,
+    mensagem: 'O pedido sai da cozinha e não entra na conta. Nada é apagado: o cancelamento fica no histórico.',
+    rotulo: 'Motivo do cancelamento',
+    placeholder: 'Ex.: cliente desistiu',
+    maxLength: 255,
+    mensagemObrigatorio: 'Informe o motivo do cancelamento.',
+    textoConfirmar: 'Cancelar pedido',
+    textoCancelar: 'Voltar',
+    perigo: true,
+    // erro (ex.: a cozinha já finalizou o pedido) aparece no próprio diálogo
+    aoConfirmar: (texto) => api(`/pedidos/${pedido.id_pedido}/cancelar`, { metodo: 'POST', corpo: { motivo: texto } }),
+  });
+  if (motivo !== null) mostrarToast(`Pedido ${doisDigitos(pedido.numero)} cancelado.`, 'sucesso');
   await carregarPedidos().catch(() => {});
 }
 
