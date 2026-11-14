@@ -63,6 +63,9 @@ body {
   flex-direction: column;
   justify-content: center;
   align-items: center;
+  /* Nome, descrição ou observação longa (até sem espaço) quebra a linha em vez de sair do card,
+     do modal ou da tabela. Só quebra no meio da palavra quando ela não cabe na linha. */
+  overflow-wrap: anywhere;
 }
 
 a {

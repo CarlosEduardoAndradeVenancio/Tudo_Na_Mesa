@@ -68,6 +68,19 @@ td {
   color: var(--cor-rotulo);
 }
 
+/* Tabelas de largura automática: números e valores só quebram entre palavras (senão um nome longo
+   espremia essas colunas letra por letra). O item do ranking quebra palavra só se ela não couber
+   e tem largura mínima, para "Calabresa" não virar "Cal/abr/esa". */
+th,
+td {
+  overflow-wrap: normal;
+}
+
+#tabela-relatorio-corpo td:nth-child(2) {
+  min-width: 8rem;
+  overflow-wrap: anywhere;
+}
+
 .celula-vazia {
   text-align: center;
 }
@@ -154,7 +167,12 @@ td {
 
   th,
   td {
-    padding: 0.6rem 0.5rem;
+    padding: 0.6rem 0.4rem;
+    font-size: 0.8rem; /* as 5 colunas do ranking cabem em 360 px sem rolar */
+  }
+
+  #tabela-relatorio-corpo td:nth-child(2) {
+    min-width: 5.5rem;
   }
 }
 

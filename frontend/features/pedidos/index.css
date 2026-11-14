@@ -36,7 +36,11 @@
   color: var(--cor-texto-suave);
   font-size: 0.95rem;
   margin: 0.3rem 0 0 0;
+  max-width: 100%;
+  /* Cliente com nome longo: uma linha com "..." (o cabeçalho tem altura fixa); o nome inteiro fica no title. */
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .conteudo-detalhes {
@@ -78,6 +82,17 @@
 
 .tabela-pedidos td {
   color: var(--cor-texto);
+}
+
+/* Tabela de largura automática: as colunas curtas (Status, Valor, ações) só quebram entre palavras,
+   senão o texto longo da 1ª coluna as espremia letra por letra. Só a coluna dos itens quebra palavra. */
+.tabela-pedidos th,
+.tabela-pedidos td:not(:first-child) {
+  overflow-wrap: normal;
+}
+
+.tabela-pedidos td:nth-child(3) {
+  white-space: nowrap; /* "R$ 25,00" numa linha só */
 }
 
 .tabela-pedidos td.vazio {
@@ -368,8 +383,12 @@ input.item-obs {
     font-size: 1.6rem;
   }
 
+  /* No celular cabe em até 2 linhas; o resto vira "...". */
   .subtitulo-topo {
     white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
   }
 
   .conteudo-detalhes {

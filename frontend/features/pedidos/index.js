@@ -47,6 +47,7 @@ function mostrarComanda(comanda) {
   document.title = `${titulo.textContent} — TudoNaMesa`;
   const atendimento = comanda.tipo === 'mesa' ? `Mesa ${comanda.numero_mesa}` : 'Balcão / Retirada';
   subtitulo.textContent = `${atendimento} — Cliente: ${comanda.nome_cliente}`;
+  subtitulo.title = subtitulo.textContent; // o nome longo aparece cortado com reticências
 }
 
 function comandaNaoEncontrada() {
