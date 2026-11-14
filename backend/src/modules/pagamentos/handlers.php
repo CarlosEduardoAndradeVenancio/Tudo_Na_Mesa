@@ -17,7 +17,6 @@ function pagamentos_formatar(array $pagamento): array
         'forma_pagamento' => $pagamento['forma_pagamento'],
         'pago_em'         => str_replace(' ', 'T', $pagamento['pago_em']),
         'recebido_por'    => $pagamento['recebido_por'],
-        'funcao_recebimento' => $pagamento['funcao_recebimento'],
         'aberta_por'      => $pagamento['aberta_por'],
         'tipo'            => $pagamento['tipo'],
         'numero_mesa'     => $pagamento['numero_mesa'] === null ? null : (int) $pagamento['numero_mesa'],
@@ -49,10 +48,8 @@ function pagamentos_fechar_comanda(array $params): void
     }
 
     $idFuncionario = usuario_logado()['id'];
-    $funcoes = usuario_logado()['funcoes'];
-    $funcaoRecebimento = in_array('administrador', $funcoes, true) ? 'administrador' : 'caixa';
 
-    $idPagamento = transacao(static function () use ($idComanda, $forma, $conferido, $idFuncionario, $funcaoRecebimento): int {
+    $idPagamento = transacao(static function () use ($idComanda, $forma, $conferido, $idFuncionario): int {
         $comanda = pagamentos_travar_comanda($idComanda);
         if ($comanda === null) {
             erro(404, 'Comanda não encontrada.');
@@ -74,7 +71,7 @@ function pagamentos_fechar_comanda(array $params): void
             erro(409, $problema);
         }
 
-        return pagamentos_registrar($idComanda, $total, $forma, $idFuncionario, $funcaoRecebimento);
+        return pagamentos_registrar($idComanda, $total, $forma, $idFuncionario);
     });
 
     resposta_json(pagamentos_formatar(pagamentos_buscar_por_id($idPagamento)), 201);

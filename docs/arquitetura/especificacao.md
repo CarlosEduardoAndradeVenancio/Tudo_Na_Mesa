@@ -106,7 +106,7 @@ erDiagram
 | **RN06 — pedido imutável** | Pedido `pronto`, `entregue` ou `cancelado` não aceita edição nem cancelamento (`pedidos/rules.php`, resposta 422). |
 | **Adicionais** (RF02, CA05) | Só os vinculados ao produto em `item_adicionais_permitidos`; valem por unidade: total do item = `quantidade × (preco_unitario + Σ adicionais)`. |
 | **Histórico do pedido** (CA05) | Toda edição/cancelamento grava `pedido_historico` com funcionário e **motivo obrigatório** (`CHECK`). A tela de pedidos mostra a última edição/cancelamento e a cozinha sinaliza pedidos editados. Mudanças de status não geram histórico; `atualizado_em` registra o instante mais recente. O pedido não guarda quem o anotou. |
-| **Funcionários no pagamento** | `comandas.id_func_abertura` identifica quem abriu a comanda; `pagamentos.id_funcionario` e `funcao_recebimento` guardam quem recebeu o pagamento e sua função naquela operação. |
+| **Funcionários no pagamento** | `comandas.id_func_abertura` identifica quem abriu a comanda; `pagamentos.id_funcionario` identifica quem recebeu o pagamento (RF07). |
 | **Totais** | Total do pedido = soma dos itens não cancelados; total da comanda = soma dos pedidos não cancelados. Calculados no SQL, nunca gravados. |
 | **Pagamento** (RF07, CA07) | Um pagamento integral por comanda (`UNIQUE`). Gravar o pagamento e mudar a comanda para `encerrada` acontece na **mesma transação**. Valor > 0 (`CHECK`): comanda sem consumo não pode ser paga e, como não há cancelamento de comanda, fica aberta (ver [F9](decisoes-para-revisar.md)). |
 | **Transferência** (RF13, CA13) | Só para mesa ativa; muda `id_mesa` da comanda. A situação das duas mesas se recalcula sozinha (view). |
@@ -153,7 +153,7 @@ Segue o plano de sprints da documentação; cada etapa entrega algo que já roda
 | # | Alteração | Motivo |
 | --- | --- | --- |
 | 1 | Nova tabela `comandas` (tipo `mesa`/`retirada`, número físico reutilizável, mesa opcional, cliente, status `aberta`/`encerrada`, abertura/encerramento); `pedidos` ganha `id_comanda` e perde `numero_comanda`/`numero_mesa` | HU04/CA04 e HU10: abrir a comanda antes do primeiro pedido; `id_comanda` é a chave interna |
-| 2 | `pagamentos` aponta para a comanda (1:1), guarda funcionário e função que recebeu; `pedidos` perde `id_pagamento`; `data`+`hora` viram `pago_em` | O pagamento quita e encerra a comanda |
+| 2 | `pagamentos` aponta para a comanda (1:1) e guarda o funcionário que recebeu; `pedidos` perde `id_pagamento`; `data`+`hora` viram `pago_em` | O pagamento quita e encerra a comanda |
 | 3 | `mesas`: ganha `id_mesa` (o `numero` vira único), `capacidade` e `ativa`; perde `status_ocupacao` | Situação derivada (RF10, ADR 0004); RF12/HU13; trocar o número da mesa não quebra referências |
 | 4 | `reservas`: `data`+`horario_inicio` viram `inicio_em`/`fim_em` (DATETIME); ganha `criado_em`; perde `id_funcionario`; sem `status` (a desistência exclui a reserva) | RN05 precisa de início e término; reserva que passa da meia-noite; autoria não é necessária |
 | 5 | `reser_mesa` vira `reserva_mesas`, com PK própria (`id_reserva_mesa`), `UNIQUE (id_reserva, id_mesa)` e `ON DELETE CASCADE` | Mesma associação N:N; excluir a reserva remove os vínculos |

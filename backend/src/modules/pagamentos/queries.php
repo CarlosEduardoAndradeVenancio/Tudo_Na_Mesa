@@ -32,11 +32,11 @@ function pagamentos_total_da_comanda(int $idComanda): string
 }
 
 /** Grava o pagamento e encerra a comanda. Usar dentro de transacao(). Devolve o id do pagamento. */
-function pagamentos_registrar(int $idComanda, string $total, string $forma, int $idFuncionario, string $funcaoRecebimento): int
+function pagamentos_registrar(int $idComanda, string $total, string $forma, int $idFuncionario): int
 {
     executar(
-        'INSERT INTO pagamentos (id_comanda, valor_total, forma_pagamento, id_funcionario, funcao_recebimento) VALUES (?, ?, ?, ?, ?)',
-        [$idComanda, $total, $forma, $idFuncionario, $funcaoRecebimento]
+        'INSERT INTO pagamentos (id_comanda, valor_total, forma_pagamento, id_funcionario) VALUES (?, ?, ?, ?)',
+        [$idComanda, $total, $forma, $idFuncionario]
     );
     $idPagamento = ultimo_id();
 
@@ -51,7 +51,6 @@ function pagamentos_registrar(int $idComanda, string $total, string $forma, int 
 
 const PAGAMENTOS_SELECT = 'SELECT pg.id_pagamento, pg.id_comanda, c.numero, pg.valor_total, pg.forma_pagamento, pg.pago_em,
                                   CONCAT_WS(CHAR(32), f.nome, f.sobrenome) AS recebido_por,
-                                  pg.funcao_recebimento,
                                   CONCAT_WS(CHAR(32), fo.nome, fo.sobrenome) AS aberta_por,
                                   c.tipo, c.nome_cliente, m.numero AS numero_mesa
                              FROM pagamentos pg

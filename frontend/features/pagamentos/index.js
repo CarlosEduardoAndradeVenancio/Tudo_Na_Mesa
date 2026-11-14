@@ -163,7 +163,7 @@ async function abrirDetalhesPagamento(pagamento) {
     ['Valor', formatarValor(pagamento.valor_total)],
     ['Forma de pagamento', NOMES_FORMAS[pagamento.forma_pagamento]],
     ['Aberta por', pagamento.aberta_por],
-    ['Pagamento recebido por', `${pagamento.recebido_por} (${pagamento.funcao_recebimento === 'administrador' ? 'Administrador' : 'Caixa'})`],
+    ['Pagamento recebido por', pagamento.recebido_por],
   ];
 
   for (const [rotulo, valor] of dadosDetalhes) {
