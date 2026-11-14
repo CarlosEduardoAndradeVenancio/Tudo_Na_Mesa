@@ -68,10 +68,74 @@ body {
   }
 }
 
-/* Botão Sair (só o ícone) no canto superior direito do cabeçalho, redondo como o botão voltar.
-   O cabeçalho é flex; margin-left: auto empurra o botão para a direita. */
+/* Cabeçalho do início: "Olá, Nome!" no centro e, à direita, a função e o botão Sair.
+   Em grade de 3 colunas (1fr auto 1fr) o título fica centralizado sem sobrepor a direita;
+   a função é que encolhe com "..." quando falta espaço. */
+.app-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 1rem;
+}
+
+.app-header .header-title {
+  grid-column: 2;
+  position: static;
+  transform: none;
+  max-width: none;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cabecalho-direita {
+  grid-column: 3;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.funcao-usuario {
+  min-width: 0;
+  color: var(--cor-rotulo);
+  font-size: 1.1rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Telas menores: o "Olá" vai para a esquerda com prioridade; a função ocupa o que sobra e
+   perde letras ("Admin..."). Só um nome muito longo faz o próprio "Olá" cortar. */
+@media (max-width: 900px) {
+  .app-header {
+    display: flex;
+  }
+
+  .app-header .header-title {
+    flex: 0 1 auto;
+  }
+
+  .cabecalho-direita {
+    flex: 1 1 0;
+  }
+
+  .funcao-usuario {
+    font-size: 1rem;
+  }
+}
+
+/* Celular bem estreito: não sobra espaço nem para "Admin...", então a função some. */
+@media (max-width: 360px) {
+  .funcao-usuario {
+    display: none;
+  }
+}
+
+/* Botão Sair (só o ícone), redondo como o botão voltar. */
 .botao-sair {
-  margin-left: auto;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;

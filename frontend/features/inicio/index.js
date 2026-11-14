@@ -1,8 +1,8 @@
 // Tela inicial: cumprimenta o funcionário, mostra um card para cada tela que ele pode abrir (CA01)
-// e tem o botão Sair no canto superior direito.
+// e tem a função do funcionário e o botão Sair no canto superior direito.
 import { api } from '/assets/js/api.js';
 import { abrirTela } from '/assets/js/layout.js';
-import { PAGINAS, TELAS, caminhoDaTela, podeAcessar } from '/assets/js/navegacao.js';
+import { PAGINAS, TELAS, caminhoDaTela, podeAcessar, rotuloFuncoes } from '/assets/js/navegacao.js';
 
 const usuario = await abrirTela('inicio');
 
@@ -29,7 +29,16 @@ botaoSair.className = 'botao-sair';
 botaoSair.title = 'Sair';
 botaoSair.setAttribute('aria-label', 'Sair');
 botaoSair.append(criarIconeSair());
-document.getElementById('cabecalho').append(botaoSair);
+// Função à esquerda do Sair; em tela estreita é ela que encolhe (com "..."), não o "Olá".
+const funcao = document.createElement('span');
+funcao.className = 'funcao-usuario';
+funcao.textContent = rotuloFuncoes(usuario.funcoes);
+funcao.title = funcao.textContent;
+
+const direita = document.createElement('div');
+direita.className = 'cabecalho-direita';
+direita.append(funcao, botaoSair);
+document.getElementById('cabecalho').append(direita);
 
 botaoSair.addEventListener('click', async () => {
   botaoSair.disabled = true;
