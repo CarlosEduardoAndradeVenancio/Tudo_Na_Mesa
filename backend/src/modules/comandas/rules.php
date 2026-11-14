@@ -28,7 +28,7 @@ function comandas_para_numero(mixed $valor): ?int
     }
     if (is_string($valor) && preg_match('/^[0-9]{1,5}$/', trim($valor))) {
         $numero = (int) trim($valor);
-        return $numero >= 1 ? $numero : null;
+        return $numero >= 1 && $numero <= 65535 ? $numero : null;
     }
     return null;
 }

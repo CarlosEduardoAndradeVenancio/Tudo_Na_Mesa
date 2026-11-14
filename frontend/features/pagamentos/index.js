@@ -198,7 +198,10 @@ async function abrirDetalhesPagamento(pagamento) {
   let itens = [];
   try {
     const { pedidos } = await api(`/comandas/${pagamento.id_comanda}/pedidos`);
-    itens = pedidos.flatMap((pedido) => pedido.itens).filter((item) => !item.cancelado);
+    itens = pedidos
+      .filter((pedido) => pedido.status !== 'cancelado') // os itens de pedido cancelado continuam com cancelado = false
+      .flatMap((pedido) => pedido.itens)
+      .filter((item) => !item.cancelado);
   } catch (e) {
     const erro = document.createElement('li');
     erro.textContent = e.message;

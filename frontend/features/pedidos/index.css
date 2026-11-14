@@ -115,6 +115,11 @@
   text-decoration: line-through;
 }
 
+/* Valor de pedido cancelado: aparece, mas não entra no total da comanda. */
+.tabela-pedidos td.valor-cancelado {
+  text-decoration: line-through;
+}
+
 /* Quem alterou ou cancelou o pedido, e o motivo (CA05). */
 .pedido-historico {
   margin: 0.4rem 0 0 0;

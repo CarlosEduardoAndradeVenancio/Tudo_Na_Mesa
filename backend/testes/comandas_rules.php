@@ -55,6 +55,15 @@ verificar('id: zero é recusado', null, static fn () => comandas_para_id(0));
 verificar('id: "retirada" é recusado', null, static fn () => comandas_para_id('retirada'));
 verificar('id: ausente é recusado', null, static fn () => comandas_para_id(null));
 
+// comandas_para_numero (SMALLINT UNSIGNED: 1 a 65535)
+verificar('número: inteiro', 7, static fn () => comandas_para_numero(7));
+verificar('número: texto', 7, static fn () => comandas_para_numero(' 7 '));
+verificar('número: 65535 em texto é aceito', 65535, static fn () => comandas_para_numero('65535'));
+verificar('número: zero é recusado', null, static fn () => comandas_para_numero('0'));
+verificar('número: acima de 65535 é recusado', null, static fn () => comandas_para_numero(65536));
+verificar('número: acima de 65535 em texto é recusado', null, static fn () => comandas_para_numero('70000'));
+verificar('número: decimal é recusado', null, static fn () => comandas_para_numero('7.5'));
+
 // --- Cliente (CA04) ---------------------------------------------------------
 verificar('cliente: nome aceito', null, static fn () => comandas_validar_cliente('Ana Souza'));
 verificar('cliente: vazio é recusado', 'Informe o nome do cliente.', static fn () => comandas_validar_cliente(''));

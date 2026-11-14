@@ -126,6 +126,7 @@ function criarLinhaPedido(pedido) {
 
   const celulaValor = document.createElement('td');
   celulaValor.textContent = formatarValor(pedido.total);
+  if (pedido.status === 'cancelado') celulaValor.className = 'valor-cancelado'; // não entra no total da comanda
 
   const celulaAcoes = document.createElement('td');
   if (comandaAberta && STATUS_ALTERAVEIS.includes(pedido.status)) {
