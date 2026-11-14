@@ -3,6 +3,8 @@
 body {
   min-height: 100vh;
   padding: 9rem 0 2rem;
+  /* O body global centraliza na vertical; aqui o conteúdo fica no topo mesmo com a lista vazia. */
+  justify-content: flex-start;
 }
 
 .pagamentos-pagina {
