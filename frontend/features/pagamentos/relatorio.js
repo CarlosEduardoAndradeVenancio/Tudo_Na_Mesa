@@ -1,6 +1,7 @@
 // Relatório de pagamentos de um período (de/até, até 31 dias, ou um mês): faturamento, ticket médio,
-// comandas quitadas e divisão por forma de pagamento. GET /pagamentos?de=&ate= devolve a lista,
-// o total e o resumo por forma (somados no SQL). Começa em hoje e não aceita dia futuro.
+// comandas quitadas e divisão por forma de pagamento (CA15), com filtro por forma.
+// GET /pagamentos?de=&ate=&forma= devolve a lista, o total e o resumo por forma (somados no SQL).
+// Começa em hoje e não aceita dia futuro.
 import { api } from '/assets/js/api.js';
 import { abrirTela } from '/assets/js/layout.js';
 import { iniciarFiltroPeriodo } from '/assets/js/filtro-periodo.js';
@@ -12,6 +13,8 @@ document.getElementById('btn-imprimir').addEventListener('click', () => window.p
 
 const tabela = document.getElementById('tabela-distribuicao-pagamento');
 const msgErro = document.getElementById('msg-erro-periodo');
+const filtroForma = document.getElementById('filtro-forma');
+let periodo = null; // { de, ate } do último período válido
 
 function celula(texto, negrito = false) {
   const td = document.createElement('td');
@@ -44,7 +47,7 @@ function mostrarRelatorio({ total, resumo, pagamentos }) {
   document.getElementById('kpi-comandas').textContent = String(totalComandas);
 
   if (totalComandas === 0) {
-    tabela.replaceChildren(linhaVazia('Nenhum dado disponível para o relatório.'));
+    tabela.replaceChildren(linhaVazia('Nenhum registro encontrado para o período selecionado.')); // CA15
     return;
   }
 
@@ -62,9 +65,11 @@ function mostrarRelatorio({ total, resumo, pagamentos }) {
 }
 
 async function carregar(de, ate) {
+  periodo = { de, ate };
   msgErro.hidden = true;
+  const forma = filtroForma.value ? `&forma=${encodeURIComponent(filtroForma.value)}` : '';
   try {
-    mostrarRelatorio(await api(`/pagamentos?de=${encodeURIComponent(de)}&ate=${encodeURIComponent(ate)}`));
+    mostrarRelatorio(await api(`/pagamentos?de=${encodeURIComponent(de)}&ate=${encodeURIComponent(ate)}${forma}`));
   } catch (e) {
     msgErro.textContent = e.message; // ex.: "Consulte no máximo 31 dias por vez."
     msgErro.hidden = false;
@@ -73,5 +78,7 @@ async function carregar(de, ate) {
 
 // Sem período, o backend responde com o dia de hoje (fuso America/Sao_Paulo).
 const hoje = await api('/pagamentos');
+periodo = { de: hoje.de, ate: hoje.ate };
 mostrarRelatorio(hoje);
 iniciarFiltroPeriodo(hoje.de, carregar);
+filtroForma.addEventListener('change', () => carregar(periodo.de, periodo.ate));

@@ -13,7 +13,10 @@
   <main class="conteudo-detalhes">
     <div class="acoes-detalhes">
       <button type="button" class="btn-novo" id="btn-novo-pedido" hidden>+ Adicionar pedido</button>
+      <button type="button" class="btn-relatorio" id="btn-editar-comanda" hidden>Editar comanda</button>
+      <button type="button" class="btn-relatorio btn-perigo" id="btn-cancelar-comanda" hidden>Cancelar comanda</button>
     </div>
+    <p class="aviso-comanda" id="aviso-comanda" hidden></p>
 
     <div class="tabela-container">
       <table class="tabela-pedidos">
@@ -29,6 +32,37 @@
       </table>
     </div>
   </main>
+
+  <!-- MODAL: EDITAR COMANDA (RF04/CA04; trocar a mesa é a transferência) -->
+  <div id="modal-editar-comanda" class="modal-overlay">
+    <form id="form-editar-comanda" method="post">
+      <div class="modal-conteudo">
+        <h2>Editar Comanda</h2>
+
+        <div class="campo-grupo">
+          <label for="editar-numero-comanda">Número da Comanda:</label>
+          <input type="number" id="editar-numero-comanda" min="1" max="65535" step="1" required>
+        </div>
+
+        <div class="campo-grupo" id="grupo-editar-mesa">
+          <label for="editar-mesa-comanda">Mesa:</label>
+          <input type="number" id="editar-mesa-comanda" min="1" step="1">
+        </div>
+
+        <div class="campo-grupo">
+          <label for="editar-cliente-comanda">Nome do Cliente:</label>
+          <input type="text" id="editar-cliente-comanda" maxlength="100" required>
+        </div>
+
+        <p id="msg-erro-comanda" class="msg-erro" hidden></p>
+
+        <div class="modal-botoes">
+          <button type="button" class="btn-cancelar" id="btn-fechar-editar-comanda">Cancelar</button>
+          <button type="submit" class="btn-salvar" id="btn-salvar-comanda">Salvar</button>
+        </div>
+      </div>
+    </form>
+  </div>
 
   <!-- MODAL: ADICIONAR / EDITAR PEDIDO -->
   <div id="modal-novo-pedido" class="modal-overlay">

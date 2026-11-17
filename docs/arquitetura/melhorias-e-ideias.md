@@ -890,7 +890,7 @@ O Mermaid é renderizado pelo próprio GitHub dentro dos `.md`, sem ferramenta e
 
 **Esforço** P · **Impacto** ⭐⭐ · **Quando** sprint 1
 
-A seção 8.3 da [especificação](especificacao.md#83-inconsistências-na-documentação-para-corrigir) lista as divergências encontradas no PDF (numeração dos CAs, priorização com HUs inexistentes, 4 × 5 sprints, CA08 × RN02, estoque). Corrigi-las antes da próxima entrega evita perguntas na avaliação. Registrar também na seção 5.10 as alterações V2 do modelo.
+A seção 8.3 da [especificação](especificacao.md#83-inconsistências-na-documentação) lista as divergências encontradas no PDF (numeração dos CAs, priorização com HUs inexistentes, 4 × 5 sprints, CA08 × RN02, estoque). Corrigi-las antes da próxima entrega evita perguntas na avaliação. Registrar também na seção 5.10 as alterações V2 do modelo.
 
 ---
 

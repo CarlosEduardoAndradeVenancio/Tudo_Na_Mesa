@@ -506,7 +506,7 @@ O schema completo fica em `database/init/001-schema.sql`, comentado. O diagrama 
 | `item_adicionais_permitidos` | Quais adicionais combinam com cada produto |
 | `mesas` | Mesas físicas (número, capacidade, ativa) |
 | `reservas` · `reserva_mesas` | Reservas, cada uma com uma ou mais mesas |
-| `comandas` | O consumo de um cliente (`mesa` ou `retirada`/balcão), de aberta a encerrada (não há cancelamento) |
+| `comandas` | O consumo de um cliente (`mesa` ou `retirada`/balcão), de aberta a encerrada (paga) ou cancelada (sem consumo, com motivo) |
 | `pedidos` · `pedido_itens` · `pedido_item_adicionais` | O que foi pedido, com o preço **copiado** (o nome vem do cardápio) |
 | `pedido_historico` | Edições e cancelamentos com motivo; a tela mostra a última mudança e a cozinha sinaliza pedidos editados |
 | `pagamentos` | O recebimento que encerra a comanda, com funcionário e função que recebeu |
@@ -549,7 +549,7 @@ Faça contas de dinheiro **no SQL** (`DECIMAL` é exato). No PHP, `0.1 + 0.2` d�
 
 **3. O pedido guarda o preço (RN03).** Ao anotar um pedido, `preco_unitario` é **copiado** do cardápio (no item e em cada adicional). Se o preço mudar amanhã, o pedido de hoje continua com o valor certo. O **nome** não é copiado: vem de `itens_cardapio` por `JOIN`, então renomear um item muda o nome nos pedidos antigos.
 
-**4. O banco também defende as regras.** Além do PHP, `CHECK`s impedem dados impossíveis, como comanda de retirada com mesa, comanda encerrada sem quem encerrou, pagamento de valor zero ou edição/cancelamento de pedido sem justificativa. Se um bug no PHP tentar gravar isso, o banco recusa.
+**4. O banco também defende as regras.** Além do PHP, `CHECK`s impedem dados impossíveis, como comanda de retirada com mesa, comanda cancelada sem motivo, pagamento de valor zero ou edição/cancelamento de pedido sem justificativa. Se um bug no PHP tentar gravar isso, o banco recusa.
 
 ### 6.4 Situação da mesa: a view
 

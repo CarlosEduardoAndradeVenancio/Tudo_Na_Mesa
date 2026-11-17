@@ -69,6 +69,7 @@ verificar('centavos: ausente é recusado', null, static fn () => pagamentos_para
 // --- Fechamento -------------------------------------------------------------
 verificar('comanda aberta pode pagar', null, static fn () => pagamentos_validar_comanda_aberta('aberta'));
 verificar('comanda encerrada não paga de novo', 'Esta comanda já foi encerrada.', static fn () => pagamentos_validar_comanda_aberta('encerrada'));
+verificar('comanda cancelada não paga', 'Esta comanda foi cancelada e não pode ser paga.', static fn () => pagamentos_validar_comanda_aberta('cancelada'));
 verificar('total positivo', null, static fn () => pagamentos_validar_total(1));
 verificar('comanda sem consumo', 'A comanda não tem consumo para pagar.', static fn () => pagamentos_validar_total(0));
 verificar('conferência igual', null, static fn () => pagamentos_validar_conferencia(15900, 15900));

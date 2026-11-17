@@ -2,7 +2,10 @@
 // livres / reservas / ocupadas, card com o número (e cliente + horário nas reservas) e modal com o status.
 // Adaptações às regras:
 // - A situação vem do backend (vw_situacao_mesas): ocupada = comanda aberta. Por isso "Mesa ocupada"
-//   abre uma comanda para o cliente, e a mesa só volta a livre quando a conta é paga (ADR 0004).
+//   abre uma comanda para o cliente (com o número físico da comanda), e a mesa só volta a livre
+//   quando a conta é paga ou a comanda é cancelada (ADR 0004).
+// - RN07: de 1 hora antes do início até o fim da reserva, a mesa só recebe as pessoas da reserva.
+//   Ocupar a partir do status "Reserva" já é a reserva chegando; nos outros casos a tela pergunta.
 // - Reservas (HU03): só caixa e administrador registram e consultam (RN05). Na data escolhida, mesa com
 //   reserva aparece em "Reservas"; trocar o status de uma mesa reservada para livre exclui a reserva
 //   (desistência), como o protótipo fazia. O garçom não vê a data e vê as reservas que a view marca agora;
@@ -13,6 +16,7 @@ import { api } from '/assets/js/api.js';
 import { ativarDataBr, ativarHoraBr } from '/assets/js/data-br.js';
 import { confirmar } from '/assets/js/dialogo.js';
 import { abrirTela } from '/assets/js/layout.js';
+import { enviarComReserva } from '/assets/js/mesa-reservada.js';
 import { iniciarPolling } from '/assets/js/polling.js';
 import { mostrarToast } from '/assets/js/toast.js';
 
@@ -152,6 +156,8 @@ const grupoStatus = document.getElementById('grupo-status');
 const selectStatus = document.getElementById('select-status');
 const grupoCliente = document.getElementById('grupo-cliente');
 const campoCliente = document.getElementById('input-cliente');
+const grupoNumeroComanda = document.getElementById('grupo-numero-comanda');
+const campoNumeroComanda = document.getElementById('input-numero-comanda');
 const botaoSalvarEditar = document.getElementById('btn-salvar-editar');
 
 let mesaSendoEditada = null;
@@ -176,6 +182,8 @@ function verificarStatus() {
   grupoCliente.hidden = valor === 'reserva' ? !reservaAberta : !ocupar;
   campoCliente.readOnly = valor === 'reserva';
   campoCliente.value = reservaAberta?.nome_cliente ?? '';
+  grupoNumeroComanda.hidden = !ocupar;
+  campoNumeroComanda.required = ocupar;
 }
 
 function abrirModal(mesa) {
@@ -219,7 +227,12 @@ function acaoDoStatus(mesa) {
     if (podeReservar && filtroData.ultimoValido !== hoje) return { erro: 'Só é possível ocupar a mesa no dia de hoje.' };
     const cliente = campoCliente.value.trim();
     if (!cliente) return { erro: 'Informe o nome do cliente para ocupar a mesa.' };
-    return { acao: 'ocupar', cliente };
+    const numero = Number(campoNumeroComanda.value);
+    if (!Number.isInteger(numero) || numero < 1 || numero > 65535) {
+      return { erro: 'Informe o número da comanda (de 1 a 65535).' };
+    }
+    // Ocupar a partir do status "Reserva" = as pessoas da reserva chegaram (RN07).
+    return { acao: 'ocupar', cliente, numero, daReserva: statusOriginal === 'reserva' };
   }
   if (statusOriginal === 'ocupada') {
     return { erro: 'A mesa fica livre quando a conta das comandas abertas for paga.' };
@@ -271,7 +284,11 @@ formEditar.addEventListener('submit', async (evento) => {
       });
     }
     if (status.acao === 'ocupar') {
-      await api('/comandas', { metodo: 'POST', corpo: { id_mesa: mesa.id_mesa, nome_cliente: status.cliente } });
+      const abrir = (daReserva) => api('/comandas', {
+        metodo: 'POST',
+        corpo: { numero: status.numero, id_mesa: mesa.id_mesa, nome_cliente: status.cliente, da_reserva: daReserva },
+      });
+      await (status.daReserva ? abrir(true) : enviarComReserva(abrir));
     }
     if (status.acao === 'excluir-reserva') {
       await api(`/reservas/${reservaAberta.id_reserva}`, { metodo: 'DELETE' });

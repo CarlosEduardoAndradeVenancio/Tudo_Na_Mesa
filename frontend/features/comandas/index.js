@@ -1,12 +1,14 @@
-// Tela de comandas: comandas abertas em cards (RN01/CA04: mesa e cliente), busca pelo número e
+// Tela de comandas: comandas abertas em cards (RN01/CA04: pelo número da comanda), busca pelo número e
 // abertura de comanda de mesa (HU04) ou de balcão/retirada (HU10, só caixa).
 // Ao escolher "Mesa", o número já vem com a mesa livre de menor número e a lista das livres aparece
 // embaixo; dá para trocar por outra (mesa ocupada também aceita outra comanda, uma por pessoa).
-// O número físico é informado ao abrir e pode ser reutilizado após o pagamento. A mesa fica
-// "ocupada" sozinha (vw_situacao_mesas).
+// O número físico é informado ao abrir e pode ser reutilizado após o pagamento ou o cancelamento.
+// A mesa fica "ocupada" sozinha (vw_situacao_mesas). Mesa com reserva em até 1 hora só recebe as
+// pessoas da reserva (RN07): a tela pergunta e reenvia (mesa-reservada.js).
 // Clicar numa comanda abre o detalhe em /features/pedidos/?comanda=<número>.
 import { api } from '/assets/js/api.js';
 import { abrirTela } from '/assets/js/layout.js';
+import { enviarComReserva } from '/assets/js/mesa-reservada.js';
 import { iniciarPolling } from '/assets/js/polling.js';
 
 const usuario = await abrirTela('comandas');
@@ -65,7 +67,7 @@ function criarCartao(comanda) {
   return cartao;
 }
 
-/** A ordem (mesa, depois cliente; balcão no fim) vem do backend. */
+/** A ordem (número da comanda, do menor para o maior — RN01) vem do backend. */
 function mostrarComandas() {
   listaComandas.replaceChildren();
 
@@ -115,7 +117,7 @@ function atualizarCampoMesa() {
 
 /**
  * Preenche a mesa livre de menor número (como o "+ Nova Mesa" sugere o próximo número) e lista as
- * livres. Reservada (reserva acontecendo agora), ocupada e inativa ficam de fora. Se o usuário já
+ * livres. Reservada (a partir de 1 hora antes da reserva, RN07), ocupada e inativa ficam de fora. Se o usuário já
  * digitou algo enquanto a lista carregava, só a dica é atualizada.
  */
 async function sugerirMesaLivre() {
@@ -175,7 +177,10 @@ formNova.addEventListener('submit', async (evento) => {
         mensagemNova.textContent = `A mesa ${numeroMesa} não existe ou está inativa.`;
         return;
       }
-      await api('/comandas', { metodo: 'POST', corpo: { numero: numeroComanda, id_mesa: idMesa, nome_cliente: cliente } });
+      await enviarComReserva((daReserva) => api('/comandas', {
+        metodo: 'POST',
+        corpo: { numero: numeroComanda, id_mesa: idMesa, nome_cliente: cliente, da_reserva: daReserva },
+      }));
     } else {
       await api('/comandas/retirada', { metodo: 'POST', corpo: { numero: numeroComanda, nome_cliente: cliente } });
     }

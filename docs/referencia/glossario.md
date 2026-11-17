@@ -5,7 +5,7 @@ Linguagem do sistema interno de gestão da pizzaria Pizzaland. Estas definiçõe
 ## Atendimento
 
 **Comanda**:
-Registro do consumo de uma pessoa, aberto com o nome do cliente antes de qualquer pedido e encerrado quando é paga; não há cancelamento de comanda. Pode ser de mesa ou de balcão (no banco, `tipo = 'retirada'`).
+Registro do consumo de uma pessoa, aberto com o nome do cliente antes de qualquer pedido e encerrado quando é paga. Só é **cancelada** (com motivo) quando não tem pedido válido: aberta por engano ou cliente que saiu sem consumir. Enquanto aberta, pode ser **editada** (número, cliente e mesa); trocar a mesa é a **transferência**. Pode ser de mesa ou de balcão (no banco, `tipo = 'retirada'`).
 _Evitar_: Conta, ficha, mesa
 
 **Comanda de balcão**:

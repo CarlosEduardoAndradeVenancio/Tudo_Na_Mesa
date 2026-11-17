@@ -64,6 +64,9 @@ function pagamentos_para_centavos(mixed $valor): ?int
 /** Só comanda aberta é paga (409 no handler). */
 function pagamentos_validar_comanda_aberta(string $statusComanda): ?string
 {
+    if ($statusComanda === 'cancelada') {
+        return 'Esta comanda foi cancelada e não pode ser paga.';
+    }
     if ($statusComanda !== 'aberta') {
         return 'Esta comanda já foi encerrada.';
     }

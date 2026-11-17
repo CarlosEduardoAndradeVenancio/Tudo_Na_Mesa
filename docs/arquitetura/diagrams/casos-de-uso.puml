@@ -1,0 +1,75 @@
+@startuml casos-de-uso
+' TudoNaMesa — diagrama de casos de uso (seção 5.1 da Documentação do desenvolvimento).
+' Renderize em https://www.plantuml.com/plantuml ou com a extensão PlantUML do VS Code.
+left to right direction
+skinparam usecase { BackgroundColor #FFE8D6
+  BorderColor #E8590C }
+skinparam actorStyle default
+
+actor "Funcionário" as funcionario
+actor "Garçom" as garcom
+actor "Caixa" as caixa
+actor "Cozinha" as cozinha
+actor "Administrador" as admin
+
+garcom --|> funcionario
+caixa --|> funcionario
+cozinha --|> funcionario
+admin --|> funcionario
+
+rectangle "Sistema TudoNaMesa" {
+  usecase "UC01 Realizar login" as uc01
+  usecase "UC18 Consultar cardápio" as uc18
+  usecase "UC15 Monitorar mesas" as uc15
+  usecase "UC02 Abrir comanda de mesa" as uc02
+  usecase "UC10 Editar ou transferir comanda" as uc10
+  usecase "UC11 Cancelar comanda" as uc11
+  usecase "UC03 Registrar pedido" as uc03
+  usecase "UC12 Editar ou cancelar pedido" as uc12
+  usecase "UC13 Abrir comanda de retirada" as uc13
+  usecase "UC04 Gerenciar reservas" as uc04
+  usecase "UC05 Registrar pagamento e encerrar comanda" as uc05
+  usecase "UC16 Consultar histórico de pagamentos" as uc16
+  usecase "UC17 Gerar relatórios" as uc17
+  usecase "UC06 Acompanhar fila e atualizar status" as uc06
+  usecase "Confirmar pessoas da reserva (RN07)" as rn07
+  usecase "UC07 Gerenciar cardápio" as uc07
+  usecase "UC09 Gerenciar funcionários" as uc09
+  usecase "UC08 Redefinir senha" as uc08
+  usecase "UC14 Cadastrar e inativar mesas" as uc14
+}
+
+funcionario -- uc01
+funcionario -- uc18
+garcom -- uc15
+garcom -- uc02
+garcom -- uc10
+garcom -- uc11
+garcom -- uc03
+garcom -- uc12
+caixa -- uc15
+caixa -- uc02
+caixa -- uc10
+caixa -- uc11
+caixa -- uc03
+caixa -- uc12
+caixa -- uc13
+caixa -- uc04
+caixa -- uc05
+caixa -- uc16
+caixa -- uc17
+cozinha -- uc06
+admin -- uc07
+admin -- uc09
+admin -- uc14
+
+rn07 .> uc02 : <<extend>>
+rn07 .> uc10 : <<extend>>
+uc09 .> uc08 : <<include>>
+uc03 .> uc18 : <<include>>
+
+note bottom of admin
+  O Administrador tem todas as funções:
+  herda os casos de uso de Garçom, Caixa e Cozinha (RN02).
+end note
+@enduml

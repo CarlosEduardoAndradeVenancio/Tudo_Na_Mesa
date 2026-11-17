@@ -122,13 +122,16 @@ CREATE TABLE comandas (
     tipo                 ENUM('mesa', 'retirada') NOT NULL DEFAULT 'mesa',  -- retirada = online ou balcão, sem mesa (RF08)
     id_mesa              INT UNSIGNED NULL,                        -- vazio na comanda de retirada
     nome_cliente         VARCHAR(100) NOT NULL,
-    status               ENUM('aberta', 'encerrada') NOT NULL DEFAULT 'aberta',
+    -- encerrada = paga (pagamentos); cancelada = aberta por engano ou sem consumo (nada é apagado)
+    status               ENUM('aberta', 'encerrada', 'cancelada') NOT NULL DEFAULT 'aberta',
     aberta_em            DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     id_func_abertura     INT UNSIGNED NOT NULL,
-    encerrada_em         DATETIME     NULL,                        -- ao encerrar
+    encerrada_em         DATETIME     NULL,                        -- ao pagar ou cancelar
+    id_func_cancelamento INT UNSIGNED NULL,                        -- só na cancelada
+    motivo_cancelamento  VARCHAR(255) NULL,                        -- só na cancelada
     numero_aberta SMALLINT UNSIGNED AS (
         CASE WHEN status = 'aberta' THEN numero ELSE NULL END
-    ) PERSISTENT, -- NULL ao encerrar: libera o número para reutilização
+    ) PERSISTENT, -- NULL ao encerrar ou cancelar: libera o número para reutilização
     CONSTRAINT ck_comandas_tipo_mesa CHECK (
         (tipo = 'mesa' AND id_mesa IS NOT NULL) OR (tipo = 'retirada' AND id_mesa IS NULL)
     ),
@@ -136,17 +139,25 @@ CREATE TABLE comandas (
         (status = 'aberta' AND encerrada_em IS NULL)
         OR (status <> 'aberta' AND encerrada_em IS NOT NULL)
     ),
+    CONSTRAINT ck_comandas_cancelamento CHECK (
+        (status = 'cancelada' AND id_func_cancelamento IS NOT NULL AND motivo_cancelamento <> '')
+        OR (status <> 'cancelada' AND id_func_cancelamento IS NULL AND motivo_cancelamento IS NULL)
+    ),
     CONSTRAINT fk_comandas_mesa
         FOREIGN KEY (id_mesa) REFERENCES mesas (id_mesa),
     CONSTRAINT fk_comandas_func_abertura
         FOREIGN KEY (id_func_abertura) REFERENCES funcionarios (id_funcionario),
+    CONSTRAINT fk_comandas_func_cancelamento
+        FOREIGN KEY (id_func_cancelamento) REFERENCES funcionarios (id_funcionario),
     CONSTRAINT uq_comandas_numero_aberta UNIQUE (numero_aberta),
     INDEX idx_comandas_status_mesa (status, id_mesa)  -- comandas abertas de cada mesa
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------
 -- Situação das mesas (calculada no momento da consulta — ADR 0004)
--- Prioridade: inativa > ocupada (comanda aberta) > reservada (reserva cobrindo agora) > livre.
+-- Prioridade: inativa > ocupada (comanda aberta) > reservada > livre.
+-- "Reservada" começa 1 hora antes do início da reserva (margem da RN07): a partir daí a mesa só
+-- recebe as pessoas da reserva (regra em comandas/rules.php).
 -- ---------------------------------------------------------------
 CREATE VIEW vw_situacao_mesas AS
 SELECT
@@ -166,7 +177,7 @@ SELECT
             FROM reserva_mesas rm
             JOIN reservas r ON r.id_reserva = rm.id_reserva
             WHERE rm.id_mesa = m.id_mesa
-              AND NOW() >= r.inicio_em
+              AND NOW() >= r.inicio_em - INTERVAL 1 HOUR
               AND NOW() < r.fim_em
         ) THEN 'reservada'
         ELSE 'livre'

@@ -124,7 +124,8 @@ td {
   display: none;
 }
 
-.filtro-periodo input {
+.filtro-periodo input,
+.filtro-periodo select {
   padding: 0.55rem 1rem;
   border: none;
   border-radius: 1.5rem;

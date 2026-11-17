@@ -51,7 +51,21 @@
 }
 
 .acoes-detalhes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
   margin-bottom: 2rem;
+}
+
+.btn-perigo {
+  color: var(--cor-erro);
+}
+
+/* Comanda encerrada ou cancelada: aviso no lugar dos botões */
+.aviso-comanda {
+  margin: -1rem 0 2rem;
+  color: var(--cor-rotulo);
+  overflow-wrap: anywhere;
 }
 
 .tabela-container {

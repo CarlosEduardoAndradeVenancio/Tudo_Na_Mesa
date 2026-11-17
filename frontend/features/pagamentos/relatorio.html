@@ -26,6 +26,15 @@
         <span>a</span>
         <label class="visualmente-oculto" for="periodo-ate">Data final</label>
         <input type="date" id="periodo-ate">
+        <!-- CA15: filtro por forma de pagamento -->
+        <label class="filtro-periodo-titulo" for="filtro-forma">Forma:</label>
+        <select id="filtro-forma">
+          <option value="">Todas</option>
+          <option value="pix">Pix</option>
+          <option value="cartao_credito">Cartão de crédito</option>
+          <option value="cartao_debito">Cartão de débito</option>
+          <option value="dinheiro">Dinheiro</option>
+        </select>
       </div>
       <button type="button" class="btn-imprimir" id="btn-imprimir">Imprimir / Salvar PDF</button>
     </div>

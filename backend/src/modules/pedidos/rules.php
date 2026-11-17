@@ -239,6 +239,9 @@ function pedidos_validar_itens(array $itens, array $cardapio, array $permitidos)
 /** Só comanda aberta recebe pedidos. */
 function pedidos_validar_comanda_aberta(string $statusComanda): ?string
 {
+    if ($statusComanda === 'cancelada') {
+        return 'Esta comanda foi cancelada e não recebe novos pedidos.';
+    }
     if ($statusComanda !== 'aberta') {
         return 'Esta comanda já foi encerrada e não recebe novos pedidos.';
     }
@@ -272,9 +275,12 @@ function pedidos_validar_alteravel(string $statusPedido): ?string
     return "O pedido já está {$rotulo} e não pode mais ser alterado (RN06).";
 }
 
-/** Pedido de comanda encerrada não muda. */
+/** Pedido de comanda encerrada ou cancelada não muda. */
 function pedidos_validar_comanda_alteravel(string $statusComanda): ?string
 {
+    if ($statusComanda === 'cancelada') {
+        return 'Esta comanda foi cancelada; os pedidos dela não podem mais ser alterados.';
+    }
     if ($statusComanda !== 'aberta') {
         return 'Esta comanda já foi encerrada; os pedidos dela não podem mais ser alterados.';
     }

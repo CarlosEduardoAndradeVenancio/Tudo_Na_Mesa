@@ -180,6 +180,7 @@ verificar('fração: adicional que um dos sabores não aceita',
 
 // --- Comanda ----------------------------------------------------------------
 verificar('comanda: aberta recebe pedido', null, static fn () => pedidos_validar_comanda_aberta('aberta'));
+verificar('comanda: cancelada não recebe', 'Esta comanda foi cancelada e não recebe novos pedidos.', static fn () => pedidos_validar_comanda_aberta('cancelada'));
 verificar('comanda: encerrada não recebe', 'Esta comanda já foi encerrada e não recebe novos pedidos.',
     static fn () => pedidos_validar_comanda_aberta('encerrada'));
 
@@ -207,6 +208,7 @@ verificar(
 );
 verificar('RN06: cancelado não pode', 'Este pedido já foi cancelado.', static fn () => pedidos_validar_alteravel('cancelado'));
 verificar('comanda aberta: pode alterar', null, static fn () => pedidos_validar_comanda_alteravel('aberta'));
+verificar('comanda cancelada: não altera', 'Esta comanda foi cancelada; os pedidos dela não podem mais ser alterados.', static fn () => pedidos_validar_comanda_alteravel('cancelada'));
 verificar(
     'comanda encerrada: não pode alterar',
     'Esta comanda já foi encerrada; os pedidos dela não podem mais ser alterados.',

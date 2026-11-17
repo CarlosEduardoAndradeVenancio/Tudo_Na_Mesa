@@ -2,7 +2,7 @@
 
 Versão 1.0 · Base para o início do desenvolvimento.
 
-Este documento complementa a **Documentação do Desenvolvimento** (requisitos RF/RN/RNF, histórias HU01–HU14 e critérios de aceitação), que continua valendo. Onde ele muda algo do que foi entregue, a mudança está na seção 6 (para registrar na seção 5.10 da documentação) ou na seção 7 (decisões para o grupo confirmar).
+Este documento complementa a **Documentação do Desenvolvimento** (`DOCUMENTAÇÃO DO DESENVOLVIMENTO.docx`: requisitos RF/RN/RNF, histórias HU01–HU16 e critérios de aceitação), que continua valendo. Onde ele muda algo do que foi entregue, a mudança está na seção 6 (para registrar na seção 5.10 da documentação) ou na seção 7 (decisões para o grupo confirmar).
 
 > Os critérios citados (CAxx) seguem a numeração da **seção 4.5** da documentação. A seção 6.2 usa outra numeração (ver 8.3).
 
@@ -20,11 +20,11 @@ Um funcionário pode ter várias funções; as permissões são a **soma** delas
 | Cadastrar e inativar mesas | | | | ✔ |
 | Ver situação das mesas | ✔ | ✔ | | ✔ |
 | Registrar e consultar reservas | | ✔ | | ✔ |
-| Abrir e transferir comanda de mesa | ✔ | ✔ | | ✔ |
+| Abrir, editar (inclusive transferir de mesa) e cancelar comanda | ✔ | ✔ | | ✔ |
 | Comanda de balcão (online/retirada) | | ✔ | | ✔ |
 | Anotar, editar e cancelar pedido | ✔ | ✔ | | ✔ |
 | Fila da cozinha e mudar status do pedido | | | ✔ | ✔ |
-| Pagamento e histórico financeiro | | ✔ | | ✔ |
+| Pagamento, histórico financeiro e relatórios (HU14, HU15) | | ✔ | | ✔ |
 
 Qualquer **administrador** cadastra funcionários escolhendo a senha deles, edita os dados (inclusive CPF e senha) e inativa ou reativa o acesso. Ninguém inativa o próprio cadastro (conferido no handler de `funcionarios`).
 
@@ -65,14 +65,14 @@ Marcados ✔ já estão implementados na base; o resto é o roteiro dos módulos
 | mesas | `GET /mesas` ✔ (com situação) | garçom, caixa | RF10 |
 | mesas | `POST /mesas` ✔ · `PUT /mesas/{id}` ✔ (número, capacidade e `ativa`) | adm | HU13 |
 | reservas | `GET /reservas?data=` ✔ (reservas que tocam o dia) · `POST /reservas` ✔ (`{id_mesa, nome_cliente, inicio_em, fim_em, quantidade_pessoas}`; 409 em sobreposição, RN05) · `DELETE /reservas/{id}` ✔ (desistência: a reserva é excluída) | caixa | HU03 ✔ |
-| comandas | `GET /comandas?status=` ✔ (`aberta` por padrão, ordem RN01; inclui número físico) · `GET /comandas/{id}` ✔ · `POST /comandas` ✔ (`{numero, id_mesa, nome_cliente}`) | garçom, caixa | HU04 |
+| comandas | `GET /comandas?status=` ✔ (`aberta` por padrão, ordem RN01; inclui número físico) · `GET /comandas/{id}` ✔ · `POST /comandas` ✔ (`{numero, id_mesa, nome_cliente, da_reserva?}`; 409 `mesa_reservada` pela RN07) | garçom, caixa | HU04 |
 | comandas | `POST /comandas/retirada` ✔ (`{numero, nome_cliente}`; rota própria para o roteador garantir o perfil) | caixa | HU10 |
-| comandas | `POST /comandas/{id}/transferir` | garçom, caixa | HU14 |
+| comandas | `PUT /comandas/{id}` ✔ (`{numero, nome_cliente, id_mesa, da_reserva?}`; trocar `id_mesa` é a **transferência**) · `POST /comandas/{id}/cancelar` ✔ (`{motivo}`; só sem pedido válido) | garçom, caixa | HU04 (RF04/CA04) |
 | pedidos | `GET /comandas/{id}/pedidos` ✔ (pedidos, linhas, adicionais e totais) · `POST /comandas/{id}/pedidos` ✔ | garçom, caixa | HU05 |
 | pedidos | `PUT /pedidos/{id}` ✔ (`{motivo, itens: [{id_pedido_item, quantidade \| cancelado}]}`) · `POST /pedidos/{id}/cancelar` ✔ (`{motivo}`) | garçom, caixa | HU07 |
-| pedidos | `GET /pedidos/mais-pedidos?de=&ate=` ✔ (itens mais pedidos no período de até 31 dias: quantidade, com ½ como fração, e valor vendido; relatório geral) | caixa | — |
+| pedidos | `GET /pedidos/mais-pedidos?de=&ate=` ✔ (itens mais pedidos no período de até 31 dias: quantidade, com ½ como fração, e valor vendido; relatório de pedidos) | caixa | HU14 |
 | cozinha | `GET /cozinha/fila` ✔ (pendentes, em preparo e prontos + entregues do dia, por ordem de chegada) · `PUT /cozinha/pedidos/{id}/status` ✔ (`{"status": "<próximo>"}`) | cozinha | HU06 |
-| pagamentos | `POST /comandas/{id}/pagamento` ✔ (`{forma_pagamento, valor_total}`; caixa) · `GET /comandas/{id}/pagamento` ✔ (garçom, caixa) · `GET /pagamentos?de=&ate=&forma=` ✔ (período de até 31 dias, padrão hoje; inclui número da comanda, quem abriu e quem recebeu com função; caixa) | caixa | HU08 ✔, HU11 (parcial) |
+| pagamentos | `POST /comandas/{id}/pagamento` ✔ (`{forma_pagamento, valor_total}`; caixa) · `GET /comandas/{id}/pagamento` ✔ (garçom, caixa) · `GET /pagamentos?de=&ate=&forma=` ✔ (período de até 31 dias, padrão hoje; inclui número da comanda, quem abriu e quem recebeu com função; caixa) | caixa | HU08 ✔, HU11 ✔, HU15 ✔ |
 
 ## 3. Regras de negócio na base de dados e no PHP
 
@@ -96,20 +96,22 @@ erDiagram
 
 | Regra | Como é garantida |
 | --- | --- |
-| **Situação da mesa** (RF10) | Calculada pela view `vw_situacao_mesas`: *inativa* > *ocupada* (comanda aberta) > *reservada* (reserva cobrindo o instante atual) > *livre*. Comanda de retirada não ocupa mesa (RF08). |
-| **RN01 / CA04 — ordem das comandas** | `ORDER BY numero da mesa, nome_cliente` na listagem de comandas abertas; comandas de balcão no fim. |
+| **Situação da mesa** (RF10) | Calculada pela view `vw_situacao_mesas`: *inativa* > *ocupada* (comanda aberta) > *reservada* (de 1 hora antes do início até o fim da reserva, RN07) > *livre*. Comanda de retirada não ocupa mesa (RF08). |
+| **RN01 / CA04 — ordem das comandas** | `ORDER BY numero` (número da comanda, do menor para o maior) na listagem: a comanda 1 vem antes da 5, mesmo que tenha sido aberta depois. |
 | **RN02 — várias funções** | Linhas em `funcionario_funcoes`; um login só, permissões somadas. |
 | **RN03 — preço histórico** | `pedido_itens`, `pedido_item_sabores` e `pedido_item_adicionais` copiam o **preço** do cardápio no momento do pedido. Item em ½: o preço da linha é a soma de preço ÷ nº de sabores de cada sabor, arredondada no centavo (`pedidos_preco_fracionado`). O nome vem de `itens_cardapio` por `JOIN`: renomear um item muda o nome nos pedidos antigos. |
 | **RN04 — várias comandas por mesa** | Nada impede duas comandas abertas na mesma mesa; comanda de mesa exige mesa **ativa** e nome do cliente (`CHECK` + `comandas/rules.php`). |
-| **Número reutilizável da comanda** | `comandas.numero` é informado na abertura e pode se repetir no histórico; `uq_comandas_numero_aberta` impede repetição enquanto houver uma comanda aberta. O pagamento encerra a comanda na mesma transação e libera o número. `id_comanda` continua sendo a chave interna. |
+| **Número reutilizável da comanda** | `comandas.numero` é informado na abertura e pode se repetir no histórico; `uq_comandas_numero_aberta` impede repetição enquanto houver uma comanda aberta. O pagamento (ou o cancelamento) encerra a comanda na mesma transação e libera o número. `id_comanda` continua sendo a chave interna. |
+| **RN07 — margem antes da reserva** | De 1 hora antes do início até o fim de uma reserva, a mesa só recebe comanda das **pessoas da reserva**. Abrir comanda (ou transferir para a mesa) nesse intervalo responde 409 com `codigo: "mesa_reservada"`; a tela pergunta se são as pessoas da reserva e reenvia com `da_reserva: true` (`assets/js/mesa-reservada.js`). Regra em `comandas_reserva_bloqueia()`, checada com a mesa travada (`FOR UPDATE`). Ex.: reserva às 17:00 → a partir das 16:00 ninguém de fora senta na mesa. |
 | **RN05 — reserva sem sobreposição** | Para cada mesa da reserva, conflita se `inicio_novo < fim_existente AND fim_novo > inicio_existente` entre as reservas existentes (não há `status`: a desistência exclui a reserva). Checar com `SELECT ... FOR UPDATE` nas mesas **dentro** de `transacao()`, junto com o `INSERT` (senão dois caixas ao mesmo tempo passam). |
 | **RN06 — pedido imutável** | Pedido `pronto`, `entregue` ou `cancelado` não aceita edição nem cancelamento (`pedidos/rules.php`, resposta 422). |
 | **Adicionais** (RF02, CA05) | Só os vinculados ao produto em `item_adicionais_permitidos`; valem por unidade: total do item = `quantidade × (preco_unitario + Σ adicionais)`. |
 | **Histórico do pedido** (CA05) | Toda edição/cancelamento grava `pedido_historico` com funcionário e **motivo obrigatório** (`CHECK`). A tela de pedidos mostra a última edição/cancelamento e a cozinha sinaliza pedidos editados. Mudanças de status não geram histórico; `atualizado_em` registra o instante mais recente. O pedido não guarda quem o anotou. |
 | **Funcionários no pagamento** | `comandas.id_func_abertura` identifica quem abriu a comanda; `pagamentos.id_funcionario` identifica quem recebeu o pagamento (RF07). |
 | **Totais** | Total do pedido = soma dos itens não cancelados; total da comanda = soma dos pedidos não cancelados. Calculados no SQL, nunca gravados. |
-| **Pagamento** (RF07, CA07) | Um pagamento integral por comanda (`UNIQUE`). Gravar o pagamento e mudar a comanda para `encerrada` acontece na **mesma transação**. Valor > 0 (`CHECK`): comanda sem consumo não pode ser paga e, como não há cancelamento de comanda, fica aberta (ver [F9](decisoes-para-revisar.md)). |
-| **Transferência** (RF13, CA13) | Só para mesa ativa; muda `id_mesa` da comanda. A situação das duas mesas se recalcula sozinha (view). |
+| **Pagamento** (RF07, CA07) | Um pagamento integral por comanda (`UNIQUE`). Gravar o pagamento e mudar a comanda para `encerrada` acontece na **mesma transação**. Valor > 0 (`CHECK`): comanda sem consumo não é paga, é **cancelada**. |
+| **Editar e transferir comanda** (RF04, CA04) | `PUT /comandas/{id}` muda número, cliente e mesa da comanda **aberta**. Trocar a mesa é a transferência: a mesa nova passa pelas mesmas conferências da abertura (ativa e RN07), com a mesa travada. A situação das duas mesas se recalcula sozinha (view). |
+| **Cancelar comanda** | Só a comanda **aberta** sem pedido válido (nenhum pedido ou todos cancelados): aberta por engano ou cliente que saiu sem consumir. Motivo obrigatório; grava `status = 'cancelada'`, `id_func_cancelamento`, `motivo_cancelamento` e `encerrada_em` (`ck_comandas_cancelamento`). Nada é apagado; a mesa e o número ficam livres. Comanda com pedido pronto ou entregue precisa ser paga (RN06). |
 | **Inativar em vez de apagar** | Funcionário, item, categoria e mesa têm `ativo`/`ativa`; nada é apagado (UC07 FA01). Exceção: a reserva é excluída na desistência (o `CASCADE` remove `reserva_mesas`). |
 | **Senhas** (RNF03) | Só `password_hash()`, mínimo de 8 caracteres. O administrador escolhe a senha no cadastro e pode trocá-la na edição; não há senha temporária nem troca obrigatória no primeiro acesso. |
 
@@ -121,6 +123,16 @@ pendente ──► em_preparo ──► pronto ──► entregue
     └─────────────┴──► cancelado   (com motivo; RN06 trava depois de "pronto")
 ```
 
+### 3.2 Status da comanda
+
+```text
+aberta ──► encerrada   (pagamento; todos os pedidos entregues ou cancelados)
+   │
+   └─────► cancelada   (com motivo; só sem pedido válido)
+```
+
+Os diagramas completos (casos de uso, classes, atividades, sequência, MER e modelo físico) estão em [Diagramas](diagramas.md).
+
 ## 4. Frontend: telas
 
 Reservas não têm tela própria: a HU03 é feita pela tela `mesas/`, que chama as rotas `/reservas` (módulo `reservas` do backend).
@@ -130,8 +142,10 @@ Reservas não têm tela própria: a HU03 é feita pela tela `mesas/`, que chama 
 | `autenticacao/login.html` ✔ | todos | HU01 |
 | `inicio/` ✔ — menu com as telas permitidas (CA01) | logado | HU01 |
 | `cardapio/` ✔ (leitura; gestão de itens, categorias e adicionais só para o administrador) | logado | HU02 ✔ |
-| `comandas/` ✔ (lista e abertura) · `pedidos/?comanda=<n>` ✔ (detalhe da comanda com pedidos, histórico e total; "Novo pedido", "Editar" e "Cancelar pedido") | garçom, caixa (balcão: só caixa) | HU04 ✔, HU10 ✔, HU05 ✔, HU07 ✔, HU14 |
-| `mesas/` ✔ (situação por data, ocupar a mesa abrindo comanda, cadastro; reservas do dia, "+ Nova Reserva" e desistência — status Reserva → livre — só para o caixa) | garçom, caixa | HU03 ✔, HU13 ✔, RF10 ✔ |
+| `comandas/` ✔ (lista e abertura) · `pedidos/?comanda=<n>` ✔ (detalhe da comanda com pedidos, histórico e total; "Novo pedido", "Editar" e "Cancelar pedido"; "Editar comanda", que também transfere de mesa, e "Cancelar comanda") | garçom, caixa (balcão: só caixa) | HU04 ✔, HU10 ✔, HU05 ✔, HU07 ✔ |
+| `comandas/relatorio.html` ✔ (relatório de pedidos do período: totais, faturamento, ticket médio e itens mais pedidos; imprimir/PDF) | caixa | HU14 ✔ |
+| `pagamentos/relatorio.html` ✔ (relatório de pagamentos do período, filtro por forma, distribuição por forma; imprimir/PDF) | caixa | HU15 ✔ |
+| `mesas/` ✔ (situação por data, ocupar a mesa abrindo comanda, cadastro; reservas do dia, "+ Nova Reserva" e desistência — status Reserva → livre — só para o caixa) | garçom, caixa | HU03 ✔, HU13 ✔, HU16 ✔ |
 | `cozinha/` ✔ (fila com filtros por status, polling de 3 s e botão do próximo passo) | cozinha | HU06 ✔ |
 | `pagamentos/` ✔ (pagamentos do dia e total; o recebimento é o "Fechar conta" do detalhe da comanda) | caixa | HU08 ✔, HU11 |
 | `funcionarios/` ✔ (lista, cadastro e edição em modal) | administrador | HU09 ✔, HU12 ✔ |
@@ -144,7 +158,8 @@ Segue o plano de sprints da documentação; cada etapa entrega algo que já roda
 2. **Sprint 2 — Cardápio e comandas:** HU02 (gestão do cardápio), HU04 (abrir comanda).
 3. **Sprint 3 — Pedidos e cozinha:** HU05, HU06, HU07.
 4. **Sprint 4 — Finalização:** HU08, HU10, HU11.
-5. **Sprint 5 — Mesas:** HU03 (reservas), HU12 (recuperação de senha), HU14 (transferência).
+5. **Sprint 5 — Mesas:** HU03 (reservas), HU12 (recuperação de senha pelo administrador), HU16 (situação das mesas).
+6. **Sprint 6 — Relatórios:** HU14 (relatório de pedidos), HU15 (relatório de pagamentos).
 
 > A cozinha (HU06) tem prioridade "Baixa", mas sem ela o pedido não muda de status; por isso fica na sprint 3 junto com os pedidos.
 
@@ -165,6 +180,8 @@ Segue o plano de sprints da documentação; cada etapa entrega algo que já roda
 | 11 | Nova `pedido_historico` | CA05: toda edição/cancelamento com funcionário e justificativa |
 | 12 | `pedidos`: perde `valor_total`, `data`, `hora`, `id_func_criacao` e `id_func_atualiza`; ganha `criado_em` e `atualizado_em`; `status` com `cancelado` | Total derivado; datas como DATETIME; autoria da criação não é necessária |
 | 13 | `categorias` ganha `aceita_fracao`; nova `pedido_item_sabores` (`id_pedido_item`, `posicao` 1–2, `id_item`, `preco_unitario`) | Pizza/esfirra em ½ (2 sabores): uma linha do pedido com os sabores na ordem; o preço da linha é a soma das frações (RN03) |
+| 14 | `comandas`: `status` ganha `cancelada`; novas `id_func_cancelamento` e `motivo_cancelamento` (obrigatórias só na cancelada, `ck_comandas_cancelamento`) | Comanda aberta por engano ou sem consumo tinha que ficar aberta para sempre (o pagamento exige valor > 0) |
+| 15 | `vw_situacao_mesas`: a mesa fica *reservada* a partir de 1 hora antes do início da reserva | RN07 (margem mínima para ocupar a mesa) |
 
 ## 7. Decisões tomadas nesta base — confirmar com o grupo
 
@@ -179,7 +196,7 @@ Segue o plano de sprints da documentação; cada etapa entrega algo que já roda
 | 5 | **Tela inicial com menu** para todos | Protótipo "Tela Inicial" | Mandar cada função direto para sua tela |
 | 6 | **Caixa também anota pedidos** | HU04 cita garçom ou caixa | Só o garçom (HU05/HU07) |
 | 7 | **Comanda de balcão** é um tipo só (online e retirada); no banco e na API, `tipo = 'retirada'` | RF08, CA09 ("Balcão" ou "Mesa online") | Separar os dois tipos |
-| 8 | **Comanda não é cancelada**: só sai de `aberta` pelo pagamento (`encerrada`). Ver [D2](decisoes-para-revisar.md) | — (não previsto) | Cancelar com motivo (comanda aberta por engano ou sem consumo) |
+| 8 | **Comanda pode ser cancelada** com motivo, só se não tiver pedido válido (aberta por engano ou cliente saiu sem consumir). Com pedido pronto ou entregue, precisa ser paga. Decidido em 2026-11-16 | Glossário: "nada é apagado"; CHECK `valor_total > 0` no pagamento | Não cancelar (a comanda sem consumo ficaria aberta para sempre) |
 | 9 | **Status do pedido** como na seção 3.1, com os nomes do RF06 | RF06, CA06 | Nomes do protótipo da cozinha ("Não iniciado", "Em andamento", "Finalizado") |
 | 10 | **Senha escolhida pelo administrador**, no cadastro e na edição, sem troca obrigatória | HU12 e UC08 citam "administrador" | Senha temporária gerada pelo sistema e trocada pelo funcionário no primeiro acesso |
 | 11 | **Mesa ocupada não pode ser inativada** (409): antes é preciso encerrar ou transferir a comanda | RF12, CA12 (não tratam o caso) | Permitir e deixar a comanda numa mesa inativa |
@@ -188,20 +205,26 @@ Segue o plano de sprints da documentação; cada etapa entrega algo que já roda
 | 14 | **O status do pedido anda um passo por vez** e a requisição informa o status desejado: se não for o próximo do atual, a resposta é 409 (dois cliques ou duas telas não pulam etapa). A cozinha também marca **entregue** | RF06, CA06, seção 3.1 | Um `POST .../avancar` sem corpo; o garçom marcar a entrega pela tela da comanda |
 | 15 | **Editar pedido** = mudar quantidade ou cancelar item (CA05); item novo vai num **pedido novo**. Cancelar todos os itens pela edição é recusado: cancela-se o pedido inteiro. Pedido de comanda encerrada não muda (409) | CA05, RN06 | Permitir incluir itens e trocar adicionais/observação na edição |
 | 16 | **Fechar conta confere o total**: o caixa envia o total que viu; se alguém anotou, editou ou cancelou pedido depois, a resposta é 409 e a tela mostra o valor novo. O valor gravado é sempre o do SQL. Só se paga comanda com **todos os pedidos entregues** (cancelados não contam); senão, 409 ([F3](decisoes-para-revisar.md)) | RF07, CA07 | Confiar no total calculado sem conferência; deixar pagar com pedido não entregue |
+| 17 | **RN07: margem de 1 hora antes da reserva.** A mesa só recebe as pessoas da reserva de 1 h antes do início até o fim. Para não travar as pessoas da reserva (que chegam nesse intervalo), a tela pergunta "Estas pessoas são da reserva?" e reenvia com `da_reserva: true`; na tela de mesas, ocupar a partir do status "Reserva" já conta como as pessoas da reserva | RN07, CA03, decisão do grupo (2026-11-16) | Bloquear só de 1 h antes até o início, e liberar a mesa a partir do horário da reserva |
+| 18 | **Editar a comanda inclui a transferência** (`PUT /comandas/{id}` com outra mesa), em vez de uma rota `/transferir` separada | RF04, CA04 ("a comanda pode ter suas informações alteradas") | Rota própria de transferência |
 
 ## 8. Pontos em aberto
 
 ### 8.1 A decidir
 
-- **HU12 — recuperação de senha:** a documentação aceita "aprovação do administrador" **ou** "código/link por e-mail/telefone" (UC08). A base suporta a primeira (o administrador define uma nova senha na edição do funcionário). Para o código seria preciso guardar e-mail/telefone e ter envio de e-mail.
 - **RN06 — exceção:** como o administrador/caixa autoriza alterar um pedido já pronto? (perfil + motivo no histórico?)
-- **Cozinha cancelando pedido** (UC06 FA01: falta de ingrediente): permitir, com motivo?
 - **Item esgotado** (UC03 FA01): usar `ativo = FALSE` ou criar um `disponivel` separado, para esgotar só naquele dia?
-- **Comprovante de pagamento** (UC05): é só uma tela para imprimir?
+- **Backup e exportação (RNF04):** a ideia é o administrador conseguir gerar um *dump* do banco e exportar os dados (SQL, planilha, JSON). Ainda não implementado.
 - **Pagamento dividido:** fora do MVP (1 pagamento por comanda).
 - **Limite de tentativas de login:** não implementado.
-- **Backup (RNF04):** script de `mariadb-dump` agendado.
 - **CI** (`php -l` e os testes de `backend/testes/` a cada pull request). Os testes das regras puras já existem; faltam testes das queries e dos endpoints.
+
+**Decididos em 2026-11-16** (e corrigidos na documentação):
+
+- **HU12 / UC08 — senha:** só o administrador redefine a senha de um funcionário (na edição do cadastro). Não há "esqueci minha senha" nem envio de código por e-mail ou telefone.
+- **Cozinha cancelando pedido** (antigo UC06 FA01): não existe. Se faltar ingrediente, o pessoal do salão conversa com o cliente e o garçom ou caixa cancela o pedido; o sistema não controla estoque.
+- **Comprovante de pagamento** (antigo UC05): não existe. O pagamento fica no histórico (HU11) e nos relatórios (HU15).
+- **Transferência de comanda:** é a edição da comanda com outra mesa (decisão 18). A comanda também pode ser cancelada (decisão 8).
 
 ### 8.2 Protótipos que divergem das regras
 
@@ -209,13 +232,16 @@ Segue o plano de sprints da documentação; cada etapa entrega algo que já roda
 - A tela "Nova Comanda" pede o **número físico da comanda**. Ele pode ser reutilizado depois do pagamento; `id_comanda` permanece como chave interna.
 - A tela da cozinha usa nomes de status diferentes do RF06 (ver decisão 9).
 
-### 8.3 Inconsistências na documentação para corrigir
+### 8.3 Inconsistências na documentação
 
-- **Escopo:** o README e a *Viabilidade de produto* falavam em controle de estoque; a *Documentação do desenvolvimento* (1.7) coloca **estoque fora do escopo**. O README foi alinhado à documentação.
-- **Equipe:** a documentação lista 4 integrantes (e a RT03 diz 4); o README lista 5.
-- **Critérios de aceitação:** a seção 4.5 (CA01–CA13) e a 6.2 (CA01–CA14) têm numeração e conteúdo diferentes (ex.: a justificativa obrigatória está no CA05 da 4.5, mas não no CA07 da 6.2).
-- **Priorização (6.4):** usa outra numeração de HU e inclui "HU10 – Cadastro de Clientes" e "HU15", que não existem no backlog.
-- **Sprints:** o 7.1 fala em 4 sprints de 2 semanas, mas o 7.2–7.4 descreve 5.
-- **Categorias:** o estudo de caso lista categorias fixas; o RF02 pede categorias gerenciáveis (resolvido com a tabela `categorias`).
-- **CA08:** "mais de uma função em logins distintos" contradiz a RN02 (um funcionário, várias funções). A base usa um login com várias funções.
-- **RF04/CA04** exigem mesa na comanda, mas o RF08 cria comandas sem mesa (balcão): vale a exceção do RF08.
+Na revisão de 2026-11-16 a *Documentação do desenvolvimento* (.docx) foi corrigida com marcação de cor: **laranja** = trecho alterado, **verde** = acrescentado, **vermelho riscado** = removido. Foram alinhados ao sistema:
+
+- regras: RN02 (título), a segunda RN06 virou **RN07**, RNF07 (texto cortado);
+- requisitos e critérios: RF04/CA04 (ordem pelo número da comanda; retirada sem mesa), RF11/CA12 (só o administrador redefine a senha), RF15/CA09 (um login com várias funções), CA06 (a fila mostra também prontos e entregues), CA15 (filtro por forma e mensagem de lista vazia), HU03 (só caixa reserva);
+- casos de uso UC01–UC18 e os diagramas das seções 5.1 e 5.4–5.9 (gerados de [Diagramas](diagramas.md));
+- planejamento: seis sprints (7.1), quadro 9.1 sem a transferência como item separado, matriz de rastreabilidade com a numeração de CAs da 6.2.
+
+Continuam valendo:
+
+- **Critérios de aceitação:** a seção 4.5 e a 6.2 têm numeração diferente (a 6.2 inclui o CA07 de edição de pedidos). O código e este documento citam a **4.5**.
+- **Categorias:** o mini mundo lista categorias fixas; o RF02 pede categorias gerenciáveis (resolvido com a tabela `categorias`).

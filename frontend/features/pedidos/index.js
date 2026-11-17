@@ -4,10 +4,13 @@
 // Os preços são copiados no servidor ao gravar (RN03); aqui é estimativa.
 // HU07: editar (quantidade e cancelar item) e cancelar o pedido, sempre com motivo (CA05);
 // ✏️ e ✕ só aparecem em pedido não iniciado ou em andamento de comanda aberta (RN06; o servidor confere).
+// RF04/CA04: "Editar comanda" troca número, cliente e mesa (trocar a mesa é a transferência; a mesa
+// nova segue a RN07). "Cancelar comanda" só vale sem pedido válido (aberta por engano ou sem consumo).
 // O pagamento é feito na tela de pagamentos.
 import { api } from '/assets/js/api.js';
 import { pedirTexto } from '/assets/js/dialogo.js';
 import { abrirTela } from '/assets/js/layout.js';
+import { enviarComReserva } from '/assets/js/mesa-reservada.js';
 import { iniciarPolling } from '/assets/js/polling.js';
 import { mostrarToast } from '/assets/js/toast.js';
 
@@ -30,8 +33,12 @@ const STATUS_ALTERAVEIS = ['pendente', 'em_preparo']; // RN06
 
 const corpoTabela = document.getElementById('tabela-pedidos-corpo');
 const botaoNovoPedido = document.getElementById('btn-novo-pedido');
+const botaoEditarComanda = document.getElementById('btn-editar-comanda');
+const botaoCancelarComanda = document.getElementById('btn-cancelar-comanda');
+const avisoComanda = document.getElementById('aviso-comanda');
 
 let comandaAberta = false;
+let comandaAtual = null;
 
 // ===== Cabeçalho: "Comanda 004" e "Mesa 2 — Cliente: Ana" =====
 
@@ -45,6 +52,7 @@ titulo.replaceWith(containerTitulo);
 containerTitulo.append(titulo, subtitulo);
 
 function mostrarComanda(comanda) {
+  comandaAtual = comanda;
   titulo.textContent = `Comanda ${String(comanda.numero).padStart(2, '0')}`;
   document.title = `${titulo.textContent} — TudoNaMesa`;
   const atendimento = comanda.tipo === 'mesa' ? `Mesa ${comanda.numero_mesa}` : 'Balcão / Retirada';
@@ -147,6 +155,10 @@ async function carregarPedidos() {
   const dados = await api(`/comandas/${idComanda}/pedidos`);
   comandaAberta = dados.status_comanda === 'aberta';
   botaoNovoPedido.hidden = !comandaAberta;
+  botaoEditarComanda.hidden = !comandaAberta;
+  botaoCancelarComanda.hidden = !comandaAberta;
+  avisoComanda.hidden = comandaAberta;
+  if (!comandaAberta) avisoComanda.textContent = textoComandaFechada(dados.status_comanda);
 
   if (dados.pedidos.length === 0) {
     const tr = document.createElement('tr');
@@ -624,6 +636,109 @@ async function cancelarPedido(pedido) {
   if (motivo !== null) mostrarToast(`Pedido ${doisDigitos(pedido.numero)} cancelado.`, 'sucesso');
   await carregarPedidos().catch(() => {});
 }
+
+// ===== Editar e cancelar a comanda =====
+
+const modalEditarComanda = document.getElementById('modal-editar-comanda');
+const formEditarComanda = document.getElementById('form-editar-comanda');
+const campoNumeroComanda = document.getElementById('editar-numero-comanda');
+const grupoMesaComanda = document.getElementById('grupo-editar-mesa');
+const campoMesaComanda = document.getElementById('editar-mesa-comanda');
+const campoClienteComanda = document.getElementById('editar-cliente-comanda');
+const msgErroComanda = document.getElementById('msg-erro-comanda');
+const botaoSalvarComanda = document.getElementById('btn-salvar-comanda');
+
+/** Aviso no lugar dos botões quando a comanda já foi paga ou cancelada. */
+function textoComandaFechada(status) {
+  if (status !== 'cancelada') return 'Comanda paga e encerrada.';
+  if (!comandaAtual?.motivo_cancelamento) return 'Comanda cancelada.';
+  return `Comanda cancelada por ${comandaAtual.cancelada_por}: ${comandaAtual.motivo_cancelamento}`;
+}
+
+function erroComanda(texto) {
+  msgErroComanda.textContent = texto;
+  msgErroComanda.hidden = !texto;
+}
+
+function abrirModalEditarComanda() {
+  erroComanda('');
+  const ehMesa = comandaAtual.tipo === 'mesa';
+  campoNumeroComanda.value = comandaAtual.numero;
+  campoClienteComanda.value = comandaAtual.nome_cliente;
+  grupoMesaComanda.hidden = !ehMesa;
+  campoMesaComanda.required = ehMesa;
+  campoMesaComanda.value = ehMesa ? comandaAtual.numero_mesa : '';
+  modalEditarComanda.classList.add('aberto');
+}
+
+/** O funcionário digita o NÚMERO da mesa; a API quer o id. Null se não há mesa ativa com esse número. */
+async function idDaMesa(numero) {
+  const { mesas } = await api('/mesas');
+  return mesas.find((mesa) => mesa.numero === numero && mesa.situacao !== 'inativa')?.id_mesa ?? null;
+}
+
+formEditarComanda.addEventListener('submit', async (evento) => {
+  evento.preventDefault();
+  erroComanda('');
+  const numero = Number(campoNumeroComanda.value);
+  const cliente = campoClienteComanda.value.trim();
+  if (!Number.isInteger(numero) || numero < 1 || numero > 65535 || !cliente) {
+    erroComanda('Preencha os campos obrigatórios com valores válidos.');
+    return;
+  }
+
+  botaoSalvarComanda.disabled = true;
+  try {
+    let idMesa = null;
+    if (comandaAtual.tipo === 'mesa') {
+      const numeroMesa = Number(campoMesaComanda.value);
+      idMesa = numeroMesa === comandaAtual.numero_mesa ? comandaAtual.id_mesa : await idDaMesa(numeroMesa);
+      if (idMesa === null) {
+        erroComanda(`A mesa ${campoMesaComanda.value} não existe ou está inativa.`);
+        return;
+      }
+    }
+    // Trocar de mesa passa pela RN07 (mesa reservada em até 1 hora): a tela pergunta e reenvia.
+    const comanda = await enviarComReserva((daReserva) => api(`/comandas/${idComanda}`, {
+      metodo: 'PUT',
+      corpo: { numero, nome_cliente: cliente, id_mesa: idMesa, da_reserva: daReserva },
+    }));
+    mostrarComanda(comanda);
+    modalEditarComanda.classList.remove('aberto');
+    mostrarToast('Comanda atualizada.', 'sucesso');
+  } catch (e) {
+    erroComanda(e.message);
+  } finally {
+    botaoSalvarComanda.disabled = false;
+  }
+});
+
+/** Só comanda sem pedido válido é cancelada; nada é apagado e o motivo fica registrado. */
+async function cancelarComanda() {
+  const motivo = await pedirTexto({
+    titulo: `Cancelar ${titulo.textContent}`,
+    mensagem: 'Use quando a comanda foi aberta por engano ou o cliente saiu sem consumir. '
+      + 'Os pedidos precisam estar cancelados. A mesa é liberada e nada é apagado.',
+    rotulo: 'Motivo do cancelamento',
+    placeholder: 'Ex.: aberta por engano',
+    maxLength: 255,
+    mensagemObrigatorio: 'Informe o motivo do cancelamento.',
+    textoConfirmar: 'Cancelar comanda',
+    textoCancelar: 'Voltar',
+    perigo: true,
+    aoConfirmar: async (texto) => {
+      mostrarComanda(await api(`/comandas/${idComanda}/cancelar`, { metodo: 'POST', corpo: { motivo: texto } }));
+    },
+  });
+  if (motivo !== null) mostrarToast('Comanda cancelada.', 'sucesso');
+  await carregarPedidos().catch(() => {});
+}
+
+botaoEditarComanda.addEventListener('click', abrirModalEditarComanda);
+botaoCancelarComanda.addEventListener('click', cancelarComanda);
+document.getElementById('btn-fechar-editar-comanda').addEventListener('click', () => {
+  modalEditarComanda.classList.remove('aberto');
+});
 
 botaoNovoPedido.addEventListener('click', abrirModalNovoPedido);
 botaoAdicionarItem.addEventListener('click', abrirModalCategorias);

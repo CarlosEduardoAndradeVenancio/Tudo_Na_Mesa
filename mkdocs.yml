@@ -52,6 +52,7 @@ nav:
   - Arquitetura:
       - Visão geral: arquitetura/arquitetura-inicial.md
       - Especificação: arquitetura/especificacao.md
+      - Diagramas: arquitetura/diagramas.md
       - Decisões e trade-offs: arquitetura/decisoes-e-trade-offs.md
       - Decisões para revisar: arquitetura/decisoes-para-revisar.md
       - Melhorias e ideias: arquitetura/melhorias-e-ideias.md

@@ -2,7 +2,7 @@
 
 **Status:** aceita
 
-**Contexto:** o MR original guardava `status_ocupacao` na mesa e uma única `funcao` no funcionário. Uma mesa pode ter várias comandas (RN04), ser transferida (RF13) e ter reservas em horários diferentes; um status gravado precisaria ser atualizado em todos esses pontos e acabaria divergindo. Já a RN02 diz que um funcionário pode ter mais de uma função.
+**Contexto:** o MR original guardava `status_ocupacao` na mesa e uma única `funcao` no funcionário. Uma mesa pode ter várias comandas (RN04), ser transferida (RF04, editar a comanda) e ter reservas em horários diferentes; um status gravado precisaria ser atualizado em todos esses pontos e acabaria divergindo. Já a RN02 diz que um funcionário pode ter mais de uma função.
 
 **Decisão:**
 - A mesa **não grava** sua situação: a view `vw_situacao_mesas` calcula *inativa*, *ocupada* (há comanda aberta), *reservada* (há reserva cobrindo o horário atual) ou *livre*, nessa ordem de prioridade.

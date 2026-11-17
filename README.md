@@ -14,22 +14,23 @@ Entre os principais problemas identificados estão os erros de interpretação c
 
 Como solução, o TudoNaMesa propõe um sistema integrado no qual os pedidos registrados pelos atendentes são encaminhados diretamente para a cozinha e associados a comandas digitais, com controle das mesas, das reservas e dos pagamentos.
 
-> O controle de estoque, previsto no estudo de viabilidade, ficou **fora do escopo** do MVP (seção 1.7 da *Documentação de desenvolvimento*).
+> O controle de estoque, previsto no estudo de viabilidade, ficou **fora do escopo** do MVP (seção 1.7 da *Documentação do desenvolvimento*).
 
 ## ✨ Funcionalidades
 
-As principais funcionalidades previstas para o projeto (histórias HU01–HU14) são:
+As principais funcionalidades previstas para o projeto (histórias HU01–HU16) são:
 
 * 🔐 Login por CPF com acesso conforme a função (garçom, caixa, cozinha e administrador);
 * 👤 Cadastro de funcionários e de suas funções;
 * 🍕 Cadastro do cardápio: itens, categorias e adicionais;
 * 🪑 Cadastro de mesas e painel de mesas livres, ocupadas e reservadas;
 * 📅 Reservas de mesas sem sobreposição de horários;
-* 🧾 Criação de comandas de mesa e de balcão (pedidos online/retirada);
+* 🧾 Criação, edição (inclusive troca de mesa) e cancelamento de comandas de mesa e de balcão (pedidos online/retirada);
 * 📝 Registro, edição e cancelamento de pedidos, com histórico;
 * 👨‍🍳 Fila de pedidos da cozinha e alteração de status;
 * 💰 Finalização de comandas e registro de pagamentos;
-* 📊 Histórico de pagamentos e comandas encerradas.
+* 📊 Histórico de pagamentos e comandas encerradas;
+* 🖨️ Relatórios de pedidos e de pagamentos, com impressão em PDF.
 
 As funcionalidades estão sujeitas a alterações caso seja necessário.
 

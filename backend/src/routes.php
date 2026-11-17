@@ -32,12 +32,14 @@ rota('GET',  '/mesas',      'mesas_listar',    ['garcom', 'caixa']);
 rota('POST', '/mesas',      'mesas_cadastrar', ['administrador']);
 rota('PUT',  '/mesas/{id}', 'mesas_atualizar', ['administrador']);
 
-// --- comandas (HU04, HU10) ---------------------------------------
+// --- comandas (HU04, HU10; RF04: editar/transferir; cancelar sem consumo) ---------------------------------------
 // A retirada/balcão tem rota própria para o roteador garantir que só o caixa a abre (RF08).
 rota('GET',  '/comandas',          'comandas_listar',         ['garcom', 'caixa']);
 rota('POST', '/comandas',          'comandas_abrir',          ['garcom', 'caixa']);
 rota('POST', '/comandas/retirada', 'comandas_abrir_retirada', ['caixa']);
 rota('GET',  '/comandas/{id}',     'comandas_buscar',         ['garcom', 'caixa']);
+rota('PUT',  '/comandas/{id}',     'comandas_editar',         ['garcom', 'caixa']); // inclui transferir de mesa
+rota('POST', '/comandas/{id}/cancelar', 'comandas_cancelar',  ['garcom', 'caixa']);
 
 // --- pedidos (HU05, HU07) ---------------------------------------
 rota('GET',  '/comandas/{id}/pedidos', 'pedidos_listar_da_comanda', ['garcom', 'caixa']);

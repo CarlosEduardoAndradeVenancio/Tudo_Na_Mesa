@@ -67,6 +67,12 @@
           <input type="text" id="input-cliente" maxlength="100" placeholder="Nome do cliente">
         </div>
 
+        <!-- Ocupar a mesa abre uma comanda: o número físico da comanda é obrigatório (CA04). -->
+        <div class="campo-grupo" id="grupo-numero-comanda" hidden>
+          <label for="input-numero-comanda">Número da Comanda:</label>
+          <input type="number" id="input-numero-comanda" min="1" max="65535" step="1" placeholder="Ex.: 12">
+        </div>
+
         <p id="msg-erro-editar" class="msg-erro" hidden></p>
 
         <div class="modal-botoes">

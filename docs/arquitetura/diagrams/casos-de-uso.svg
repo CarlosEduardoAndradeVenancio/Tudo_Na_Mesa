@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1208" viewBox="0 0 1440 1208" font-family="Liberation Sans, Arial, sans-serif">
+<defs><marker id="seta" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#555" stroke-width="1.4"/></marker><marker id="heranca" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="14" markerHeight="14" orient="auto"><path d="M0,0 L12,6 L0,12 Z" fill="white" stroke="#1f1f1f" stroke-width="1.2"/></marker></defs>
+<rect width="100%" height="100%" fill="white"/>
+<rect x="330" y="60" width="840" height="1128" rx="6" fill="none" stroke="#1f1f1f" stroke-width="1.3"/>
+<text x="750.0" y="84" text-anchor="middle" font-size="17" font-weight="bold" fill="#1f1f1f">Sistema TudoNaMesa</text>
+<line x1="86.0" y1="182.0" x2="464.5" y2="156.4" stroke="#555" stroke-width="1.2"/>
+<line x1="86.0" y1="182.0" x2="455.3" y2="216.3" stroke="#555" stroke-width="1.2"/>
+<line x1="206.0" y1="463.2" x2="505.1" y2="352.7" stroke="#555" stroke-width="1.2"/>
+<line x1="206.0" y1="463.2" x2="462.2" y2="423.5" stroke="#555" stroke-width="1.2"/>
+<line x1="206.0" y1="463.2" x2="466.1" y2="478.8" stroke="#555" stroke-width="1.2"/>
+<line x1="206.0" y1="463.2" x2="492.3" y2="541.8" stroke="#555" stroke-width="1.2"/>
+<line x1="206.0" y1="463.2" x2="515.4" y2="614.6" stroke="#555" stroke-width="1.2"/>
+<line x1="206.0" y1="463.2" x2="516.6" y2="681.9" stroke="#555" stroke-width="1.2"/>
+<line x1="206.0" y1="752.0" x2="540.1" y2="355.9" stroke="#555" stroke-width="1.2"/>
+<line x1="206.0" y1="752.0" x2="535.7" y2="432.0" stroke="#555" stroke-width="1.2"/>
+<line x1="206.0" y1="752.0" x2="520.3" y2="514.4" stroke="#555" stroke-width="1.2"/>
+<line x1="206.0" y1="752.0" x2="519.0" y2="582.6" stroke="#555" stroke-width="1.2"/>
+<line x1="206.0" y1="752.0" x2="499.4" y2="656.2" stroke="#555" stroke-width="1.2"/>
+<line x1="206.0" y1="752.0" x2="453.2" y2="724.3" stroke="#555" stroke-width="1.2"/>
+<line x1="206.0" y1="752.0" x2="466.0" y2="795.5" stroke="#555" stroke-width="1.2"/>
+<line x1="206.0" y1="752.0" x2="507.2" y2="873.5" stroke="#555" stroke-width="1.2"/>
+<line x1="206.0" y1="752.0" x2="511.3" y2="940.7" stroke="#555" stroke-width="1.2"/>
+<line x1="206.0" y1="752.0" x2="522.4" y2="1015.5" stroke="#555" stroke-width="1.2"/>
+<line x1="206.0" y1="752.0" x2="537.6" y2="1099.3" stroke="#555" stroke-width="1.2"/>
+<line x1="1284.0" y1="182.0" x2="1090.5" y2="185.8" stroke="#555" stroke-width="1.2"/>
+<line x1="1284.0" y1="911.6" x2="1048.6" y2="845.6" stroke="#555" stroke-width="1.2"/>
+<line x1="1284.0" y1="911.6" x2="1059.8" y2="916.0" stroke="#555" stroke-width="1.2"/>
+<line x1="1284.0" y1="911.6" x2="1026.9" y2="1064.5" stroke="#555" stroke-width="1.2"/>
+<line x1="178" y1="429.2" x2="80" y2="246.0" stroke="#1f1f1f" stroke-width="1.2" marker-end="url(#heranca)"/>
+<line x1="178" y1="718.0" x2="80" y2="246.0" stroke="#1f1f1f" stroke-width="1.2" marker-end="url(#heranca)"/>
+<polyline points="1318,170.0 1370,170.0 1370,30 70,30 70,136.0" fill="none" stroke="#1f1f1f" stroke-width="1.2" marker-end="url(#heranca)"/>
+<polyline points="1318,899.6 1370,899.6 1370,30 70,30 70,136.0" fill="none" stroke="#1f1f1f" stroke-width="1.2" marker-end="url(#heranca)"/>
+<line x1="880.9" y1="437.4" x2="673.9" y2="418.7" stroke="#555" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#seta)"/>
+<rect x="743.3816242661023" y="417.0678612431235" width="68" height="18" fill="white"/><text x="777.3816242661023" y="431.0678612431235" text-anchor="middle" font-size="13" fill="#1f1f1f">«extend»</text>
+<line x1="880.9" y1="455.4" x2="652.2" y2="476.1" stroke="#555" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#seta)"/>
+<rect x="732.5405897049543" y="454.7129942647898" width="68" height="18" fill="white"/><text x="766.5405897049543" y="468.7129942647898" text-anchor="middle" font-size="13" fill="#1f1f1f">«extend»</text>
+<line x1="980.0" y1="950.6" x2="980.0" y2="984.8" stroke="#555" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#seta)"/>
+<rect x="946.0" y="956.7" width="68" height="18" fill="white"/><text x="980.0" y="970.7" text-anchor="middle" font-size="13" fill="#1f1f1f">«include»</text>
+<ellipse cx="560" cy="150" rx="99.2" ry="24.0" fill="#FFE8D6" stroke="#E8590C" stroke-width="1.6"/>
+<text x="560" y="155.0" text-anchor="middle" font-size="14" fill="#1f1f1f">UC01 Realizar login</text>
+<ellipse cx="560" cy="226" rx="114.5" ry="24.0" fill="#FFE8D6" stroke="#E8590C" stroke-width="1.6"/>
+<text x="560" y="231.0" text-anchor="middle" font-size="14" fill="#1f1f1f">UC18 Consultar cardápio</text>
+<ellipse cx="560" cy="332.4" rx="103.0" ry="24.0" fill="#FFE8D6" stroke="#E8590C" stroke-width="1.6"/>
+<text x="560" y="337.4" text-anchor="middle" font-size="14" fill="#1f1f1f">UC15 Monitorar mesas</text>
+<ellipse cx="560" cy="408.4" rx="126.1" ry="24.0" fill="#FFE8D6" stroke="#E8590C" stroke-width="1.6"/>
+<text x="560" y="413.4" text-anchor="middle" font-size="14" fill="#1f1f1f">UC02 Abrir comanda de mesa</text>
+<ellipse cx="560" cy="484.40000000000003" rx="95.3" ry="33.0" fill="#FFE8D6" stroke="#E8590C" stroke-width="1.6"/>
+<text x="560" y="480.9" text-anchor="middle" font-size="14" fill="#1f1f1f">UC10 Editar ou</text>
+<text x="560" y="497.9" text-anchor="middle" font-size="14" fill="#1f1f1f">transferir comanda</text>
+<ellipse cx="560" cy="560.4000000000001" rx="106.9" ry="24.0" fill="#FFE8D6" stroke="#E8590C" stroke-width="1.6"/>
+<text x="560" y="565.4" text-anchor="middle" font-size="14" fill="#1f1f1f">UC11 Cancelar comanda</text>
+<ellipse cx="560" cy="636.4000000000001" rx="106.9" ry="24.0" fill="#FFE8D6" stroke="#E8590C" stroke-width="1.6"/>
+<text x="560" y="641.4" text-anchor="middle" font-size="14" fill="#1f1f1f">UC03 Registrar pedido</text>
+<ellipse cx="560" cy="712.4" rx="114.5" ry="33.0" fill="#FFE8D6" stroke="#E8590C" stroke-width="1.6"/>
+<text x="560" y="708.9" text-anchor="middle" font-size="14" fill="#1f1f1f">UC12 Editar ou cancelar</text>
+<text x="560" y="725.9" text-anchor="middle" font-size="14" fill="#1f1f1f">pedido</text>
+<ellipse cx="560" cy="811.1999999999999" rx="106.9" ry="33.0" fill="#FFE8D6" stroke="#E8590C" stroke-width="1.6"/>
+<text x="560" y="807.7" text-anchor="middle" font-size="14" fill="#1f1f1f">UC13 Abrir comanda de</text>
+<text x="560" y="824.7" text-anchor="middle" font-size="14" fill="#1f1f1f">retirada</text>
+<ellipse cx="560" cy="894.8000000000001" rx="114.5" ry="24.0" fill="#FFE8D6" stroke="#E8590C" stroke-width="1.6"/>
+<text x="560" y="899.8" text-anchor="middle" font-size="14" fill="#1f1f1f">UC04 Gerenciar reservas</text>
+<ellipse cx="560" cy="970.8000000000001" rx="118.4" ry="33.0" fill="#FFE8D6" stroke="#E8590C" stroke-width="1.6"/>
+<text x="560" y="967.3" text-anchor="middle" font-size="14" fill="#1f1f1f">UC05 Registrar pagamento</text>
+<text x="560" y="984.3" text-anchor="middle" font-size="14" fill="#1f1f1f">e encerrar comanda</text>
+<ellipse cx="560" cy="1046.8000000000002" rx="118.4" ry="33.0" fill="#FFE8D6" stroke="#E8590C" stroke-width="1.6"/>
+<text x="560" y="1043.3" text-anchor="middle" font-size="14" fill="#1f1f1f">UC16 Consultar histórico</text>
+<text x="560" y="1060.3" text-anchor="middle" font-size="14" fill="#1f1f1f">de pagamentos</text>
+<ellipse cx="560" cy="1122.8000000000002" rx="106.9" ry="24.0" fill="#FFE8D6" stroke="#E8590C" stroke-width="1.6"/>
+<text x="560" y="1127.8" text-anchor="middle" font-size="14" fill="#1f1f1f">UC17 Gerar relatórios</text>
+<ellipse cx="980" cy="188.0" rx="110.7" ry="33.0" fill="#FFE8D6" stroke="#E8590C" stroke-width="1.6"/>
+<text x="980" y="184.5" text-anchor="middle" font-size="14" fill="#1f1f1f">UC06 Acompanhar fila e</text>
+<text x="980" y="201.5" text-anchor="middle" font-size="14" fill="#1f1f1f">atualizar status</text>
+<ellipse cx="980" cy="446.4" rx="103.0" ry="33.0" fill="#FFE8D6" stroke="#E8590C" stroke-width="1.6"/>
+<text x="980" y="442.9" text-anchor="middle" font-size="14" fill="#1f1f1f">Confirmar pessoas da</text>
+<text x="980" y="459.9" text-anchor="middle" font-size="14" fill="#1f1f1f">reserva (RN07)</text>
+<ellipse cx="980" cy="826.4" rx="114.5" ry="24.0" fill="#FFE8D6" stroke="#E8590C" stroke-width="1.6"/>
+<text x="980" y="831.4" text-anchor="middle" font-size="14" fill="#1f1f1f">UC07 Gerenciar cardápio</text>
+<ellipse cx="980" cy="917.6" rx="79.9" ry="33.0" fill="#FFE8D6" stroke="#E8590C" stroke-width="1.6"/>
+<text x="980" y="914.1" text-anchor="middle" font-size="14" fill="#1f1f1f">UC09 Gerenciar</text>
+<text x="980" y="931.1" text-anchor="middle" font-size="14" fill="#1f1f1f">funcionários</text>
+<ellipse cx="980" cy="1008.8000000000001" rx="103.0" ry="24.0" fill="#FFE8D6" stroke="#E8590C" stroke-width="1.6"/>
+<text x="980" y="1013.8" text-anchor="middle" font-size="14" fill="#1f1f1f">UC08 Redefinir senha</text>
+<ellipse cx="980" cy="1092.4" rx="87.6" ry="33.0" fill="#FFE8D6" stroke="#E8590C" stroke-width="1.6"/>
+<text x="980" y="1088.9" text-anchor="middle" font-size="14" fill="#1f1f1f">UC14 Cadastrar e</text>
+<text x="980" y="1105.9" text-anchor="middle" font-size="14" fill="#1f1f1f">inativar mesas</text>
+<g stroke="#1f1f1f" stroke-width="1.6" fill="none"><circle cx="70" cy="150.0" r="10" fill="white"/><line x1="70" y1="160.0" x2="70" y2="190.0"/><line x1="54" y1="170.0" x2="86" y2="170.0"/><line x1="70" y1="190.0" x2="57" y2="212.0"/><line x1="70" y1="190.0" x2="83" y2="212.0"/></g>
+<text x="70" y="232.0" text-anchor="middle" font-size="15" font-weight="bold" fill="#1f1f1f">Funcionário</text>
+<g stroke="#1f1f1f" stroke-width="1.6" fill="none"><circle cx="190" cy="431.2" r="10" fill="white"/><line x1="190" y1="441.2" x2="190" y2="471.2"/><line x1="174" y1="451.2" x2="206" y2="451.2"/><line x1="190" y1="471.2" x2="177" y2="493.2"/><line x1="190" y1="471.2" x2="203" y2="493.2"/></g>
+<text x="190" y="513.2" text-anchor="middle" font-size="15" font-weight="bold" fill="#1f1f1f">Garçom</text>
+<g stroke="#1f1f1f" stroke-width="1.6" fill="none"><circle cx="190" cy="720.0" r="10" fill="white"/><line x1="190" y1="730.0" x2="190" y2="760.0"/><line x1="174" y1="740.0" x2="206" y2="740.0"/><line x1="190" y1="760.0" x2="177" y2="782.0"/><line x1="190" y1="760.0" x2="203" y2="782.0"/></g>
+<text x="190" y="802.0" text-anchor="middle" font-size="15" font-weight="bold" fill="#1f1f1f">Caixa</text>
+<g stroke="#1f1f1f" stroke-width="1.6" fill="none"><circle cx="1300" cy="150.0" r="10" fill="white"/><line x1="1300" y1="160.0" x2="1300" y2="190.0"/><line x1="1284" y1="170.0" x2="1316" y2="170.0"/><line x1="1300" y1="190.0" x2="1287" y2="212.0"/><line x1="1300" y1="190.0" x2="1313" y2="212.0"/></g>
+<text x="1300" y="232.0" text-anchor="middle" font-size="15" font-weight="bold" fill="#1f1f1f">Cozinha</text>
+<g stroke="#1f1f1f" stroke-width="1.6" fill="none"><circle cx="1300" cy="879.6" r="10" fill="white"/><line x1="1300" y1="889.6" x2="1300" y2="919.6"/><line x1="1284" y1="899.6" x2="1316" y2="899.6"/><line x1="1300" y1="919.6" x2="1287" y2="941.6"/><line x1="1300" y1="919.6" x2="1313" y2="941.6"/></g>
+<text x="1300" y="961.6" text-anchor="middle" font-size="15" font-weight="bold" fill="#1f1f1f">Administrador</text>
+<g fill="#1f1f1f"><path d="M1180,1058 h230 l12,12 v86 h-242 z" fill="#FFF8E1" stroke="#555"/>
+<text x="1190" y="1080" font-size="13">O Administrador tem todas as</text>
+<text x="1190" y="1099" font-size="13">funções: herda os casos de uso</text>
+<text x="1190" y="1118" font-size="13">de Garçom, Caixa e Cozinha (RN02).</text>
+<text x="1190" y="1137" font-size="13">UC03 inclui UC18 (cardápio).</text>
+</g></svg>
