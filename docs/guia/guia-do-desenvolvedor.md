@@ -589,8 +589,9 @@ Prioridade: **inativa > ocupada > reservada > livre**. Transferir uma comanda (R
 | **Funcionário demitido continuar usando** | Funcionário relido do banco a cada requisição | `usuario_logado()` |
 | **Reserva duplicada por concorrência** | Transação + `SELECT ... FOR UPDATE` | seção 9 |
 | **Dados pessoais** (LGPD, RNF06) | Dados fictícios no seed; `.env` fora do Git | `.gitignore`, seed |
+| **Perda de dados** (RNF04) | Backup diário com `scripts/backup.sh` (cron) e cópia na hora pela tela `backup/` do administrador | `scripts/`, módulo `backup` |
 
-Ainda **não** implementado (ver seção 8 da especificação): limite de tentativas de login, backup automático e HTTPS (necessário em produção).
+Ainda **não** implementado (ver seção 8 da especificação): limite de tentativas de login e HTTPS (necessário em produção). O agendamento do backup diário no cron é feito na instalação do servidor.
 
 ---
 

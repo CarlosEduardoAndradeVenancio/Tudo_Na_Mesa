@@ -61,3 +61,9 @@ rota('GET',  '/pagamentos',              'pagamentos_listar',         ['caixa'])
 rota('GET',    '/reservas',      'reservas_listar',          ['caixa']);
 rota('POST',   '/reservas',      'reservas_registrar',       ['caixa']);
 rota('DELETE', '/reservas/{id}', 'reservas_excluir_reserva', ['caixa']); // desistência
+
+// --- backup (RNF04: cópia do banco e exportação dos dados) -------
+rota('GET', '/backup/tabelas',           'backup_listar',          ['administrador']);
+rota('GET', '/backup/sql',               'backup_baixar_sql',      ['administrador']);
+rota('GET', '/backup/json',              'backup_baixar_json',     ['administrador']);
+rota('GET', '/backup/planilha/{tabela}', 'backup_baixar_planilha', ['administrador']);

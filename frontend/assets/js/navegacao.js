@@ -22,6 +22,7 @@ export const TELAS = {
   pagamentos:   { titulo: 'Pagamentos',   funcoes: ['caixa'],           imagem: '/assets/img/save-money.png' },
   'relatorio-pagamentos': { titulo: 'Relatório de Pagamentos', funcoes: ['caixa'], menu: false, voltarPara: '/features/pagamentos/' },
   cardapio:     { titulo: 'Cardápio',     funcoes: [],                  imagem: '/assets/img/menu.png' },
+  backup:       { titulo: 'Backup',       funcoes: ['administrador'],   imagem: '/assets/img/backup.svg' },
 };
 
 // Nome de cada função para exibição (cadastro de funcionários).

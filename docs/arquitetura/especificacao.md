@@ -25,6 +25,7 @@ Um funcionário pode ter várias funções; as permissões são a **soma** delas
 | Anotar, editar e cancelar pedido | ✔ | ✔ | | ✔ |
 | Fila da cozinha e mudar status do pedido | | | ✔ | ✔ |
 | Pagamento, histórico financeiro e relatórios (HU14, HU15) | | ✔ | | ✔ |
+| Backup do banco e exportação dos dados (RNF04) | | | | ✔ |
 
 Qualquer **administrador** cadastra funcionários escolhendo a senha deles, edita os dados (inclusive CPF e senha) e inativa ou reativa o acesso. Ninguém inativa o próprio cadastro (conferido no handler de `funcionarios`).
 
@@ -73,6 +74,7 @@ Marcados ✔ já estão implementados na base; o resto é o roteiro dos módulos
 | pedidos | `GET /pedidos/mais-pedidos?de=&ate=` ✔ (itens mais pedidos no período de até 31 dias: quantidade, com ½ como fração, e valor vendido; relatório de pedidos) | caixa | HU14 |
 | cozinha | `GET /cozinha/fila` ✔ (pendentes, em preparo e prontos + entregues do dia, por ordem de chegada) · `PUT /cozinha/pedidos/{id}/status` ✔ (`{"status": "<próximo>"}`) | cozinha | HU06 |
 | pagamentos | `POST /comandas/{id}/pagamento` ✔ (`{forma_pagamento, valor_total}`; caixa) · `GET /comandas/{id}/pagamento` ✔ (garçom, caixa) · `GET /pagamentos?de=&ate=&forma=` ✔ (período de até 31 dias, padrão hoje; inclui número da comanda, quem abriu e quem recebeu com função; caixa) | caixa | HU08 ✔, HU11 ✔, HU15 ✔ |
+| backup | `GET /backup/tabelas` ✔ (tabelas e nº de linhas) · `GET /backup/sql` ✔ (cópia completa para restaurar) · `GET /backup/json` ✔ (todas as tabelas) · `GET /backup/planilha/{tabela}` ✔ (CSV de uma tabela). JSON e planilha não levam `senha_hash` | adm | RNF04 ✔ |
 
 ## 3. Regras de negócio na base de dados e no PHP
 
@@ -113,6 +115,7 @@ erDiagram
 | **Editar e transferir comanda** (RF04, CA04) | `PUT /comandas/{id}` muda número, cliente e mesa da comanda **aberta**. Trocar a mesa é a transferência: a mesa nova passa pelas mesmas conferências da abertura (ativa e RN07), com a mesa travada. A situação das duas mesas se recalcula sozinha (view). |
 | **Cancelar comanda** | Só a comanda **aberta** sem pedido válido (nenhum pedido ou todos cancelados): aberta por engano ou cliente que saiu sem consumir. Motivo obrigatório; grava `status = 'cancelada'`, `id_func_cancelamento`, `motivo_cancelamento` e `encerrada_em` (`ck_comandas_cancelamento`). Nada é apagado; a mesa e o número ficam livres. Comanda com pedido pronto ou entregue precisa ser paga (RN06). |
 | **Inativar em vez de apagar** | Funcionário, item, categoria e mesa têm `ativo`/`ativa`; nada é apagado (UC07 FA01). Exceção: a reserva é excluída na desistência (o `CASCADE` remove `reserva_mesas`). |
+| **Backup** (RNF04) | O administrador baixa na tela `backup/` a cópia do banco em SQL (estrutura + dados, inclusive `senha_hash`, para restaurar) e exporta os dados em JSON ou planilha CSV (sem `senha_hash`). A leitura é feita numa transação, para a cópia ser consistente. O backup **diário** é o `scripts/backup.sh` (`mariadb-dump` compactado, últimos 14 dias em `backups/`), agendado no cron do servidor. |
 | **Senhas** (RNF03) | Só `password_hash()`, mínimo de 8 caracteres. O administrador escolhe a senha no cadastro e pode trocá-la na edição; não há senha temporária nem troca obrigatória no primeiro acesso. |
 
 ### 3.1 Status do pedido
@@ -149,6 +152,7 @@ Reservas não têm tela própria: a HU03 é feita pela tela `mesas/`, que chama 
 | `cozinha/` ✔ (fila com filtros por status, polling de 3 s e botão do próximo passo) | cozinha | HU06 ✔ |
 | `pagamentos/` ✔ (pagamentos do dia e total; o recebimento é o "Fechar conta" do detalhe da comanda) | caixa | HU08 ✔, HU11 |
 | `funcionarios/` ✔ (lista, cadastro e edição em modal) | administrador | HU09 ✔, HU12 ✔ |
+| `backup/` ✔ (baixar a cópia do banco em SQL; exportar tudo em JSON ou uma tabela em planilha) | administrador | RNF04 ✔ |
 
 ## 5. Ordem sugerida de implementação
 
@@ -214,10 +218,11 @@ Segue o plano de sprints da documentação; cada etapa entrega algo que já roda
 
 - **RN06 — exceção:** como o administrador/caixa autoriza alterar um pedido já pronto? (perfil + motivo no histórico?)
 - **Item esgotado** (UC03 FA01): usar `ativo = FALSE` ou criar um `disponivel` separado, para esgotar só naquele dia?
-- **Backup e exportação (RNF04):** a ideia é o administrador conseguir gerar um *dump* do banco e exportar os dados (SQL, planilha, JSON). Ainda não implementado.
 - **Pagamento dividido:** fora do MVP (1 pagamento por comanda).
 - **Limite de tentativas de login:** não implementado.
 - **CI** (`php -l` e os testes de `backend/testes/` a cada pull request). Os testes das regras puras já existem; faltam testes das queries e dos endpoints.
+
+**Feito em 2026-11-17:** backup e exportação (RNF04): tela `backup/` do administrador (SQL, JSON e planilha) e `scripts/backup.sh` para o backup diário ([B1–B6](decisoes-para-revisar.md#rnf04--backup-e-exportação)).
 
 **Decididos em 2026-11-16** (e corrigidos na documentação):
 

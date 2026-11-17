@@ -1,0 +1,81 @@
+/* Tela de backup e exportação (RNF04), só do administrador. */
+
+body {
+  min-height: 100vh;
+  padding: 9rem 0 2rem;
+  /* O body global centraliza na vertical; aqui o conteúdo fica no topo, abaixo do cabeçalho fixo. */
+  justify-content: flex-start;
+}
+
+.main-content {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.bloco {
+  background: var(--cor-superficie);
+  border-radius: 0.8rem;
+  padding: 1.5rem;
+}
+
+.bloco h2 {
+  margin: 0 0 0.5rem;
+  color: var(--cor-destaque);
+}
+
+.bloco p {
+  margin: 0 0 1rem;
+  color: var(--cor-texto-suave);
+}
+
+.bloco button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+table {
+  width: 100%;
+  margin-top: 1.5rem;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+th,
+td {
+  padding: 0.6rem 0.8rem;
+  border-bottom: 0.1rem solid var(--cor-linha-relatorio);
+  overflow-wrap: normal;
+}
+
+th {
+  color: var(--cor-destaque);
+}
+
+td {
+  color: var(--cor-texto-tabela);
+}
+
+td:last-child {
+  text-align: right;
+}
+
+.btn-planilha {
+  background: transparent;
+  color: var(--cor-destaque);
+  border: 0.1rem solid var(--cor-destaque);
+  border-radius: 2rem;
+  padding: 0.4rem 1rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-planilha:hover {
+  background: var(--cor-destaque);
+  color: var(--cor-sobre-destaque);
+}

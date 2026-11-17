@@ -69,6 +69,22 @@ function resposta_json(mixed $dados, int $status = 200): never
 }
 
 /**
+ * Responde com um arquivo para baixar (backup, exportação) e encerra a execução.
+ *   resposta_arquivo($sql, 'application/sql', 'tudonamesa-2026-11-17_1530.sql');
+ * O nome é escrito pelo backend (sem aspas nem quebra de linha), nunca vem do usuário.
+ */
+function resposta_arquivo(string $conteudo, string $tipo, string $nome): never
+{
+    http_response_code(200);
+    header("Content-Type: {$tipo}; charset=utf-8");
+    header('Content-Disposition: attachment; filename="' . $nome . '"');
+    header('Content-Length: ' . strlen($conteudo));
+    header('Cache-Control: no-store');
+    echo $conteudo;
+    exit;
+}
+
+/**
  * Resposta de erro padrão: {"erro": "mensagem legível"}.
  * O $codigo é opcional e serve para o frontend reagir a um caso específico
  * (ex.: um erro que pede uma ação diferente da tela).

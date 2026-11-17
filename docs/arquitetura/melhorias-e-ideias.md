@@ -900,6 +900,8 @@ A seção 8.3 da [especificação](especificacao.md#83-inconsistências-na-docum
 
 **Esforço** P · **Impacto** ⭐⭐⭐ · **Quando** sprint 4 (obrigatório antes de dados reais)
 
+> **Feito em 2026-11-17:** o script está em `scripts/backup.sh` (versão abaixo, com a senha passada por variável de ambiente em vez da linha de comando) e o administrador também baixa a cópia em SQL e exporta os dados em JSON e planilha pela tela `backup/`. Falta só agendar o cron no servidor.
+
 O RNF04 exige backup diário. Script testado (`scripts/backup.sh`), que faz o backup e confere se ele tem conteúdo:
 
 ```bash

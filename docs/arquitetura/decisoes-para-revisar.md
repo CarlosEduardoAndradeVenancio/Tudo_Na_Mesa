@@ -199,3 +199,16 @@ Regras confirmadas pelo usuário: margem de 1 h antes da reserva (RN07), ordem d
 | R8 | Diagramas refeitos como código em [Diagramas](diagramas.md). O de casos de uso tem fonte em PlantUML; a imagem foi gerada por um script com o mesmo conteúdo, porque o layout automático do Mermaid embaralha os atores. Os PNGs antigos (`tudonamesa.png` e `tudonamesa-claude-corrigido.png`) foram apagados por estarem desatualizados (colunas que não existem). | Diagramas antigos não batiam com o schema. | Manter os PNGs antigos como histórico. | pendente |
 | R9 | O diagrama de **classes** é um modelo de domínio (operações = endpoints), já que o PHP é procedural. | A documentação pede o diagrama; o código não tem classes. | Remover a seção 5.4 e justificar. | pendente |
 | R10 | Correções na *Documentação do desenvolvimento* (.docx) com marcação de cor (laranja = alterado, verde = acrescentado, vermelho riscado = removido) e seções finais preenchidas (9.2, 10.x, 12.1, 12.6, 13, 14). As partes pessoais (12.3–12.5 de cada integrante) ficaram em branco. | Pedido do usuário. | — | pendente |
+
+## RNF04 — Backup e exportação
+
+Feito a pedido ("prossiga", depois de perguntar se o administrador consegue fazer backup). O RNF04 pede backup diário e prevê que o administrador gere um *dump* e exporte em SQL, planilha e JSON.
+
+| # | O que foi feito | Por quê | Alternativa | Status |
+| --- | --- | --- | --- | --- |
+| B1 | **Tela nova `backup/`** (card "Backup" no início, só administrador), com ícone SVG próprio (`assets/img/backup.svg`). Não existe na branch `frontend`. | O RNF04 pede que o administrador gere a cópia; não havia lugar para isso. | Botões dentro da tela de funcionários. | pendente |
+| B2 | **Dump em PHP** (`SHOW CREATE TABLE` + `INSERT`s, lidos numa transação), não `mariadb-dump`. Restauração testada num banco separado: contagens, `senha_hash`, view e 20 FKs iguais. | O container do app não tem o cliente do MariaDB e o usuário do app não precisa de mais privilégios. | Instalar `mariadb-client` no `docker/Dockerfile` e chamar o `mariadb-dump`. | pendente |
+| B3 | **JSON e planilha não levam `senha_hash`**; o SQL leva (sem ele, a restauração deixaria todos sem login). | Exportação vai para planilha/e-mail; o hash não precisa sair. | Exportar tudo; ou tirar também o CPF. | pendente |
+| B4 | **Planilha = CSV, uma tabela por arquivo** (`;`, UTF-8 com BOM, para o Excel em português). Texto que começa com `= + - @` ganha `'` na frente (injeção de fórmula). O Excel mostra o CPF `00000000000` como `0` (é o Excel que tira os zeros; o arquivo está certo). | `.xlsx` precisaria de biblioteca ou da extensão zip (RT01). | Um `.zip` com todas as tabelas (extensão `zip` no Dockerfile); ou XML do Excel 2003. | pendente |
+| B5 | Os nomes na tela são os **nomes das tabelas** (`pedido_item_adicionais`), sem tradução. | Quem usa é o administrador e o arquivo tem esse nome. | Rótulos amigáveis ("Adicionais dos itens do pedido"). | pendente |
+| B6 | **Backup diário** = `scripts/backup.sh` (o do O1 em `melhorias-e-ideias.md`, com a senha via `MYSQL_PWD` em vez da linha de comando), para o cron do servidor; guarda 14 dias em `backups/` (fora do Git). Não há restauração pela tela. | Restaurar pela tela apaga os dados atuais com um clique errado. | Botão "Restaurar" com confirmação. | pendente |
