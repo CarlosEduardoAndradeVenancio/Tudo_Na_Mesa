@@ -212,3 +212,18 @@ Feito a pedido ("prossiga", depois de perguntar se o administrador consegue faze
 | B4 | **Planilha = CSV, uma tabela por arquivo** (`;`, UTF-8 com BOM, para o Excel em português). Texto que começa com `= + - @` ganha `'` na frente (injeção de fórmula). O Excel mostra o CPF `00000000000` como `0` (é o Excel que tira os zeros; o arquivo está certo). | `.xlsx` precisaria de biblioteca ou da extensão zip (RT01). | Um `.zip` com todas as tabelas (extensão `zip` no Dockerfile); ou XML do Excel 2003. | pendente |
 | B5 | Os nomes na tela são os **nomes das tabelas** (`pedido_item_adicionais`), sem tradução. | Quem usa é o administrador e o arquivo tem esse nome. | Rótulos amigáveis ("Adicionais dos itens do pedido"). | pendente |
 | B6 | **Backup diário** = `scripts/backup.sh` (o do O1 em `melhorias-e-ideias.md`, com a senha via `MYSQL_PWD` em vez da linha de comando), para o cron do servidor; guarda 14 dias em `backups/` (fora do Git). Não há restauração pela tela. | Restaurar pela tela apaga os dados atuais com um clique errado. | Botão "Restaurar" com confirmação. | pendente |
+
+## D1 / D2 — Seed de movimento e migrations
+
+Feito a pedido ("Fazer D1 e D2", itens de `melhorias-e-ideias.md`).
+
+| # | O que foi feito | Por quê | Alternativa | Status |
+| --- | --- | --- | --- | --- |
+| S1 | **`001-schema.sql` congelado desde já**: toda mudança de schema passa a ser uma migration (`database/migrations/`). O trade-off 17 dizia congelar só na primeira instalação real. | Com duas formas valendo ao mesmo tempo, alguém editaria o 001 **e** criaria a migration. Os colegas também param de perder os dados locais. | Continuar editando o 001 com `down -v` até a instalação na pizzaria. | pendente |
+| S2 | Os seeds foram renomeados: `002-seed.sql` → `003-seed.sql`, e o novo é o `004-seed-movimento.sql`; o `002-migrations.sh` fica entre o schema e os seeds. | Os seeds rodam depois das migrations e sempre veem o schema atual. | Manter os nomes e rodar as migrations depois dos seeds (o seed não poderia usar colunas novas). | pendente |
+| S3 | A tabela `migrations_aplicadas` é criada pelo `aplicar.sh` (`CREATE TABLE IF NOT EXISTS`), não pelo `001-schema.sql`. Ela aparece na tela de backup. | Funciona também nos bancos já criados, sem `down -v`. | Pôr a tabela no 001. | pendente |
+| S4 | O `migrar.sh` faz um **backup antes** de aplicar, se houver algo pendente. Uma migration que falha no meio não é registrada e o script para (o DDL do MariaDB não volta atrás). | Em produção, um ALTER errado sem backup é perda de dados. | Sem backup automático. | pendente |
+| S5 | No seed, os horários são **relativos ao `NOW()`** de quando o banco é criado (comandas abertas há minutos, pagamentos de horas atrás, ontem e há 3 dias). A reserva 1 começa na próxima meia hora cheia, a 30–60 min (mesa 5 "reservada", RN07); a reserva 2 é amanhã às 20h, em duas mesas. | As telas do dia (cozinha, pagamentos, mesas) sempre têm o que mostrar. Com o banco criado logo depois da meia-noite, parte do "hoje" cai em ontem. | Datas fixas (que ficam velhas) ou um script que regenera o movimento. | pendente |
+| S6 | O seed não tem **histórico de status** (pedido nas etapas) porque o schema não o guarda (D4); o histórico é o de edição e cancelamento, com o mesmo texto que o módulo `pedidos` grava. | Fiel ao schema. | — | pendente |
+| S7 | Os seeds continuam no `init/` e rodam em qualquer banco novo, inclusive no da pizzaria se ninguém tirar. | Fora do escopo; é parte do O2 (configuração de produção). | Mover os seeds para `database/seeds/` e montá-los só no perfil `dev`. | pendente |
+

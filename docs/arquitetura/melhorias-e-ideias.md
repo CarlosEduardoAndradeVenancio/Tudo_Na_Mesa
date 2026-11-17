@@ -417,6 +417,8 @@ O garçom usa o sistema **em pé, com uma mão, com pressa** (RNF01). Itens simp
 
 **Esforço** P · **Impacto** ⭐⭐ · **Quando** sprint 1
 
+> **Feito em 2026-11-17:** `database/init/004-seed-movimento.sql`. Não há "histórico de status" porque o schema não o guarda (D4 em decisoes-para-revisar); o histórico é o de edição/cancelamento.
+
 **Hoje:** o seed tem funcionários, cardápio e mesas, mas nenhuma comanda, pedido ou pagamento. Quem for fazer a tela da cozinha ou de pagamentos começa com tudo vazio e precisa criar dados à mão.
 
 **Proposta:** um `003-seed-movimento.sql` com comandas abertas e encerradas, pedidos em **todos** os status, histórico de status e pagamentos, mais uma reserva para hoje (para ver a mesa "reservada"). O SQL usado para testar os relatórios de [N3](#n3-fechamento-de-caixa-e-painel-do-dia) já é um bom começo.
@@ -426,6 +428,8 @@ O garçom usa o sistema **em pé, com uma mão, com pressa** (RNF01). Itens simp
 ### D2. Migrations numeradas
 
 **Esforço** M · **Impacto** ⭐⭐⭐ (em produção) · **Quando** antes da primeira instalação real
+
+> **Feito em 2026-11-17:** `database/migrations/` (com `aplicar.sh`), `database/init/002-migrations.sh` (banco novo) e `scripts/migrar.sh` (banco existente, com backup antes). O `001-schema.sql` foi congelado já, e não só na primeira instalação. Como usar: `database/README.md`.
 
 Detalhado no [trade-off 17](decisoes-e-trade-offs.md#17-scripts-de-criação--down--v--migrations). Resumo do esboço:
 

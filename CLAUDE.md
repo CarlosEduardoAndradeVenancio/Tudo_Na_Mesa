@@ -21,11 +21,13 @@ docker compose --profile dev up    # also Adminer on ${ADMINER_PORT:-8091} and p
 docker compose --profile docs up   # docs site on http://localhost:${DOCS_PORT:-8092}
 docker compose run --rm docs build --strict   # validate docs links
 docker compose logs -f app         # PHP errors/stack traces go ONLY here, never to the response
-docker compose down -v             # wipe DB; required after editing database/init/*.sql
+docker compose down -v             # wipe DB; reruns schema + migrations + seeds (needed after editing a seed)
+./scripts/migrar.sh                # apply pending migrations to the existing DB (backs up first)
+./scripts/backup.sh                # gzip dump into backups/ (daily via cron, RNF04)
 curl localhost:8090/api/saude      # health check (also pings the DB)
 ```
 
-- `frontend/` and `backend/` are bind-mounted: code edits need no rebuild. Changes under `docker/` need `--build`. `database/init/*.sql` only run when the volume is first created.
+- `frontend/` and `backend/` are bind-mounted: code edits need no rebuild. Changes under `docker/` need `--build`. `database/init/*` only run when the volume is first created, in order: `001-schema.sql` (frozen baseline) → `002-migrations.sh` → `003-seed.sql` → `004-seed-movimento.sql` (a day of comandas/pedidos in every status/pagamentos/reservas, times relative to `NOW()`).
 - Seed logins (CPF + password): admin `00000000000`/`admin123`, garçom `11111111111`, caixa `22222222222`, cozinha `33333333333`, all `senha123`.
 - Pure-rule tests live in `backend/testes/<modulo>_rules.php` (no framework, no DB): run one with `docker compose exec app php /var/www/backend/testes/<modulo>_rules.php` (exit code 0/1). There is no CI and no test for queries/endpoints; the rest is validated manually against the CAs. Syntax check: `php -l <file>` (or `docker compose exec app php -l <file>`). JS: `node --check` on a copy with `.mjs` extension (files use top-level `await`).
 - Query the DB: `docker compose exec db mariadb -u"$DB_USER" -p"$DB_PASSWORD" "$DB_NAME"`.
@@ -66,6 +68,7 @@ Multi-page, ES modules, no bundler. Each screen is `frontend/features/<tela>/ind
 - `pedido_itens` / `pedido_item_adicionais` copy the **price** at order time (RN03); the name comes from `itens_cardapio` by `JOIN`. Item-level cancel is the `cancelado` flag. Edits/cancellations write `pedido_historico` with a mandatory `motivo` (enforced by CHECK).
 - Login is by CPF, stored as 11 digits only (`autenticacao_normalizar_cpf` strips formatting).
 - Multi-write operations (payment + closing comanda, reservations, comanda edit/transfer) must use `transacao()`; availability checks (RN05 reservation overlap: `inicio_novo < fim_existente AND fim_novo > inicio_existente`) need `SELECT ... FOR UPDATE` inside the transaction.
+- **Schema changes are migrations**: never edit `001-schema.sql`; add `database/migrations/AAAA-MM-DD-descricao.sql` and run `./scripts/migrar.sh` (applied files are tracked in `migrations_aplicadas`; never edit a migration already merged). See `database/README.md`.
 - Any schema change must also be recorded in the V2 table of `docs/arquitetura/especificacao.md` (section 6), which feeds section 5.10 of the PDF.
 - Timezone is `America/Sao_Paulo` in both PHP and MariaDB (`NOW()` in the view depends on it).
 

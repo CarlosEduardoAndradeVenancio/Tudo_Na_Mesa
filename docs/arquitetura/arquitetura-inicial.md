@@ -40,9 +40,15 @@ Tudo_Na_Mesa/
 │   ├── Dockerfile
 │   ├── apache/000-default.conf     front em /, API em /api, cabeçalhos de segurança
 │   └── php/php.ini                 erros só no log, fuso, sessão
-├── database/init/
-│   ├── 001-schema.sql              modelagem V2
-│   └── 002-seed.sql                dados de desenvolvimento
+├── database/
+│   ├── init/001-schema.sql         modelagem V2 (linha de base, congelada)
+│   ├── init/002-migrations.sh      aplica as migrations na criação do volume
+│   ├── init/003-seed.sql           dados de desenvolvimento
+│   ├── init/004-seed-movimento.sql um dia de movimento (comandas, pedidos, pagamentos)
+│   └── migrations/                 mudanças de schema depois da linha de base
+├── scripts/
+│   ├── backup.sh                   backup diário (cron)
+│   └── migrar.sh                   aplica as migrations pendentes
 ├── docs/
 │   ├── index.md                    home do site de documentação
 │   ├── comecando/                  guias para iniciantes

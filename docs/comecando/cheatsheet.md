@@ -44,7 +44,8 @@ cp .env.example .env            # só na primeira vez
 docker compose up --build       # subir
 docker compose up -d            # subir em segundo plano
 docker compose logs -f app      # ver erros do PHP
-docker compose down -v          # apagar o banco (recria schema + seed)
+docker compose down -v          # apagar o banco (recria schema + migrations + seed)
+./scripts/migrar.sh             # aplicar migrations novas sem apagar o banco
 docker compose exec app php -l caminho/arquivo.php   # checar sintaxe
 ```
 
@@ -69,4 +70,4 @@ git push -u origin feature/minha-tarefa    # enviar
 | 404 | Rota não existe — confira `routes.php` |
 | 405 | Método errado (GET × POST) |
 | 422 | Regra de negócio violada |
-| Mudei o banco e nada mudou | Faltou `docker compose down -v` |
+| Mudei o banco e nada mudou | Migration: `./scripts/migrar.sh`; seed: `docker compose down -v` |

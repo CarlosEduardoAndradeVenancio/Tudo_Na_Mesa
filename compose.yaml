@@ -32,9 +32,11 @@ services:
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     volumes:
       - db_data:/var/lib/mysql
-      # Executados só na PRIMEIRA subida do volume, em ordem alfabética.
-      # Mudou o schema? docker compose down -v && docker compose up
+      # Executados só na PRIMEIRA subida do volume, em ordem alfabética:
+      # 001-schema (linha de base) -> 002-migrations -> 003/004 seeds.
       - ./database/init:/docker-entrypoint-initdb.d:ro
+      # Migrations (D2): aplicadas pelo init (banco novo) ou por ./scripts/migrar.sh (banco existente).
+      - ./database/migrations:/migrations:ro
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 5s

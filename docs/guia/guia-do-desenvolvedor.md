@@ -82,9 +82,10 @@ Tudo_Na_Mesa/
 │   │   ├── css/global.css      ← cores, componentes (.card, .btn, .selo...)
 │   │   └── js/                 ← api, navegacao, guard, layout, polling
 │   └── features/<tela>/        ← ★ uma pasta por tela (mesmo nome do módulo)
-├── database/init/
-│   ├── 001-schema.sql          ← todas as tabelas
-│   └── 002-seed.sql            ← dados de teste
+├── database/
+│   ├── init/001-schema.sql     ← linha de base das tabelas (congelada)
+│   ├── init/003-seed.sql · 004-seed-movimento.sql  ← dados de teste
+│   └── migrations/             ← ★ cada mudança de schema
 ├── docker/                     ← Dockerfile, Apache e php.ini
 ├── docs/                       ← documentação
 └── compose.yaml · .env.example
@@ -126,6 +127,7 @@ docker compose logs -f app           # ★ erros do PHP aparecem AQUI
 docker compose --profile dev up      # + Adminer (8091) e phpMyAdmin (8082)
 docker compose down                  # para (mantém o banco)
 docker compose down -v               # para e APAGA o banco
+./scripts/migrar.sh                  # aplica migrations novas sem apagar o banco
 ```
 
 ### 3.3 Quando é preciso fazer o quê
@@ -133,7 +135,8 @@ docker compose down -v               # para e APAGA o banco
 | Você alterou… | Precisa… | Por quê |
 | --- | --- | --- |
 | `frontend/` ou `backend/` | Só recarregar a página (Ctrl+Shift+R se o navegador guardou cache) | As pastas são montadas no container |
-| `database/init/*.sql` | `docker compose down -v` e `up` | O MariaDB só roda esses scripts quando o volume é **criado** |
+| `database/migrations/` (sua ou de um colega) | `./scripts/migrar.sh` | Aplica só as pendentes, sem apagar os dados |
+| Seeds (`database/init/00*-seed*.sql`) | `docker compose down -v` e `up` | O MariaDB só roda o `init/` quando o volume é **criado** |
 | `docker/` (Dockerfile, Apache, php.ini) | `docker compose up --build` | Isso faz parte da imagem |
 | `.env` | `docker compose up -d` (recria o container) | Variáveis são lidas na criação |
 
@@ -565,10 +568,15 @@ Prioridade: **inativa > ocupada > reservada > livre**. Transferir uma comanda (R
 
 ### 6.5 Alterando o schema
 
-1. Edite `database/init/001-schema.sql` (e o seed, se preciso).
-2. Registre a mudança na tabela da **seção 6 da `especificacao.md`** (ela alimenta a seção 5.10 da documentação).
-3. `docker compose down -v && docker compose up` para recriar o banco.
-4. Avise o grupo no PR: todo mundo vai precisar do `down -v` também.
+O `001-schema.sql` é a **linha de base** e não muda mais; cada mudança é uma *migration* (passo a passo em `database/README.md`):
+
+1. Crie `database/migrations/AAAA-MM-DD-descricao.sql` com o `ALTER TABLE` (ou `CREATE`).
+2. `./scripts/migrar.sh` aplica no seu banco, sem apagar os dados (faz backup antes).
+3. Ajuste o seed, se ele usa a tabela alterada.
+4. Registre a mudança na tabela da **seção 6 da `especificacao.md`** (ela alimenta a seção 5.10 da documentação).
+5. Avise o grupo no PR: cada um roda `./scripts/migrar.sh` depois de atualizar a branch.
+
+Nunca edite uma migration que já foi para a `dev`: crie outra.
 
 ---
 
@@ -1063,7 +1071,7 @@ main  ←── PR ao fim da sprint ── dev ←── PR revisado ── feat
 - Comece sempre de uma `dev` atualizada; **uma branch por HU** (ou parte dela).
 - Commits: `tipo(área): descrição` em português. Ex.: `feat(reservas): impede sobreposição de horário`.
 - PR para `dev` revisado por **outra pessoa**, com o checklist do fluxo preenchido.
-- Mudou o schema? Avise no PR: todos precisarão de `docker compose down -v`.
+- Mudou o schema? É uma migration nova; avise no PR que todos precisam rodar `./scripts/migrar.sh`.
 
 **Rastreabilidade:** cite a HU/RN/CA nos comentários e nos PRs (`// RN05`, `HU13 — Cadastro de mesas`). Assim fica fácil mostrar na apresentação onde cada requisito foi atendido.
 
@@ -1092,7 +1100,7 @@ main  ←── PR ao fim da sprint ── dev ←── PR revisado ── feat
 **Valor repetido proibido** → restrição `UNIQUE` com nome + `violou_restricao_unica()` → 409.
 **Algo que muda com o tempo** (situação, total) → calcule no SQL, não crie coluna.
 **Excluir algo** → `ativo = FALSE` ou mudar `status`; nunca `DELETE`.
-**Mudar a tabela** → `001-schema.sql` + seção 6 da especificação + `down -v`.
+**Mudar a tabela** → migration em `database/migrations/` + seção 6 da especificação + `./scripts/migrar.sh`.
 
 ---
 
@@ -1108,7 +1116,8 @@ main  ←── PR ao fim da sprint ── dev ←── PR revisado ── feat
 | O botão "não faz nada" e não dá erro | Script inline ou `onclick` bloqueado pela CSP | Console (F12); mova para o `.js` com `addEventListener` |
 | A tela fica em "Carregando…" | Erro de JavaScript (import com caminho errado, por exemplo) | Console (F12) |
 | Mudei o PHP e nada mudou | Cache do navegador ou do PHP | Ctrl+Shift+R; se persistir, `docker compose restart app` |
-| Mudei o schema e nada mudou | O banco só roda o `init/` na criação do volume | `docker compose down -v && docker compose up` |
+| Mudei o schema e nada mudou | A migration ainda não foi aplicada no seu banco | `./scripts/migrar.sh` |
+| Mudei o seed e nada mudou | O banco só roda o `init/` na criação do volume | `docker compose down -v && docker compose up` |
 | `CONSTRAINT ck_... failed` no log | Um `CHECK` do banco recusou o dado | O nome da restrição diz qual regra; corrija a validação no `rules.php` |
 | Valor com muitas casas (`45.900000001`) | Conta de dinheiro feita em `float` no PHP/JS | Faça a soma no SQL; formate com `Intl.NumberFormat` só para exibir |
 | Horário errado em 3 horas | Algo fora do fuso `America/Sao_Paulo` | PHP e MariaDB já estão no fuso; não converta datas para UTC no JS |
@@ -1139,5 +1148,6 @@ main  ←── PR ao fim da sprint ── dev ←── PR revisado ── feat
 | **Módulo ES** | Arquivo JS com `import`/`export`, carregado com `<script type="module">` |
 | **OPcache** | Cache do PHP compilado; no desenvolvimento ele confere a cada requisição se o arquivo mudou |
 | **Volume (Docker)** | Pasta que sobrevive ao container: o banco (`db_data`) e o código montado |
-| **Seed** | Dados iniciais de teste (`002-seed.sql`) |
+| **Seed** | Dados iniciais de teste (`003-seed.sql` e o dia de movimento em `004-seed-movimento.sql`) |
+| **Migration** | Arquivo com uma mudança de schema, aplicado uma vez em cada banco (`database/migrations/`, `./scripts/migrar.sh`) |
 | **ADR** | Registro de uma decisão de arquitetura, com o contexto e as alternativas rejeitadas |

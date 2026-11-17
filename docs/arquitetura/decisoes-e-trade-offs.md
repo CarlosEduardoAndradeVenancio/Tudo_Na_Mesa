@@ -371,7 +371,9 @@ No MariaDB, a mesma garantia exige transação + `SELECT ... FOR UPDATE` no PHP 
 
 ### 17. Scripts de criação + `down -v` × migrations
 
-**Escolhemos:** `001-schema.sql` cria tudo do zero; mudou o schema, recria o banco (`docker compose down -v`).
+> **Revisto em 2026-11-17:** passamos a usar migrations (`database/migrations/` + `./scripts/migrar.sh`, tabela `migrations_aplicadas`). O `001-schema.sql` virou a linha de base congelada; o `down -v` ficou só para recriar o banco do zero ou depois de mudar o seed. Ver `database/README.md`.
+
+**Escolhemos (até 2026-11-17):** `001-schema.sql` cria tudo do zero; mudou o schema, recria o banco (`docker compose down -v`).
 
 **A alternativa:** *migrations*, ou seja, arquivos numerados com **cada mudança** (`003-adiciona-telefone-reserva.sql`) e uma tabela que registra quais já rodaram. O banco evolui sem perder dados.
 

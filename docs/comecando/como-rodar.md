@@ -67,11 +67,13 @@ docker compose run --rm docs build --strict
 docker compose up -d          # sobe em segundo plano
 docker compose logs -f app    # logs do Apache/PHP (os erros do PHP aparecem aqui)
 docker compose down           # para (os dados do banco ficam no volume)
-docker compose down -v        # para e APAGA o banco; na próxima subida o schema e o seed rodam de novo
+docker compose down -v        # para e APAGA o banco; na próxima subida schema, migrations e seed rodam de novo
+./scripts/migrar.sh           # aplica as migrations novas (de um colega, por exemplo) sem apagar o banco
 ```
 
 - **Alterou código** (`frontend/` ou `backend/`)? Só recarregue a página: o código é montado no container.
-- **Alterou o banco** (`database/init/`)? `docker compose down -v` e `docker compose up`: os scripts só rodam quando o volume é criado.
+- **Chegou migration nova** (`database/migrations/`)? `./scripts/migrar.sh`.
+- **Alterou o seed** (`database/init/`)? `docker compose down -v` e `docker compose up`: os scripts do `init/` só rodam quando o volume é criado.
 - **Alterou o `docker/`** (Dockerfile, Apache, php.ini)? `docker compose up --build`.
 
 ## Problemas comuns
@@ -80,7 +82,7 @@ docker compose down -v        # para e APAGA o banco; na próxima subida o schem
 | --- | --- |
 | `defina DB_PASSWORD no .env` | O `.env` não existe: `cp .env.example .env` |
 | `/api/saude` responde 500 | O banco ainda está subindo ou a senha do `.env` mudou depois de criar o volume (`docker compose down -v`) |
-| Mudei o schema e nada mudou | Faltou o `docker compose down -v` |
+| Mudei o schema e nada mudou | Faltou o `./scripts/migrar.sh` |
 | A página não muda | Cache do navegador: Ctrl+Shift+R |
 | Erro estranho na API | Veja `docker compose logs -f app`: o detalhe nunca aparece no navegador, de propósito |
 

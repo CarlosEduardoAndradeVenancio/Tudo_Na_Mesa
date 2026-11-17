@@ -184,6 +184,7 @@ Segue o plano de sprints da documentação; cada etapa entrega algo que já roda
 | 11 | Nova `pedido_historico` | CA05: toda edição/cancelamento com funcionário e justificativa |
 | 12 | `pedidos`: perde `valor_total`, `data`, `hora`, `id_func_criacao` e `id_func_atualiza`; ganha `criado_em` e `atualizado_em`; `status` com `cancelado` | Total derivado; datas como DATETIME; autoria da criação não é necessária |
 | 13 | `categorias` ganha `aceita_fracao`; nova `pedido_item_sabores` (`id_pedido_item`, `posicao` 1–2, `id_item`, `preco_unitario`) | Pizza/esfirra em ½ (2 sabores): uma linha do pedido com os sabores na ordem; o preço da linha é a soma das frações (RN03) |
+| 14 | Nova `migrations_aplicadas` (`id_migration`, `arquivo` único, `aplicada_em`), criada pelo `database/migrations/aplicar.sh`; o `001-schema.sql` vira linha de base e cada mudança posterior é uma migration | Evoluir o banco sem apagar os dados (D2 em melhorias-e-ideias; trade-off 17) |
 | 14 | `comandas`: `status` ganha `cancelada`; novas `id_func_cancelamento` e `motivo_cancelamento` (obrigatórias só na cancelada, `ck_comandas_cancelamento`) | Comanda aberta por engano ou sem consumo tinha que ficar aberta para sempre (o pagamento exige valor > 0) |
 | 15 | `vw_situacao_mesas`: a mesa fica *reservada* a partir de 1 hora antes do início da reserva | RN07 (margem mínima para ocupar a mesa) |
 
