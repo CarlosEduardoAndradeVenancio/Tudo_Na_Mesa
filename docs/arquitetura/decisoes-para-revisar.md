@@ -227,3 +227,16 @@ Feito a pedido ("Fazer D1 e D2", itens de `melhorias-e-ideias.md`).
 | S6 | O seed não tem **histórico de status** (pedido nas etapas) porque o schema não o guarda (D4); o histórico é o de edição e cancelamento, com o mesmo texto que o módulo `pedidos` grava. | Fiel ao schema. | — | pendente |
 | S7 | Os seeds continuam no `init/` e rodam em qualquer banco novo, inclusive no da pizzaria se ninguém tirar. | Fora do escopo; é parte do O2 (configuração de produção). | Mover os seeds para `database/seeds/` e montá-los só no perfil `dev`. | pendente |
 
+
+## Casos de uso — docx alinhado ao diagrama de casos de uso (2026-11-18)
+
+A seção 5.2 e a matriz de rastreabilidade da `DOCUMENTAÇÃO DO DESENVOLVIMENTO.docx` passaram a seguir os 26 casos de uso do novo `diagrams/casos-de-uso.png`, marcados com as cores da revisão (vermelho riscado, laranja e verde). Os números antigos foram mantidos e os casos novos entraram a partir do UC19.
+
+| # | O que decidi | Por quê | Alternativa | Status |
+| --- | --- | --- | --- | --- |
+| U1 | UC13 (Comanda de Retirada) e UC15 (Monitorar Mesas) ficaram riscados, e na matriz o RF08 e o RF10 ficaram sem caso de uso ("—"). O código continua com a retirada (`POST /comandas/retirada`) e com a tela de mesas. | Pedido do usuário: só valem os casos de uso do diagrama. | Pôr os dois de volta no diagrama. | pendente |
+| U2 | Foi criado o **UC21 – Editar Reserva**, que está no diagrama, mas **o sistema não edita reservas** (só há `GET`, `POST` e `DELETE /reservas`). | Fidelidade ao diagrama. | Implementar `PUT /reservas/{id}` ou tirar o caso de uso do diagrama. | pendente |
+| U3 | Os casos de uso divididos foram numerados assim: UC12 Editar Pedido + UC22 Cancelar Pedido; UC09 Cadastrar + UC23 Editar Funcionário; UC14 Cadastrar + UC24 Editar Mesa; UC17 Relatório de Pedidos + UC25 Relatório de Pagamentos; UC04 Reservar Mesa + UC20 Cancelar Reserva (o antigo FA02 Desistência). Os novos são o UC19 (Acompanhar Fila de Pedidos) e o UC26 (Realizar Backup). | Renumerar tudo deixaria a seção inteira laranja. | Renumerar na ordem do diagrama. | pendente |
+| U4 | UC08 Redefinir Senha ganhou a linha "Relacionamento: «extend» do UC23", e o UC23 ganhou um "Ponto de extensão". No PNG, a seta do `<<extend>>` aponta para Redefinir Senha, mas na UML ela vai do caso que estende (Redefinir Senha) para o caso base (Editar Funcionário). | Notação UML. | — | pendente |
+| U5 | Os títulos UC06 (Atualizar Status **do** Pedido) e UC16 (Histórico de Pagamento**s**) ficaram como estavam no docx, com uma pequena diferença em relação ao diagrama. | Diferença mínima. | Igualar os nomes. | pendente |
+| U6 | O `casos-de-uso.puml` e o `diagramas.md` não foram atualizados e não batem com o novo PNG. | Fora do pedido. | Atualizar a fonte ou registrar que o PNG agora é a fonte. | pendente |
