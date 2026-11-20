@@ -240,3 +240,16 @@ A seção 5.2 e a matriz de rastreabilidade da `DOCUMENTAÇÃO DO DESENVOLVIMENT
 | U4 | UC08 Redefinir Senha ganhou a linha "Relacionamento: «extend» do UC23", e o UC23 ganhou um "Ponto de extensão". No PNG, a seta do `<<extend>>` aponta para Redefinir Senha, mas na UML ela vai do caso que estende (Redefinir Senha) para o caso base (Editar Funcionário). | Notação UML. | — | pendente |
 | U5 | Os títulos UC06 (Atualizar Status **do** Pedido) e UC16 (Histórico de Pagamento**s**) ficaram como estavam no docx, com uma pequena diferença em relação ao diagrama. | Diferença mínima. | Igualar os nomes. | pendente |
 | U6 | O `casos-de-uso.puml` e o `diagramas.md` não foram atualizados e não batem com o novo PNG. | Fora do pedido. | Atualizar a fonte ou registrar que o PNG agora é a fonte. | pendente |
+
+## Meio a meio só em pizzas (RN09) e reserva com várias mesas (2026-11-20)
+
+Pedido do usuário: "tirar opção de meia esfirra, add meia pizza como regra" e "ter como selecionar mais de uma mesa na reserva".
+
+| # | O que decidi | Por quê | Alternativa | Status |
+| --- | --- | --- | --- | --- |
+| R1 | A regra nova é a **RN09 – Meio a Meio somente em Pizzas**, acrescentada em verde no .docx depois da RN08. No sistema, ela continua sendo a coluna `categorias.aceita_fracao`: a migration `2026-11-20-meio-a-meio-so-pizzas.sql` desliga as Esfirras (e o `003-seed.sql` já cria assim). Pedidos antigos com ½ esfirra continuam como estão. | O backend já recusava ½ em categoria sem fração (422); não precisa de código novo. | Fixar "Pizzas" no código, sem depender da coluna. | pendente |
+| R2 | A migration é só de **dados** (`UPDATE`), mas está registrada na tabela V2 da especificação (nº 16). | Para os bancos dos colegas mudarem com `./scripts/migrar.sh`, sem `down -v`. | Só mudar o seed e pedir `down -v`. | pendente |
+| R3 | `POST /reservas` recebe **`id_mesas`** (lista) no lugar de `id_mesa`; a resposta e o `GET` trazem `mesas: [{id_mesa, numero}]` (uma reserva por item, não mais uma linha por mesa). Não há compatibilidade com `id_mesa`. | Só a tela de mesas usa a rota. | Aceitar os dois formatos. | pendente |
+| R4 | Com várias mesas, a **quantidade de pessoas** não pode passar da **soma das capacidades**; todas precisam estar ativas; o conflito (RN05) é checado em todas, travadas em ordem de id (sem deadlock). Limite de 20 mesas por reserva. | Grupo grande ocupa mesas juntas. | Exigir que cada mesa comporte uma parte das pessoas. | pendente |
+| R5 | Tela: "Número da Mesa" (select) virou **Mesas**, com um botão marcável por mesa ativa ("004 / 6 lugares") e a soma dos lugares embaixo. No card da reserva aparece "Junto com 006" quando a reserva tem outras mesas; a desistência avisa que **todas** as mesas da reserva ficam livres. | Precisa ficar claro que excluir a reserva numa mesa libera as outras. | Select múltiplo nativo (difícil de usar). | pendente |
+| R6 | No .docx: RF03 ("Número de uma ou mais mesas"), CA03 nas seções 4.5 e 6.2 (linha nova), UC04 (descrição, passo 2 e FA01) e a tabela `categorias` (aceita_fracao: só Pizzas). Isso substitui a frase final do J30 ("A rota aceita uma mesa por reserva"). | Fidelidade ao sistema. | — | pendente |

@@ -135,3 +135,63 @@ body {
 .linha-campos .campo-grupo {
   flex: 1;
 }
+
+/* Nova Reserva: mesas como botões marcáveis (uma reserva pode ter várias mesas) */
+.rotulo-campo {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--cor-rotulo);
+}
+
+.opcoes-mesas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  gap: 0.5rem;
+  max-height: 11rem;
+  overflow-y: auto;
+}
+
+.opcoes-mesas input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.opcoes-mesas label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  padding: 0.5rem 0.25rem;
+  border-radius: 1rem;
+  background-color: var(--cor-campo);
+  color: var(--cor-texto-campo);
+  cursor: pointer;
+  user-select: none;
+}
+
+.opcoes-mesas label strong {
+  font-size: 1rem;
+}
+
+.opcoes-mesas label span {
+  font-size: 0.75rem;
+}
+
+.opcoes-mesas input:checked + label {
+  background-color: var(--cor-destaque);
+  color: var(--cor-sobre-destaque);
+}
+
+.opcoes-mesas input:focus-visible + label {
+  outline: 2px solid var(--cor-destaque);
+  outline-offset: 2px;
+}
+
+.dica-capacidade {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  color: var(--cor-rotulo);
+}

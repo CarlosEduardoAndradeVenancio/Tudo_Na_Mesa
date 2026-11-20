@@ -65,7 +65,7 @@ Marcados ✔ já estão implementados na base; o resto é o roteiro dos módulos
 | funcionarios | `GET /funcionarios` ✔ · `POST /funcionarios` ✔ · `PUT /funcionarios/{id}` ✔ (dados, CPF, senha e `ativo`) | adm | HU09 ✔, HU12 ✔ |
 | mesas | `GET /mesas` ✔ (com situação) | garçom, caixa | RF10 |
 | mesas | `POST /mesas` ✔ · `PUT /mesas/{id}` ✔ (número, capacidade e `ativa`) | adm | HU13 |
-| reservas | `GET /reservas?data=` ✔ (reservas que tocam o dia) · `POST /reservas` ✔ (`{id_mesa, nome_cliente, inicio_em, fim_em, quantidade_pessoas}`; 409 em sobreposição, RN05) · `DELETE /reservas/{id}` ✔ (desistência: a reserva é excluída) | caixa | HU03 ✔ |
+| reservas | `GET /reservas?data=` ✔ (reservas que tocam o dia) · `POST /reservas` ✔ (`{id_mesas: [..], nome_cliente, inicio_em, fim_em, quantidade_pessoas}`: uma ou mais mesas, pessoas até a soma das capacidades; 409 em sobreposição em qualquer das mesas, RN05; as respostas trazem `mesas: [{id_mesa, numero}]`) · `DELETE /reservas/{id}` ✔ (desistência: a reserva é excluída) | caixa | HU03 ✔ |
 | comandas | `GET /comandas?status=` ✔ (`aberta` por padrão, ordem RN01; inclui número físico) · `GET /comandas/{id}` ✔ · `POST /comandas` ✔ (`{numero, id_mesa, nome_cliente, da_reserva?}`; 409 `mesa_reservada` pela RN07) | garçom, caixa | HU04 |
 | comandas | `POST /comandas/retirada` ✔ (`{numero, nome_cliente}`; rota própria para o roteador garantir o perfil) | caixa | HU10 |
 | comandas | `PUT /comandas/{id}` ✔ (`{numero, nome_cliente, id_mesa, da_reserva?}`; trocar `id_mesa` é a **transferência**) · `POST /comandas/{id}/cancelar` ✔ (`{motivo}`; só sem pedido válido) | garçom, caixa | HU04 (RF04/CA04) |
@@ -105,7 +105,8 @@ erDiagram
 | **RN04 — várias comandas por mesa** | Nada impede duas comandas abertas na mesma mesa; comanda de mesa exige mesa **ativa** e nome do cliente (`CHECK` + `comandas/rules.php`). |
 | **Número reutilizável da comanda** | `comandas.numero` é informado na abertura e pode se repetir no histórico; `uq_comandas_numero_aberta` impede repetição enquanto houver uma comanda aberta. O pagamento (ou o cancelamento) encerra a comanda na mesma transação e libera o número. `id_comanda` continua sendo a chave interna. |
 | **RN07 — margem antes da reserva** | De 1 hora antes do início até o fim de uma reserva, a mesa só recebe comanda das **pessoas da reserva**. Abrir comanda (ou transferir para a mesa) nesse intervalo responde 409 com `codigo: "mesa_reservada"`; a tela pergunta se são as pessoas da reserva e reenvia com `da_reserva: true` (`assets/js/mesa-reservada.js`). Regra em `comandas_reserva_bloqueia()`, checada com a mesa travada (`FOR UPDATE`). Ex.: reserva às 17:00 → a partir das 16:00 ninguém de fora senta na mesa. |
-| **RN05 — reserva sem sobreposição** | Para cada mesa da reserva, conflita se `inicio_novo < fim_existente AND fim_novo > inicio_existente` entre as reservas existentes (não há `status`: a desistência exclui a reserva). Checar com `SELECT ... FOR UPDATE` nas mesas **dentro** de `transacao()`, junto com o `INSERT` (senão dois caixas ao mesmo tempo passam). |
+| **RN05 — reserva sem sobreposição** | Uma reserva pode ter várias mesas (grupos grandes) e a quantidade de pessoas não passa da soma das capacidades (`reservas_validar_mesas`). Para cada mesa da reserva, conflita se `inicio_novo < fim_existente AND fim_novo > inicio_existente` entre as reservas existentes (não há `status`: a desistência exclui a reserva). Checar com `SELECT ... FOR UPDATE` nas mesas (na ordem do id, para não haver deadlock) **dentro** de `transacao()`, junto com o `INSERT` (senão dois caixas ao mesmo tempo passam). |
+| **RN09 — meio a meio só em pizzas** | Só categoria com `categorias.aceita_fracao` aceita item em ½ (`pedidos/rules.php`, 422); no banco, só **Pizzas** tem a coluna ligada (migration `2026-11-20-meio-a-meio-so-pizzas.sql`). A esfirra é sempre inteira. |
 | **RN06 — pedido imutável** | Pedido `pronto`, `entregue` ou `cancelado` não aceita edição nem cancelamento (`pedidos/rules.php`, resposta 422). |
 | **Adicionais** (RF02, CA05) | Só os vinculados ao produto em `item_adicionais_permitidos`; valem por unidade: total do item = `quantidade × (preco_unitario + Σ adicionais)`. |
 | **Histórico do pedido** (CA05) | Toda edição/cancelamento grava `pedido_historico` com funcionário e **motivo obrigatório** (`CHECK`). A tela de pedidos mostra a última edição/cancelamento e a cozinha sinaliza pedidos editados. Mudanças de status não geram histórico; `atualizado_em` registra o instante mais recente. O pedido não guarda quem o anotou. |
@@ -183,10 +184,11 @@ Segue o plano de sprints da documentação; cada etapa entrega algo que já roda
 | 10 | `pedidos_itens` vira `pedido_itens`: ganha `preco_unitario`, `observacao` e `cancelado`; nova `pedido_item_adicionais` (com `preco_unitario`) | RN03 (preço histórico; o nome vem do cardápio), RF05 (observação por item), cancelar item sem apagar (CA05), adicionais por item (HU05) |
 | 11 | Nova `pedido_historico` | CA05: toda edição/cancelamento com funcionário e justificativa |
 | 12 | `pedidos`: perde `valor_total`, `data`, `hora`, `id_func_criacao` e `id_func_atualiza`; ganha `criado_em` e `atualizado_em`; `status` com `cancelado` | Total derivado; datas como DATETIME; autoria da criação não é necessária |
-| 13 | `categorias` ganha `aceita_fracao`; nova `pedido_item_sabores` (`id_pedido_item`, `posicao` 1–2, `id_item`, `preco_unitario`) | Pizza/esfirra em ½ (2 sabores): uma linha do pedido com os sabores na ordem; o preço da linha é a soma das frações (RN03) |
+| 13 | `categorias` ganha `aceita_fracao`; nova `pedido_item_sabores` (`id_pedido_item`, `posicao` 1–2, `id_item`, `preco_unitario`) | Pizza em ½ (2 sabores; a esfirra deixou de aceitar em 2026-11-20, RN09): uma linha do pedido com os sabores na ordem; o preço da linha é a soma das frações (RN03) |
 | 14 | Nova `migrations_aplicadas` (`id_migration`, `arquivo` único, `aplicada_em`), criada pelo `database/migrations/aplicar.sh`; o `001-schema.sql` vira linha de base e cada mudança posterior é uma migration | Evoluir o banco sem apagar os dados (D2 em melhorias-e-ideias; trade-off 17) |
 | 14 | `comandas`: `status` ganha `cancelada`; novas `id_func_cancelamento` e `motivo_cancelamento` (obrigatórias só na cancelada, `ck_comandas_cancelamento`) | Comanda aberta por engano ou sem consumo tinha que ficar aberta para sempre (o pagamento exige valor > 0) |
 | 15 | `vw_situacao_mesas`: a mesa fica *reservada* a partir de 1 hora antes do início da reserva | RN07 (margem mínima para ocupar a mesa) |
+| 16 | Dados (sem mudança de estrutura): `categorias.aceita_fracao = FALSE` nas Esfirras (migration `2026-11-20-meio-a-meio-so-pizzas.sql`) | RN09: só pizzas são pedidas meio a meio |
 
 ## 7. Decisões tomadas nesta base — confirmar com o grupo
 
@@ -196,7 +198,7 @@ Segue o plano de sprints da documentação; cada etapa entrega algo que já roda
 | --- | --- | --- | --- |
 | 1 | **Login pelo CPF** (sem coluna `login`) | UC01 e protótipo da tela de login | Login próprio (o RF01 fala em "login e senha") |
 | 2 | **Reservas só por caixa e administrador** | RN05, RF03, UC04 | Incluir o garçom (a HU03 cita "caixa ou garçom") |
-| 3 | **Reserva pode ter várias mesas** | MR (`reser_mesa`) | Uma mesa por reserva (mais simples) |
+| 3 | **Reserva pode ter várias mesas** (implementado em 2026-11-20: a tela de mesas marca uma ou mais mesas, e as pessoas cabem na soma das capacidades) | MR (`reser_mesa`), RF03 e CA03 revisados | Uma mesa por reserva (mais simples) |
 | 4 | **MariaDB** em vez de MySQL | Mesma família do XAMPP que o grupo conhece | MySQL 8.4 (sem diferença para o projeto) |
 | 5 | **Tela inicial com menu** para todos | Protótipo "Tela Inicial" | Mandar cada função direto para sua tela |
 | 6 | **Caixa também anota pedidos** | HU04 cita garçom ou caixa | Só o garçom (HU05/HU07) |

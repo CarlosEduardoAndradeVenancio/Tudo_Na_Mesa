@@ -49,7 +49,7 @@ verificar('data: formato brasileiro', 'Data inválida. Use o formato AAAA-MM-DD.
 // --- Campos (CA03) ----------------------------------------------------------
 $agora = '2026-11-10 18:30:20';
 $valida = static fn (array $mudar = []) => reservas_validar(
-    $mudar['mesa'] ?? 3,
+    $mudar['mesas'] ?? [3],
     $mudar['cliente'] ?? 'Ana',
     array_key_exists('inicio', $mudar) ? $mudar['inicio'] : '2026-11-10 20:00:00',
     array_key_exists('fim', $mudar) ? $mudar['fim'] : '2026-11-10 22:00:00',
@@ -57,7 +57,10 @@ $valida = static fn (array $mudar = []) => reservas_validar(
     $agora
 );
 verificar('reserva completa', null, static fn () => $valida());
-verificar('sem mesa', 'Escolha a mesa da reserva.', static fn () => reservas_validar(null, 'Ana', '2026-11-10 20:00:00', '2026-11-10 22:00:00', 4, $agora));
+verificar('sem mesa', 'Escolha ao menos uma mesa para a reserva.', static fn () => $valida(['mesas' => []]));
+verificar('mesa inválida', 'Mesa da reserva inválida.', static fn () => reservas_validar(null, 'Ana', '2026-11-10 20:00:00', '2026-11-10 22:00:00', 4, $agora));
+verificar('várias mesas', null, static fn () => $valida(['mesas' => [3, 4]]));
+verificar('mesas demais', 'Uma reserva pode ter no máximo 20 mesas.', static fn () => $valida(['mesas' => range(1, 21)]));
 verificar('sem cliente', 'Informe o nome do cliente responsável.', static fn () => $valida(['cliente' => '']));
 verificar('cliente longo', 'O nome do cliente deve ter no máximo 100 caracteres.', static fn () => $valida(['cliente' => str_repeat('a', 101)]));
 verificar('sem entrada', 'Informe a data e o horário de entrada.', static fn () => $valida(['inicio' => null]));
@@ -72,13 +75,28 @@ verificar('entrada no minuto atual vale', null, static fn () => $valida(['inicio
 verificar('reserva que passa da meia-noite', null, static fn () => $valida(['inicio' => '2026-11-10 23:00:00', 'fim' => '2026-11-11 01:00:00']));
 verificar('sem pessoas', 'Informe a quantidade de pessoas.', static fn () => $valida(['pessoas' => null]));
 
-// --- Mesa -------------------------------------------------------------------
-$mesa = ['numero' => 3, 'capacidade' => 4, 'ativa' => true];
-verificar('mesa comporta', null, static fn () => reservas_validar_mesa($mesa, 4));
-verificar('mesa pequena', 'A mesa 3 comporta no máximo 4 pessoas.', static fn () => reservas_validar_mesa($mesa, 5));
+// --- Mesas -------------------------------------------------------------------
+verificar('ids: lista', [3, 4], static fn () => reservas_ids_mesas([4, '3']));
+verificar('ids: repetidos saem', [3], static fn () => reservas_ids_mesas([3, 3]));
+verificar('ids: não veio', [], static fn () => reservas_ids_mesas(null));
+verificar('ids: um número solto', null, static fn () => reservas_ids_mesas(3));
+verificar('ids: objeto', null, static fn () => reservas_ids_mesas(['a' => 3]));
+verificar('ids: id inválido', null, static fn () => reservas_ids_mesas([3, 0]));
+
+$mesa3 = ['numero' => 3, 'capacidade' => 4, 'ativa' => true];
+$mesa4 = ['numero' => 4, 'capacidade' => 6, 'ativa' => true];
+verificar('mesa comporta', null, static fn () => reservas_validar_mesas([$mesa3], 1, 4));
+verificar('mesa pequena', 'A mesa 3 comporta no máximo 4 pessoas.', static fn () => reservas_validar_mesas([$mesa3], 1, 5));
 verificar('mesa inativa', 'A mesa 3 está inativa e não pode ser reservada.',
-    static fn () => reservas_validar_mesa(['ativa' => false] + $mesa, 2));
-verificar('mesa inexistente', 'Mesa não encontrada.', static fn () => reservas_validar_mesa(null, 2));
+    static fn () => reservas_validar_mesas([['ativa' => false] + $mesa3], 1, 2));
+verificar('mesa inexistente', 'Mesa não encontrada.', static fn () => reservas_validar_mesas([], 1, 2));
+verificar('uma das mesas inexistente', 'Uma das mesas escolhidas não foi encontrada.', static fn () => reservas_validar_mesas([$mesa3], 2, 2));
+verificar('mesas juntas comportam', null, static fn () => reservas_validar_mesas([$mesa3, $mesa4], 2, 10));
+verificar('mesas juntas pequenas', 'As mesas 3 e 4 comportam juntas no máximo 10 pessoas. Escolha mais mesas.',
+    static fn () => reservas_validar_mesas([$mesa3, $mesa4], 2, 11));
+verificar('uma das mesas inativa', 'A mesa 4 está inativa e não pode ser reservada.',
+    static fn () => reservas_validar_mesas([$mesa3, ['ativa' => false] + $mesa4], 2, 2));
+verificar('números: três', '3, 4 e 6', static fn () => reservas_listar_numeros([6, 3, 4]));
 
 // --- RN05: sobreposição -----------------------------------------------------
 $conflita = static fn (string $i, string $f) => reservas_conflitam($i, $f, '2026-11-10 20:00:00', '2026-11-10 22:00:00');

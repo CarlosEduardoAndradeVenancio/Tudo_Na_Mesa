@@ -115,9 +115,11 @@
       <form id="form-reserva" method="post">
         <h2>Nova Reserva</h2>
 
+        <!-- Uma reserva pode ter várias mesas (grupos grandes): as pessoas cabem na soma das capacidades. -->
         <div class="campo-grupo">
-          <label for="reserva-mesa">Número da Mesa:</label>
-          <select id="reserva-mesa" required></select>
+          <span class="rotulo-campo" id="rotulo-reserva-mesas">Mesas:</span>
+          <div id="reserva-mesas" class="opcoes-mesas" role="group" aria-labelledby="rotulo-reserva-mesas"></div>
+          <p id="reserva-capacidade" class="dica-capacidade">Escolha uma ou mais mesas.</p>
         </div>
 
         <div class="campo-grupo">

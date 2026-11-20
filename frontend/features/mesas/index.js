@@ -6,7 +6,8 @@
 //   quando a conta é paga ou a comanda é cancelada (ADR 0004).
 // - RN07: de 1 hora antes do início até o fim da reserva, a mesa só recebe as pessoas da reserva.
 //   Ocupar a partir do status "Reserva" já é a reserva chegando; nos outros casos a tela pergunta.
-// - Reservas (HU03): só caixa e administrador registram e consultam (RN05). Na data escolhida, mesa com
+// - Reservas (HU03): só caixa e administrador registram e consultam (RN05). Uma reserva pode ter várias
+//   mesas (grupos grandes), e as pessoas cabem na soma das capacidades. Na data escolhida, mesa com
 //   reserva aparece em "Reservas"; trocar o status de uma mesa reservada para livre exclui a reserva
 //   (desistência), como o protótipo fazia. O garçom não vê a data e vê as reservas que a view marca agora;
 //   para ele os cards são só consulta (sem modal): a mesa fica ocupada quando ele abre a comanda.
@@ -39,6 +40,13 @@ let hoje = '';
 
 const tresDigitos = (n) => String(n).padStart(3, '0');
 const hora = (dataHora) => dataHora.slice(11, 16); // "2026-11-10T20:00:00" -> "20:00"
+const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+
+/** [{numero: 4}, {numero: 6}] -> "004 e 006". */
+function listarMesas(mesasDaReserva) {
+  const numeros = mesasDaReserva.map((m) => tresDigitos(m.numero));
+  return numeros.length > 1 ? `${numeros.slice(0, -1).join(', ')} e ${numeros.at(-1)}` : numeros[0];
+}
 
 function mostrarErro(id, texto) {
   const p = document.getElementById(id);
@@ -93,6 +101,13 @@ function criarCard(mesa) {
       horario.className = 'info-reserva';
       horario.textContent = `${hora(reserva.inicio_em)}h - ${hora(reserva.fim_em)}h`;
       card.append(cliente, horario);
+      const outras = reserva.mesas.filter((outra) => outra.id_mesa !== mesa.id_mesa);
+      if (outras.length) {
+        const junto = document.createElement('p');
+        junto.className = 'info-reserva';
+        junto.textContent = `Junto com ${listarMesas(outras)}`;
+        card.append(junto);
+      }
     }
   } else {
     // Nas outras abas, no lugar do cliente: a capacidade, no mesmo estilo ("4 lugares").
@@ -119,9 +134,12 @@ async function carregarMesas() {
   mesas = dadosMesas.mesas;
   if (dadosReservas) {
     const porMesa = new Map();
+    // Uma reserva com várias mesas aparece em cada uma delas.
     for (const reserva of dadosReservas.reservas) {
-      if (!porMesa.has(reserva.id_mesa)) porMesa.set(reserva.id_mesa, []);
-      porMesa.get(reserva.id_mesa).push(reserva);
+      for (const { id_mesa: idMesa } of reserva.mesas) {
+        if (!porMesa.has(idMesa)) porMesa.set(idMesa, []);
+        porMesa.get(idMesa).push(reserva);
+      }
     }
     reservasPorMesa = porMesa;
     if (!hoje) {
@@ -257,7 +275,9 @@ formEditar.addEventListener('submit', async (evento) => {
   }
   if (status.acao === 'excluir-reserva' && !(await confirmar({
     titulo: 'Excluir reserva',
-    mensagem: `A reserva de ${reservaAberta.nome_cliente} (${hora(reservaAberta.inicio_em)}h - ${hora(reservaAberta.fim_em)}h) será excluída e a mesa fica livre.`,
+    mensagem: reservaAberta.mesas.length > 1
+      ? `A reserva de ${reservaAberta.nome_cliente} (${hora(reservaAberta.inicio_em)}h - ${hora(reservaAberta.fim_em)}h) será excluída e as mesas ${listarMesas(reservaAberta.mesas)} ficam livres.`
+      : `A reserva de ${reservaAberta.nome_cliente} (${hora(reservaAberta.inicio_em)}h - ${hora(reservaAberta.fim_em)}h) será excluída e a mesa fica livre.`,
     textoConfirmar: 'Excluir',
     textoCancelar: 'Voltar',
     perigo: true,
@@ -350,7 +370,8 @@ document.getElementById('btn-cancelar-novo').addEventListener('click', () => mod
 
 const modalReserva = document.getElementById('modal-reserva');
 const formReserva = document.getElementById('form-reserva');
-const selectMesaReserva = document.getElementById('reserva-mesa');
+const opcoesMesasReserva = document.getElementById('reserva-mesas');
+const dicaCapacidade = document.getElementById('reserva-capacidade');
 const dataReserva = ativarDataBr(document.getElementById('reserva-data'));
 const entradaReserva = ativarHoraBr(document.getElementById('reserva-entrada'));
 const saidaReserva = ativarHoraBr(document.getElementById('reserva-saida'));
@@ -359,15 +380,26 @@ function abrirModalReserva() {
   formReserva.reset();
   mostrarErro('msg-erro-reserva', '');
 
-  selectMesaReserva.replaceChildren(...mesas
+  // Uma caixa por mesa ativa; várias podem ser marcadas (grupo grande).
+  opcoesMesasReserva.replaceChildren(...mesas
     .filter((mesa) => mesa.situacao !== 'inativa')
     .sort((a, b) => a.numero - b.numero)
-    .map((mesa) => {
-      const opcao = document.createElement('option');
-      opcao.value = mesa.id_mesa;
-      opcao.textContent = `Mesa ${tresDigitos(mesa.numero)} — ${mesa.capacidade} ${mesa.capacidade === 1 ? 'lugar' : 'lugares'}`;
-      return opcao;
+    .flatMap((mesa) => {
+      const caixa = document.createElement('input');
+      caixa.type = 'checkbox';
+      caixa.id = `reserva-mesa-${mesa.id_mesa}`;
+      caixa.value = mesa.id_mesa;
+      caixa.dataset.capacidade = mesa.capacidade;
+      const rotulo = document.createElement('label');
+      rotulo.htmlFor = caixa.id;
+      const numero = document.createElement('strong');
+      numero.textContent = tresDigitos(mesa.numero);
+      const lugares = document.createElement('span');
+      lugares.textContent = plural(mesa.capacidade, 'lugar', 'lugares');
+      rotulo.append(numero, lugares);
+      return [caixa, rotulo];
     }));
+  atualizarCapacidade();
 
   dataReserva.min = hoje;
   dataReserva.definir(filtroData.ultimoValido || hoje);
@@ -376,9 +408,28 @@ function abrirModalReserva() {
   modalReserva.classList.add('aberto');
 }
 
+const mesasMarcadas = () => [...opcoesMesasReserva.querySelectorAll('input:checked')];
+
+/** Mostra quantas mesas estão marcadas e quantos lugares elas somam. */
+function atualizarCapacidade() {
+  const marcadas = mesasMarcadas();
+  const lugares = marcadas.reduce((soma, caixa) => soma + Number(caixa.dataset.capacidade), 0);
+  dicaCapacidade.textContent = marcadas.length
+    ? `${plural(marcadas.length, 'mesa escolhida', 'mesas escolhidas')}: ${plural(lugares, 'lugar', 'lugares')} no total.`
+    : 'Escolha uma ou mais mesas.';
+}
+
+opcoesMesasReserva.addEventListener('change', atualizarCapacidade);
+
 formReserva.addEventListener('submit', async (evento) => {
   evento.preventDefault();
   mostrarErro('msg-erro-reserva', '');
+
+  const idsMesas = mesasMarcadas().map((caixa) => Number(caixa.value));
+  if (!idsMesas.length) {
+    mostrarErro('msg-erro-reserva', 'Escolha ao menos uma mesa para a reserva.');
+    return;
+  }
 
   const data = dataReserva.valor;
   const entrada = entradaReserva.valor;
@@ -393,7 +444,7 @@ formReserva.addEventListener('submit', async (evento) => {
   }
 
   const corpo = {
-    id_mesa: Number(selectMesaReserva.value),
+    id_mesas: idsMesas,
     nome_cliente: document.getElementById('reserva-responsavel').value.trim(),
     inicio_em: `${data}T${entrada}`,
     fim_em: `${data}T${saida}`,
@@ -403,7 +454,7 @@ formReserva.addEventListener('submit', async (evento) => {
   try {
     await api('/reservas', { metodo: 'POST', corpo });
   } catch (e) {
-    mostrarErro('msg-erro-reserva', e.message); // ex.: conflito de horário (RN05) ou mesa pequena
+    mostrarErro('msg-erro-reserva', e.message); // ex.: conflito de horário (RN05) ou mesas pequenas
     return;
   }
 
