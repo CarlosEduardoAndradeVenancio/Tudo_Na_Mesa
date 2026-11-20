@@ -16,16 +16,19 @@ Eles refletem o **código atual** (`database/init/001-schema.sql`, `backend/src/
 
 ## Casos de uso
 
-O Mermaid não tem diagrama de casos de uso. Por isso este é escrito em **PlantUML** ([`diagrams/casos-de-uso.puml`](diagrams/casos-de-uso.puml)), o mesmo formato do diagrama original. Para gerar a imagem, cole o arquivo em [plantuml.com/plantuml](https://www.plantuml.com/plantuml) ou use a extensão PlantUML do VS Code. A imagem abaixo foi gerada com o mesmo conteúdo.
+O Mermaid não tem diagrama de casos de uso. Por isso este é escrito em **PlantUML** ([`diagrams/casos-de-uso.puml`](diagrams/casos-de-uso.puml)). A imagem (`casos-de-uso.svg`/`.png`, a mesma da seção 5.1) segue o desenho do grupo: **todos os atores à esquerda** e as ligações com ponta. Ao mudar o diagrama, mantenha os dois iguais.
 
 ![Diagrama de casos de uso](diagrams/casos-de-uso.svg)
 
 Leitura do diagrama:
 
-- **Garçom, Caixa, Cozinha e Administrador são Funcionários** (seta de generalização): todos fazem login e consultam o cardápio. O **Administrador** tem todas as funções e herda os casos de uso das outras (RN02: as permissões se somam), por isso só as ligações exclusivas dele aparecem.
-- Garçom e Caixa fazem o atendimento (UC02, UC03, UC10, UC11, UC12, UC15). Só o Caixa abre comanda de retirada, reserva, recebe pagamentos e vê o histórico e os relatórios.
-- *Confirmar pessoas da reserva* **estende** a abertura e a transferência de comanda: só acontece quando a mesa tem reserva começando em até 1 hora (RN07).
-- Gerenciar funcionários **inclui** redefinir senha (só o administrador troca senhas; não há "esqueci minha senha"). Registrar pedido inclui consultar o cardápio.
+- **Generalização** (triângulo vazado): Cozinha e Garçom são Funcionários (todos fazem login e consultam o cardápio); o Caixa faz tudo o que o Garçom faz; o Administrador herda do Caixa e da Cozinha (RN02: as permissões se somam), por isso só as ligações exclusivas de cada um aparecem.
+- **«include» Verificar Reserva da Mesa** (UC27, RN07): abrir comanda e editar comanda (trocar de mesa) sempre conferem se a mesa tem reserva começando em até 1 hora; se tiver, o sistema pergunta se as pessoas são da reserva.
+- **«include» Verificar Disponibilidade da Mesa** (UC28, RN05): reservar sempre confere se nenhuma das mesas escolhidas já tem reserva no horário e se elas comportam as pessoas.
+- **«extend» Pedir Meio a Meio** (UC29, RN09): opcional no registro do pedido, só para pizzas.
+- **«extend» Atualizar Status Pedido** (UC06): a partir da fila da cozinha (UC19), o funcionário escolhe um pedido e avança o status.
+- **«extend» Redefinir Senha** (UC08): opcional dentro da edição do funcionário (só o administrador troca senhas; não há "esqueci minha senha").
+- Não há *Editar Reserva*: nenhum requisito pede (RF03 é registrar e consultar); o cliente que muda de planos desiste (Cancelar Reserva) e o caixa registra outra.
 
 ## Classes de domínio
 
