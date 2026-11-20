@@ -25,7 +25,7 @@ Uma quantidade de um item do cardápio dentro de um pedido, com o preço copiado
 _Evitar_: Produto vendido
 
 **Sabor**:
-Produto escolhido como parte de um item de pedido em ½ (2 sabores). Só vale para categorias que aceitam fração (pizzas e esfirras); o preço do item é a soma de preço ÷ nº de sabores de cada sabor.
+Produto escolhido como parte de um item de pedido em ½ (2 sabores). Só vale para categorias que aceitam fração (só as pizzas, RN09; a esfirra é sempre inteira); o preço do item é a soma de preço ÷ nº de sabores de cada sabor.
 _Evitar_: Metade, pedaço
 
 **Adicional**:

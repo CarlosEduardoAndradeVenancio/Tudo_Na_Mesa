@@ -8,7 +8,7 @@ declare(strict_types=1);
 /**
  * Itens ativos de categorias ativas: produtos primeiro, depois adicionais.
  * "adicionais": ids (texto "7,8") dos adicionais permitidos que estão ativos, para o garçom oferecer (HU05).
- * "aceita_fracao": a categoria permite pedir em ½ (pizzas e esfirras).
+ * "aceita_fracao": a categoria permite pedir em ½ (só as pizzas, RN09).
  */
 function cardapio_buscar_itens_ativos(): array
 {

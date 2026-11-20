@@ -2,7 +2,7 @@
 // Módulo pedidos — regras de negócio, sem HTTP e sem SQL (funções que só recebem argumentos e decidem).
 // HU05: anotar pedido com itens, quantidade, observação por item e adicionais permitidos (RF05/CA05);
 // o preço é copiado do cardápio na inclusão (RN03). Só em comanda aberta.
-// Pizza/esfirra meio a meio: uma linha com 2 sabores (½) da mesma categoria; o preço da linha é a
+// Pizza meio a meio (RN09): uma linha com 2 sabores (½) da mesma categoria; o preço da linha é a
 // soma de preço ÷ nº de sabores de cada um (pedidos_preco_fracionado).
 // HU07: alterar quantidades, cancelar itens ou o pedido inteiro, sempre com motivo (CA05);
 // RN06: pedido pronto, entregue ou cancelado não muda mais.

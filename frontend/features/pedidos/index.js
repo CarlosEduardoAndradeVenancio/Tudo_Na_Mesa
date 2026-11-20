@@ -1,6 +1,6 @@
 // Detalhe da comanda (/features/pedidos/?comanda=<número>), aberto a partir de comandas.
 // HU05: lista os pedidos e anota pedidos novos (categoria -> produto -> "+"), com observação e
-// adicionais permitidos. Pizzas e esfirras podem ser em ½ (2 sabores).
+// adicionais permitidos. Só pizzas podem ser em ½ (2 sabores, RN09).
 // Os preços são copiados no servidor ao gravar (RN03); aqui é estimativa.
 // HU07: editar (quantidade e cancelar item) e cancelar o pedido, sempre com motivo (CA05);
 // ✏️ e ✕ só aparecem em pedido não iniciado ou em andamento de comanda aberta (RN06; o servidor confere).
