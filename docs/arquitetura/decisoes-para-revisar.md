@@ -264,3 +264,14 @@ Pedido do usuário: revisar os casos de uso; tirar "Editar Reserva" se nenhuma o
 | U8 | Casos novos, numerados a partir do UC27 (o UC21 não foi reaproveitado): **UC27 Verificar Reserva da Mesa** («include» de Abrir e Editar Comanda, RN07), **UC28 Verificar Disponibilidade da Mesa** («include» de Reservar Mesa, RN05) e **UC29 Pedir Meio a Meio** («extend» de Registrar Pedido, RN09). Também: Atualizar Status Pedido «extend» Acompanhar Fila de Pedidos. Os UCs base ganharam a linha "Relacionamento"/"Ponto de extensão" (verde) e a matriz ganhou UC27/UC28/UC29. | São comportamentos que o sistema já tem e se repetem ou são opcionais. | "Informar Motivo" incluído por Editar e Cancelar Pedido (deixei de fora para não poluir). | pendente |
 | U9 | A seta do «extend» de Redefinir Senha passou a sair de Redefinir Senha para Editar Funcionário (notação UML; era o U4). As associações ator → caso continuam com ponta, como o grupo desenhou. | Pedido do usuário. | — | pendente |
 | U10 | A imagem nova (`diagrams/casos-de-uso.png`/`.svg`, e a da seção 5.1 do .docx) foi gerada por script no mesmo estilo do desenho do grupo; o `casos-de-uso.puml` e o `diagramas.md` foram atualizados com o mesmo conteúdo. Resolve o U6. No .docx a imagem passou a ficar **em linha** (centralizada) e menor, para caber na página do título 5.1. | Fonte e imagem iguais. | Redesenhar no draw.io do grupo. | pendente |
+
+## Diagramas de sequência em preto e branco para o draw.io (2026-11-26)
+
+Pedido do usuário: diagramas de sequência básicos, em preto e branco ou num formato que abra no app.diagrams.net.
+
+| # | O que decidi | Por quê | Alternativa | Status |
+| --- | --- | --- | --- | --- |
+| S1 | Um único `docs/arquitetura/diagrams/sequencia.drawio` com **6 páginas**: Login, Abrir comanda (com a reserva da RN07), Registrar pedido, Atualizar status na cozinha, Fechar a conta e Reservar mesa (RN05). Só preto (#000000) e branco. | Os dois fluxos que já existiam mais os principais das HUs; num arquivo só o grupo abre tudo de uma vez. | Um arquivo por fluxo; só os 2 diagramas que já existiam. | pendente |
+| S2 | O `.drawio` é **gerado** por `scripts/gerar-sequencias-drawio.py` (Python, só para a documentação; não faz parte do sistema). Os fluxos foram conferidos em `routes.php` e nos handlers. | Manter "diagrama como código", como o resto da pasta. | Desenhar à mão no draw.io (editar no draw.io também funciona, mas uma nova geração sobrescreve). | pendente |
+| S3 | Nível "básico": sem barras de ativação; seta cheia = chamada, tracejada = resposta, quadros `alt`/`loop`. As imagens PNG da seção 5.6 do .docx (`sequencia-pedido.png`, `sequencia-pagamento.png`) **não** foram trocadas. | O pedido foi o arquivo para o draw.io. | Exportar PNG do draw.io e trocar no .docx. | pendente |
+

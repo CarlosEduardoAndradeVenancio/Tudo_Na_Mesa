@@ -194,6 +194,8 @@ flowchart TD
 
 ## Sequência
 
+Os mesmos fluxos (e mais quatro: login, abrir comanda, atualizar status na cozinha e reservar mesa) também estão em **preto e branco** no arquivo `diagrams/sequencia.drawio`, uma página por fluxo, para abrir e editar em [app.diagrams.net](https://app.diagrams.net) (*Arquivo > Abrir de > Dispositivo*). Ele é gerado por `python3 scripts/gerar-sequencias-drawio.py`; para mudar um fluxo, edite a lista `FLUXOS` do script e gere de novo.
+
 ### Registrar pedido até a cozinha
 
 <!-- diagrama: sequencia-pedido -->
