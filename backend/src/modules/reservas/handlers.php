@@ -1,7 +1,7 @@
 <?php
 // Módulo reservas — handlers HTTP: leem a requisição, chamam regras e queries, devolvem JSON.
 // HU03 (RF03/CA03, RN05): registrar, consultar e excluir (desistência) reservas de mesa.
-// Só caixa e administrador (o roteador confere). Não há tela própria: a tela de mesas
+// Só caixa e administrador registram e excluem; o garçom só consulta (o roteador confere). Não há tela própria: a tela de mesas
 // (frontend/features/mesas) é quem chama estas rotas.
 // Prefixo das funções: reservas_.
 

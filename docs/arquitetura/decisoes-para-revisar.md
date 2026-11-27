@@ -275,3 +275,12 @@ Pedido do usuário: diagramas de sequência básicos, em preto e branco ou num f
 | S2 | O `.drawio` é **gerado** por `scripts/gerar-sequencias-drawio.py` (Python, só para a documentação; não faz parte do sistema). Os fluxos foram conferidos em `routes.php` e nos handlers. | Manter "diagrama como código", como o resto da pasta. | Desenhar à mão no draw.io (editar no draw.io também funciona, mas uma nova geração sobrescreve). | pendente |
 | S3 | Nível "básico": sem barras de ativação; seta cheia = chamada, tracejada = resposta, quadros `alt`/`loop`. As imagens PNG da seção 5.6 do .docx (`sequencia-pedido.png`, `sequencia-pagamento.png`) **não** foram trocadas. | O pedido foi o arquivo para o draw.io. | Exportar PNG do draw.io e trocar no .docx. | pendente |
 
+## Garçom vê as reservas e um card por reserva na tela de mesas (2026-11-27)
+
+Pedido do usuário: o garçom ver nome e horário no card da reserva, como o caixa, mas sem abrir o modal; e corrigir o card que quebrava (texto saindo por baixo) com duas reservas na mesma mesa, separando as reservas em cards diferentes.
+
+| # | O que decidi | Por quê | Alternativa | Status |
+| --- | --- | --- | --- | --- |
+| G1 | `GET /reservas` passou a aceitar o **garçom** (`POST` e `DELETE` continuam só caixa e administrador). A matriz de permissões da especificação ganhou a linha "Consultar reservas" e a decisão 2 da §7 foi anotada. | O garçom precisa saber de quem é a mesa reservada; a rota já existe e só lê. | Mandar cliente e horário junto em `GET /mesas` (sem mexer na permissão de `/reservas`). | pendente |
+| G2 | O garçom continua **sem filtro de data**: a aba "Reservas" mostra as mesas que a view marca agora (RN07) e, em cada uma, as reservas **de hoje** daquela mesa (as mesmas que o caixa vê no dia de hoje). Os cards seguem só consulta. | Não criar nada novo para o garçom. | Mostrar só a reserva que está marcando a mesa agora. | pendente |
+| G3 | Na aba "Reservas", **um card por reserva**: mesa com duas reservas no dia aparece em dois cards (mesmo número, cliente e horário diferentes). No caixa, o modal passa a mostrar e excluir **a reserva do card clicado** (antes era a primeira do dia que ainda não tinha terminado). O card também passou de `height` para `min-height`, para nome comprido não vazar. | O card de altura fixa não cabia duas reservas; assim cada desistência é da reserva certa. | Card maior com as reservas em blocos dentro dele. | pendente |

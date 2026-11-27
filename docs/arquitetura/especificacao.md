@@ -19,7 +19,8 @@ Um funcionário pode ter várias funções; as permissões são a **soma** delas
 | Gerir funcionários (inclusive CPF, senha e inativação) | | | | ✔ |
 | Cadastrar e inativar mesas | | | | ✔ |
 | Ver situação das mesas | ✔ | ✔ | | ✔ |
-| Registrar e consultar reservas | | ✔ | | ✔ |
+| Registrar e excluir reservas | | ✔ | | ✔ |
+| Consultar reservas (cliente e horário no card da mesa) | ✔ | ✔ | | ✔ |
 | Abrir, editar (inclusive transferir de mesa) e cancelar comanda | ✔ | ✔ | | ✔ |
 | Comanda de balcão (online/retirada) | | ✔ | | ✔ |
 | Anotar, editar e cancelar pedido | ✔ | ✔ | | ✔ |
@@ -65,7 +66,7 @@ Marcados ✔ já estão implementados na base; o resto é o roteiro dos módulos
 | funcionarios | `GET /funcionarios` ✔ · `POST /funcionarios` ✔ · `PUT /funcionarios/{id}` ✔ (dados, CPF, senha e `ativo`) | adm | HU09 ✔, HU12 ✔ |
 | mesas | `GET /mesas` ✔ (com situação) | garçom, caixa | RF10 |
 | mesas | `POST /mesas` ✔ · `PUT /mesas/{id}` ✔ (número, capacidade e `ativa`) | adm | HU13 |
-| reservas | `GET /reservas?data=` ✔ (reservas que tocam o dia) · `POST /reservas` ✔ (`{id_mesas: [..], nome_cliente, inicio_em, fim_em, quantidade_pessoas}`: uma ou mais mesas, pessoas até a soma das capacidades; 409 em sobreposição em qualquer das mesas, RN05; as respostas trazem `mesas: [{id_mesa, numero}]`) · `DELETE /reservas/{id}` ✔ (desistência: a reserva é excluída) | caixa | HU03 ✔ |
+| reservas | `GET /reservas?data=` ✔ (reservas que tocam o dia) · `POST /reservas` ✔ (`{id_mesas: [..], nome_cliente, inicio_em, fim_em, quantidade_pessoas}`: uma ou mais mesas, pessoas até a soma das capacidades; 409 em sobreposição em qualquer das mesas, RN05; as respostas trazem `mesas: [{id_mesa, numero}]`) · `DELETE /reservas/{id}` ✔ (desistência: a reserva é excluída) | caixa (o `GET` também garçom) | HU03 ✔ |
 | comandas | `GET /comandas?status=` ✔ (`aberta` por padrão, ordem RN01; inclui número físico) · `GET /comandas/{id}` ✔ · `POST /comandas` ✔ (`{numero, id_mesa, nome_cliente, da_reserva?}`; 409 `mesa_reservada` pela RN07) | garçom, caixa | HU04 |
 | comandas | `POST /comandas/retirada` ✔ (`{numero, nome_cliente}`; rota própria para o roteador garantir o perfil) | caixa | HU10 |
 | comandas | `PUT /comandas/{id}` ✔ (`{numero, nome_cliente, id_mesa, da_reserva?}`; trocar `id_mesa` é a **transferência**) · `POST /comandas/{id}/cancelar` ✔ (`{motivo}`; só sem pedido válido) | garçom, caixa | HU04 (RF04/CA04) |
@@ -149,7 +150,7 @@ Reservas não têm tela própria: a HU03 é feita pela tela `mesas/`, que chama 
 | `comandas/` ✔ (lista e abertura) · `pedidos/?comanda=<n>` ✔ (detalhe da comanda com pedidos, histórico e total; "Novo pedido", "Editar" e "Cancelar pedido"; "Editar comanda", que também transfere de mesa, e "Cancelar comanda") | garçom, caixa (balcão: só caixa) | HU04 ✔, HU10 ✔, HU05 ✔, HU07 ✔ |
 | `comandas/relatorio.html` ✔ (relatório de pedidos do período: totais, faturamento, ticket médio e itens mais pedidos; imprimir/PDF) | caixa | HU14 ✔ |
 | `pagamentos/relatorio.html` ✔ (relatório de pagamentos do período, filtro por forma, distribuição por forma; imprimir/PDF) | caixa | HU15 ✔ |
-| `mesas/` ✔ (situação por data, ocupar a mesa abrindo comanda, cadastro; reservas do dia, "+ Nova Reserva" e desistência — status Reserva → livre — só para o caixa) | garçom, caixa | HU03 ✔, HU13 ✔, HU16 ✔ |
+| `mesas/` ✔ (situação por data, ocupar a mesa abrindo comanda, cadastro; reservas do dia com um card por reserva, "+ Nova Reserva" e desistência — status Reserva → livre — só para o caixa; o garçom vê cliente e horário das reservas de hoje, só consulta) | garçom, caixa | HU03 ✔, HU13 ✔, HU16 ✔ |
 | `cozinha/` ✔ (fila com filtros por status, polling de 3 s e botão do próximo passo) | cozinha | HU06 ✔ |
 | `pagamentos/` ✔ (pagamentos do dia e total; o recebimento é o "Fechar conta" do detalhe da comanda) | caixa | HU08 ✔, HU11 |
 | `funcionarios/` ✔ (lista, cadastro e edição em modal) | administrador | HU09 ✔, HU12 ✔ |
@@ -197,7 +198,7 @@ Segue o plano de sprints da documentação; cada etapa entrega algo que já roda
 | # | Decisão | Base na documentação | Alternativa |
 | --- | --- | --- | --- |
 | 1 | **Login pelo CPF** (sem coluna `login`) | UC01 e protótipo da tela de login | Login próprio (o RF01 fala em "login e senha") |
-| 2 | **Reservas só por caixa e administrador** | RN05, RF03, UC04 | Incluir o garçom (a HU03 cita "caixa ou garçom") |
+| 2 | **Reservas só por caixa e administrador** (desde 2026-11-27 o garçom **consulta**: vê cliente e horário no card da mesa, sem registrar nem excluir) | RN05, RF03, UC04 | Incluir o garçom (a HU03 cita "caixa ou garçom") |
 | 3 | **Reserva pode ter várias mesas** (implementado em 2026-11-20: a tela de mesas marca uma ou mais mesas, e as pessoas cabem na soma das capacidades) | MR (`reser_mesa`), RF03 e CA03 revisados | Uma mesa por reserva (mais simples) |
 | 4 | **MariaDB** em vez de MySQL | Mesma família do XAMPP que o grupo conhece | MySQL 8.4 (sem diferença para o projeto) |
 | 5 | **Tela inicial com menu** para todos | Protótipo "Tela Inicial" | Mandar cada função direto para sua tela |

@@ -57,8 +57,8 @@ rota('GET',  '/comandas/{id}/pagamento', 'pagamentos_buscar_comanda', ['garcom',
 rota('POST', '/comandas/{id}/pagamento', 'pagamentos_fechar_comanda', ['caixa']);
 rota('GET',  '/pagamentos',              'pagamentos_listar',         ['caixa']);
 
-// --- reservas (HU03, RN05: só caixa e administrador) -------------
-rota('GET',    '/reservas',      'reservas_listar',          ['caixa']);
+// --- reservas (HU03, RN05: só caixa e administrador registram; o garçom só consulta) ---
+rota('GET',    '/reservas',      'reservas_listar',          ['garcom', 'caixa']); // garçom: nome e horário no card da mesa
 rota('POST',   '/reservas',      'reservas_registrar',       ['caixa']);
 rota('DELETE', '/reservas/{id}', 'reservas_excluir_reserva', ['caixa']); // desistência
 

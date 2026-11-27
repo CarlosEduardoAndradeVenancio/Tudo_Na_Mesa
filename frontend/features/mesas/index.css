@@ -78,7 +78,7 @@ body {
   }
 
   .card {
-    height: 7rem;
+    min-height: 7rem;
   }
 
   .card h2 {
@@ -87,7 +87,7 @@ body {
 }
 
 .card {
-  height: 10rem;
+  min-height: 10rem; /* min: nome comprido não vaza do card */
   display: flex;
   justify-content: center;
   flex-direction: column;

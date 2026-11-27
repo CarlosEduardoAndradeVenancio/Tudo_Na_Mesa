@@ -6,11 +6,13 @@
 //   quando a conta é paga ou a comanda é cancelada (ADR 0004).
 // - RN07: de 1 hora antes do início até o fim da reserva, a mesa só recebe as pessoas da reserva.
 //   Ocupar a partir do status "Reserva" já é a reserva chegando; nos outros casos a tela pergunta.
-// - Reservas (HU03): só caixa e administrador registram e consultam (RN05). Uma reserva pode ter várias
+// - Reservas (HU03): só caixa e administrador registram e excluem (RN05). Uma reserva pode ter várias
 //   mesas (grupos grandes), e as pessoas cabem na soma das capacidades. Na data escolhida, mesa com
-//   reserva aparece em "Reservas"; trocar o status de uma mesa reservada para livre exclui a reserva
-//   (desistência), como o protótipo fazia. O garçom não vê a data e vê as reservas que a view marca agora;
-//   para ele os cards são só consulta (sem modal): a mesa fica ocupada quando ele abre a comanda.
+//   reserva aparece em "Reservas", com um card por reserva (duas reservas na mesma mesa = dois cards);
+//   trocar o status de uma mesa reservada para livre exclui aquela reserva (desistência), como o
+//   protótipo fazia. O garçom não vê a data: vê as mesas que a view marca agora como reservadas, com
+//   cliente e horário das reservas de hoje, mas os cards são só consulta (sem modal): a mesa fica
+//   ocupada quando ele abre a comanda.
 // - O administrador também edita número, capacidade e ativa/inativa (HU13) e tem a aba "Mesas inativas".
 // Atualiza sozinha a cada 3 s (ADR 0006).
 import { api } from '/assets/js/api.js';
@@ -67,21 +69,15 @@ function situacaoNoDia(mesa) {
   return 'livre';
 }
 
-/** A reserva do dia que o modal mostra: a primeira que ainda não terminou (ou a primeira do dia). */
-function reservaDoDia(mesa) {
-  const reservas = reservasPorMesa.get(mesa.id_mesa) ?? [];
-  const agora = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16); // hora local
-  return reservas.find((reserva) => reserva.fim_em.slice(0, 16) > agora) ?? reservas[0] ?? null;
-}
-
 // ===== Lista =====
 
-function criarCard(mesa) {
+/** Card da mesa; na aba "Reservas", um card por reserva (`reserva`), para o texto caber no card. */
+function criarCard(mesa, reserva = null) {
   const card = document.createElement('div');
   card.className = 'card';
   // O garçom só consulta: a mesa fica ocupada ao abrir a comanda (tela Comandas), sem modal aqui.
   if (podeReservar) {
-    card.addEventListener('click', () => abrirModal(mesa));
+    card.addEventListener('click', () => abrirModal(mesa, reserva));
   } else {
     card.classList.add('card-leitura');
   }
@@ -91,23 +87,21 @@ function criarCard(mesa) {
   card.append(numero);
 
   // Nas reservas: cliente em negrito e o horário embaixo, como no protótipo.
-  if (situacaoNoDia(mesa) === 'reservada') {
-    for (const reserva of reservasPorMesa.get(mesa.id_mesa) ?? []) {
-      const cliente = document.createElement('p');
-      const nome = document.createElement('strong');
-      nome.textContent = reserva.nome_cliente;
-      cliente.append(nome);
-      const horario = document.createElement('p');
-      horario.className = 'info-reserva';
-      horario.textContent = `${hora(reserva.inicio_em)}h - ${hora(reserva.fim_em)}h`;
-      card.append(cliente, horario);
-      const outras = reserva.mesas.filter((outra) => outra.id_mesa !== mesa.id_mesa);
-      if (outras.length) {
-        const junto = document.createElement('p');
-        junto.className = 'info-reserva';
-        junto.textContent = `Junto com ${listarMesas(outras)}`;
-        card.append(junto);
-      }
+  if (reserva) {
+    const cliente = document.createElement('p');
+    const nome = document.createElement('strong');
+    nome.textContent = reserva.nome_cliente;
+    cliente.append(nome);
+    const horario = document.createElement('p');
+    horario.className = 'info-reserva';
+    horario.textContent = `${hora(reserva.inicio_em)}h - ${hora(reserva.fim_em)}h`;
+    card.append(cliente, horario);
+    const outras = reserva.mesas.filter((outra) => outra.id_mesa !== mesa.id_mesa);
+    if (outras.length) {
+      const junto = document.createElement('p');
+      junto.className = 'info-reserva';
+      junto.textContent = `Junto com ${listarMesas(outras)}`;
+      card.append(junto);
     }
   } else {
     // Nas outras abas, no lugar do cliente: a capacidade, no mesmo estilo ("4 lugares").
@@ -123,31 +117,34 @@ function criarCard(mesa) {
 function mostrarMesas() {
   container.replaceChildren(...mesas
     .filter((mesa) => situacaoNoDia(mesa) === filtroAtual)
-    .map(criarCard));
+    .flatMap((mesa) => {
+      const reservas = filtroAtual === 'reservada' ? reservasPorMesa.get(mesa.id_mesa) ?? [] : [];
+      // Mesa reservada pela view sem reserva na lista (não deve acontecer): mostra só o card da mesa.
+      return reservas.length ? reservas.map((reserva) => criarCard(mesa, reserva)) : [criarCard(mesa)];
+    }));
 }
 
 async function carregarMesas() {
   const [dadosMesas, dadosReservas] = await Promise.all([
     api('/mesas'),
-    podeReservar ? api(`/reservas${filtroData.ultimoValido ? `?data=${filtroData.ultimoValido}` : ''}`) : null,
+    // O garçom não escolhe a data: sem "?data=", o backend devolve as reservas de hoje.
+    api(`/reservas${podeReservar && filtroData.ultimoValido ? `?data=${filtroData.ultimoValido}` : ''}`),
   ]);
   mesas = dadosMesas.mesas;
-  if (dadosReservas) {
-    const porMesa = new Map();
-    // Uma reserva com várias mesas aparece em cada uma delas.
-    for (const reserva of dadosReservas.reservas) {
-      for (const { id_mesa: idMesa } of reserva.mesas) {
-        if (!porMesa.has(idMesa)) porMesa.set(idMesa, []);
-        porMesa.get(idMesa).push(reserva);
-      }
+  const porMesa = new Map();
+  // Uma reserva com várias mesas aparece em cada uma delas.
+  for (const reserva of dadosReservas.reservas) {
+    for (const { id_mesa: idMesa } of reserva.mesas) {
+      if (!porMesa.has(idMesa)) porMesa.set(idMesa, []);
+      porMesa.get(idMesa).push(reserva);
     }
-    reservasPorMesa = porMesa;
-    if (!hoje) {
-      // Primeira carga: o backend responde com o dia de hoje (fuso America/Sao_Paulo).
-      hoje = dadosReservas.data;
-      filtroData.min = hoje;
-      filtroData.definir(hoje);
-    }
+  }
+  reservasPorMesa = porMesa;
+  if (podeReservar && !hoje) {
+    // Primeira carga: o backend responde com o dia de hoje (fuso America/Sao_Paulo).
+    hoje = dadosReservas.data;
+    filtroData.min = hoje;
+    filtroData.definir(hoje);
   }
   mostrarMesas();
 }
@@ -204,7 +201,8 @@ function verificarStatus() {
   campoNumeroComanda.required = ocupar;
 }
 
-function abrirModal(mesa) {
+/** `reserva`: a reserva do card clicado (aba "Reservas"); é ela que o status "Reserva" mostra e exclui. */
+function abrirModal(mesa, reserva = null) {
   mesaSendoEditada = mesa;
   formEditar.reset();
   document.getElementById('modal-titulo').textContent = `Mesa ${tresDigitos(mesa.numero)}`;
@@ -217,7 +215,7 @@ function abrirModal(mesa) {
   }
 
   const situacao = situacaoNoDia(mesa);
-  reservaAberta = situacao === 'reservada' ? reservaDoDia(mesa) : null;
+  reservaAberta = situacao === 'reservada' ? reserva : null;
   statusOriginal = situacao === 'reservada' ? 'reserva' : situacao;
 
   grupoStatus.hidden = situacao === 'inativa';
