@@ -1,0 +1,197 @@
+/* Tela de mesas, como na branch frontend (mesas/mesas.html). */
+
+body {
+  display: block;
+  padding-top: 140px;
+}
+
+.linha-controles {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto 2rem auto;
+  padding: 0 2rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.filtros {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+/* Filtro de data, com o visual dos botões de filtro (protótipo). */
+.input-data-filtro {
+  background-color: var(--cor-superficie);
+  color: var(--cor-texto);
+  border: 0.1rem solid var(--cor-borda);
+  padding: 0.7rem 1rem;
+  border-radius: 2rem;
+  font-size: 0.95rem;
+  outline: none;
+}
+
+/* Largura fixa do filtro de data (dd/mm/aaaa + ícone do calendário). */
+.filtros .campo-data-br {
+  width: 11rem;
+}
+
+.acoes {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.3rem;
+  max-width: 80%;
+  margin: 0 auto;
+  padding: 0 2rem 2rem 2rem;
+}
+
+@media (max-width: 768px) {
+  .linha-controles {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .acoes {
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 600px) {
+  .linha-controles {
+    padding: 0 1rem;
+  }
+
+  .grid {
+    max-width: 100%;
+    padding: 0 1rem 2rem;
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  }
+
+  .card {
+    min-height: 7rem;
+  }
+
+  .card h2 {
+    font-size: 2.2rem;
+  }
+}
+
+.card {
+  min-height: 10rem; /* min: nome comprido não vaza do card */
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  cursor: pointer;
+}
+
+.card h2 {
+  font-size: 3rem;
+}
+
+.card:hover p {
+  color: var(--cor-sobre-destaque);
+}
+
+/* Garçom: card só para consulta, sem clique nem destaque no hover. */
+.card.card-leitura {
+  cursor: default;
+}
+
+.card.card-leitura:hover {
+  background-color: var(--cor-superficie);
+}
+
+.card.card-leitura:hover h2 {
+  color: var(--cor-destaque);
+}
+
+.card.card-leitura:hover p {
+  color: var(--cor-texto-suave);
+}
+
+/* Cliente e horário da reserva no card */
+.card p.info-reserva {
+  font-size: 0.8rem;
+  margin-top: 0.4rem;
+}
+
+/* Entrada e saída lado a lado (protótipo) */
+.linha-campos {
+  display: flex;
+  gap: 1rem;
+}
+
+.linha-campos .campo-grupo {
+  flex: 1;
+}
+
+/* Nova Reserva: mesas como botões marcáveis (uma reserva pode ter várias mesas) */
+.rotulo-campo {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--cor-rotulo);
+}
+
+.opcoes-mesas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  gap: 0.5rem;
+  max-height: 11rem;
+  overflow-y: auto;
+}
+
+.opcoes-mesas input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.opcoes-mesas label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  padding: 0.5rem 0.25rem;
+  border-radius: 1rem;
+  background-color: var(--cor-campo);
+  color: var(--cor-texto-campo);
+  cursor: pointer;
+  user-select: none;
+}
+
+.opcoes-mesas label strong {
+  font-size: 1rem;
+}
+
+.opcoes-mesas label span {
+  font-size: 0.75rem;
+}
+
+.opcoes-mesas input:checked + label {
+  background-color: var(--cor-destaque);
+  color: var(--cor-sobre-destaque);
+}
+
+.opcoes-mesas input:focus-visible + label {
+  outline: 2px solid var(--cor-destaque);
+  outline-offset: 2px;
+}
+
+.dica-capacidade {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  color: var(--cor-rotulo);
+}

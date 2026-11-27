@@ -1,0 +1,294 @@
+/* Relatórios (pagamentos e comandas), como na branch frontend (relatorio-pags.html e relatorio.html). */
+
+.conteudo-relatorio {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 9rem 1rem 2rem 1rem;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
+}
+
+.kpi-card {
+  background-color: var(--cor-campo);
+  border-radius: 1rem;
+  padding: 1.5rem;
+}
+
+.kpi-card h3 {
+  margin: 0 0 0.5rem 0;
+  font-size: 0.95rem;
+  color: var(--cor-texto-campo);
+}
+
+.kpi-card .valor {
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: var(--cor-texto-campo);
+  margin: 0;
+}
+
+.secao-tabela {
+  background-color: var(--cor-superficie);
+  border-radius: 1rem;
+  padding: 1.5rem;
+  overflow-x: auto;
+}
+
+.secao-tabela h2 {
+  color: var(--cor-destaque);
+  margin-top: 0;
+  font-size: 1.4rem;
+  margin-bottom: 1rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.95rem;
+}
+
+th,
+td {
+  padding: 0.8rem 1rem;
+  border-bottom: 0.1rem solid var(--cor-linha-relatorio);
+}
+
+th {
+  color: var(--cor-destaque);
+}
+
+td {
+  color: var(--cor-rotulo);
+}
+
+/* Tabelas de largura automática: números e valores só quebram entre palavras (senão um nome longo
+   espremia essas colunas letra por letra). O item do ranking quebra palavra só se ela não couber
+   e tem largura mínima, para "Calabresa" não virar "Cal/abr/esa". */
+th,
+td {
+  overflow-wrap: normal;
+}
+
+#tabela-relatorio-corpo td:nth-child(2) {
+  min-width: 8rem;
+  overflow-wrap: anywhere;
+}
+
+.celula-vazia {
+  text-align: center;
+}
+
+.acoes-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Período do relatório: "Período: [início] a [fim]" (padrão: hoje; não aceita dia futuro). */
+.filtro-periodo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  color: var(--cor-rotulo);
+  font-size: 0.95rem;
+}
+
+.filtro-periodo-titulo {
+  color: var(--cor-destaque);
+  font-weight: bold;
+}
+
+/* Rótulo só para leitor de tela (os campos já são explicados por "Período: ... a ..."). */
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* O cabeçalho do documento só existe no papel. */
+.cabecalho-impressao {
+  display: none;
+}
+
+.filtro-periodo input,
+.filtro-periodo select {
+  padding: 0.55rem 1rem;
+  border: none;
+  border-radius: 1.5rem;
+  background-color: var(--cor-campo);
+  color: var(--cor-texto-campo);
+  font: inherit;
+}
+
+.btn-imprimir {
+  background-color: var(--cor-destaque);
+  color: var(--cor-sobre-destaque);
+  border: none;
+  padding: 0.7rem 1.5rem;
+  border-radius: 1.5rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btn-imprimir:hover {
+  filter: brightness(1.1);
+}
+
+/* Cores dos números de comandas abertas e fechadas */
+.kpi-card .valor.positivo {
+  color: var(--cor-kpi-positivo);
+}
+
+.kpi-card .valor.negativo {
+  color: var(--cor-kpi-negativo);
+}
+
+@media (max-width: 600px) {
+  .conteudo-relatorio {
+    padding-top: 8rem;
+  }
+
+  .secao-tabela {
+    padding: 1rem;
+  }
+
+  th,
+  td {
+    padding: 0.6rem 0.4rem;
+    font-size: 0.8rem; /* as 5 colunas do ranking cabem em 360 px sem rolar */
+  }
+
+  #tabela-relatorio-corpo td:nth-child(2) {
+    min-width: 5.5rem;
+  }
+}
+
+/* ===== Impressão: documento formal, sem cores, sem botões nem campos ===== */
+@media print {
+  @page {
+    size: A4;
+    margin: 1.8cm 1.5cm;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 11pt;
+  }
+
+  #cabecalho,
+  .acoes-topo,
+  .msg-erro {
+    display: none !important;
+  }
+
+  .conteudo-relatorio {
+    max-width: none;
+    padding: 0;
+  }
+
+  .cabecalho-impressao {
+    display: block;
+    border-bottom: 2px solid #000;
+    padding-bottom: 0.6rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .cabecalho-impressao h1 {
+    margin: 0 0 0.4rem;
+    font-size: 17pt;
+    font-weight: bold;
+    color: #000;
+  }
+
+  .cabecalho-impressao p {
+    margin: 0;
+    font-size: 10pt;
+  }
+
+  /* Resumo em quadros com borda fina, lado a lado. */
+  .kpi-grid {
+    grid-template-columns: repeat(auto-fit, minmax(4cm, 1fr));
+    gap: 0;
+    margin-bottom: 1.2rem;
+    border: 1px solid #000;
+  }
+
+  .kpi-card {
+    background: none;
+    border: none;
+    border-left: 1px solid #000;
+    border-radius: 0;
+    padding: 0.5rem 0.7rem;
+  }
+
+  .kpi-card:first-child {
+    border-left: none;
+  }
+
+  .kpi-card h3 {
+    color: #000;
+    font-size: 9pt;
+    font-weight: normal;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .kpi-card .valor,
+  .kpi-card .valor.positivo,
+  .kpi-card .valor.negativo {
+    color: #000;
+    font-size: 14pt;
+  }
+
+  .secao-tabela {
+    background: none;
+    border-radius: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .secao-tabela h2 {
+    color: #000;
+    font-size: 12pt;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.4rem;
+  }
+
+  table {
+    font-size: 10pt;
+    border: 1px solid #000;
+  }
+
+  th,
+  td {
+    color: #000;
+    padding: 0.3rem 0.5rem;
+    border: 1px solid #000;
+  }
+
+  th {
+    background: none;
+    font-weight: bold;
+  }
+
+  tr {
+    break-inside: avoid;
+  }
+}

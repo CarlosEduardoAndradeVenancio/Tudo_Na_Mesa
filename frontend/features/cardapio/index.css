@@ -1,0 +1,219 @@
+/* Tela de cardápio, como na branch frontend (cardapio/cardapio.html). */
+
+/* "+ Novo item" à esquerda e os filtros logo depois, na largura da grade (quebram linha se faltar espaço). */
+.linha-controles {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 15px;
+  width: 100%;
+  max-width: 80%;
+  margin: 10rem auto 0;
+  padding: 1rem 2rem;
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 15px;
+}
+
+.acoes {
+  order: -1;
+}
+
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 2rem;
+  max-width: 80%;
+  margin: 0 auto;
+  padding: 3rem 2rem 2rem 2rem;
+}
+
+.btn-novo {
+  padding: 0.6rem 1.1rem;
+  border-radius: 1.5rem;
+  font-size: 0.95rem;
+}
+
+/* ===== Itens ativados x desativados ===== */
+.card {
+  position: relative;
+  border: 0.1rem solid transparent; /* reserva o espaço da borda para o card não "pular" */
+}
+
+/* Card desativado: borda tracejada, fundo mais escuro e textos apagados */
+.card.item-desativado {
+  border: 0.1rem dashed var(--cor-desativado-borda);
+  background-color: var(--cor-desativado-fundo);
+}
+
+.card.item-desativado h2,
+.card.item-desativado p {
+  color: var(--cor-desativado-texto);
+}
+
+.card.item-desativado:hover {
+  border-color: var(--cor-destaque);
+}
+
+/* Selo de status */
+.selo-status {
+  display: inline-block;
+  margin-top: 0.8rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: 2rem;
+  font-size: 0.75rem;
+  font-weight: bold;
+}
+
+.selo-ativado {
+  background: var(--cor-sucesso-fundo);
+  color: var(--cor-sucesso);
+}
+
+.selo-desativado {
+  background: var(--cor-perigo);
+  color: var(--cor-sobre-botao);
+}
+
+/* Caixa do modal: limita a altura e organiza em coluna */
+#modal-editar .modal-conteudo {
+  width: min(92vw, 520px);
+  max-height: 90vh;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+#modal-editar .modal-conteudo h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+/* Área dos campos: é ela que rola quando a tela é pequena */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem 0.8rem;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+  min-height: 0; /* necessário para o scroll funcionar dentro do flex */
+}
+
+.form-grid .campo-grupo {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.form-grid .campo-grupo.largo {
+  grid-column: 1 / -1;
+}
+
+.form-grid label {
+  font-size: 0.85rem;
+}
+
+.form-grid input[type="text"],
+.form-grid input[type="number"] {
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  font-size: 0.95rem;
+}
+
+.form-grid textarea {
+  width: 100%;
+  min-height: 4rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 0.5rem;
+  border: 0.1rem solid var(--cor-textarea-borda);
+  background-color: var(--cor-textarea-fundo);
+  color: var(--cor-campo);
+  font-family: inherit;
+  font-size: 0.95rem;
+  resize: vertical;
+}
+
+/* Radios (Categoria / Status) e caixas (Adicionais) na mesma linha */
+.campo-radio {
+  flex-direction: row !important;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem !important;
+}
+
+.campo-radio > label:first-child {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.campo-radio > input {
+  width: auto;
+  padding: 0;
+  margin: 0;
+}
+
+.campo-radio > label:not(:first-child) {
+  display: inline;
+  margin: 0;
+}
+
+.campo-radio[hidden] {
+  display: none;
+}
+
+#msg-erro {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+/* Rodapé fixo com Inativar / Cancelar / Salvar */
+#modal-editar .modal-botoes {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(128, 128, 128, 0.3);
+}
+
+.btn-excluir {
+  background-color: var(--cor-perigo);
+  border: none;
+  color: var(--cor-sobre-botao);
+  font-weight: bold;
+  padding: 0.7rem 1.2rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+/* Celular: campos em uma coluna só */
+@media (max-width: 480px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Celular: controles e grade na largura toda, cards em duas colunas. */
+@media (max-width: 600px) {
+  .linha-controles {
+    max-width: 100%;
+    padding: 1rem;
+  }
+
+  .grid {
+    max-width: 100%;
+    padding: 1.5rem 1rem;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  }
+}

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Relatório de Comandas — TudoNaMesa</title>
+  <link rel="stylesheet" href="/assets/css/global.css">
+  <link rel="stylesheet" href="/assets/css/relatorio.css">
+</head>
+<body>
+  <header id="cabecalho"></header>
+
+  <main class="conteudo-relatorio">
+    <!-- Só na impressão: título e período do relatório. -->
+    <div class="cabecalho-impressao">
+      <h1>Relatório Geral de Comandas</h1>
+      <p id="impressao-periodo"></p>
+    </div>
+
+    <div class="acoes-topo">
+      <!-- Período do relatório (máx. 31 dias). -->
+      <div class="filtro-periodo">
+        <span class="filtro-periodo-titulo">Período:</span>
+        <label class="visualmente-oculto" for="periodo-de">Data inicial</label>
+        <input type="date" id="periodo-de">
+        <span>a</span>
+        <label class="visualmente-oculto" for="periodo-ate">Data final</label>
+        <input type="date" id="periodo-ate">
+      </div>
+      <button type="button" class="btn-imprimir" id="btn-imprimir">Imprimir / Salvar PDF</button>
+    </div>
+    <p id="msg-erro-periodo" class="msg-erro" hidden></p>
+
+    <!-- KPIs / Resumo Executivo -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <h3>Total de Comandas</h3>
+        <p class="valor" id="kpi-total">0</p>
+      </div>
+      <div class="kpi-card">
+        <h3>Comandas Abertas</h3>
+        <p class="valor positivo" id="kpi-abertas">0</p>
+      </div>
+      <div class="kpi-card">
+        <h3>Comandas Fechadas</h3>
+        <p class="valor negativo" id="kpi-fechadas">0</p>
+      </div>
+      <div class="kpi-card">
+        <h3>Faturamento</h3>
+        <p class="valor" id="kpi-faturamento">R$ 0,00</p>
+      </div>
+      <div class="kpi-card">
+        <h3>Ticket Médio</h3>
+        <p class="valor" id="kpi-ticket">R$ 0,00</p>
+      </div>
+    </div>
+
+    <!-- Ranking dos itens dos pedidos do período (½ conta como fração) -->
+    <div class="secao-tabela">
+      <h2>Itens Mais Pedidos</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Item</th>
+            <th>Categoria</th>
+            <th>Quantidade</th>
+            <th>Valor Vendido</th>
+          </tr>
+        </thead>
+        <tbody id="tabela-relatorio-corpo"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script type="module" src="/features/comandas/relatorio.js"></script>
+</body>
+</html>

@@ -1,0 +1,581 @@
+/* Estilos base do TudoNaMesa, adaptados do global.css da branch frontend:
+   tema escuro, laranja nos destaques e fonte Questrial.
+   Use as variáveis abaixo em vez de cores soltas.
+   A CSP do Apache bloqueia <style> e style="": todo estilo mora em arquivo. */
+
+@font-face {
+  font-family: 'Questrial';
+  src: url('/assets/fonts/Questrial-Regular.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+:root {
+  --cor-fundo: #000;            /* Fundo da página e do cabeçalho */
+  --cor-superficie: #1f1f23;    /* Cards e modais */
+  --cor-destaque: #f98000;      /* Laranja: títulos, botões e hover dos cards */
+  --cor-texto: #fff8f0;         /* Texto principal */
+  --cor-texto-suave: #aaaaaa;   /* Descrições dos cards */
+  --cor-rotulo: #ccc;           /* Rótulos de campos e botão cancelar */
+  --cor-borda: #555;            /* Bordas dos filtros e do cancelar */
+  --cor-campo: #fff;            /* Fundo dos campos */
+  --cor-texto-campo: #121214;   /* Texto dentro dos campos */
+  --cor-sobre-destaque: #000;   /* Texto sobre o laranja */
+  --cor-erro: red;              /* Mensagens de erro dos formulários */
+  --cor-perigo: #a71005;        /* Botão vermelho de ação destrutiva (inativar) */
+  --cor-sucesso: #66bb6a;                       /* Selo "Ativado" */
+  --cor-sucesso-fundo: rgba(46, 125, 50, 0.25);
+  --cor-desativado-fundo: #151517;              /* Card de item desativado */
+  --cor-desativado-borda: #666;
+  --cor-desativado-texto: #777;
+  --cor-textarea-fundo: #121214;                /* Textarea (descrição do item) */
+  --cor-textarea-borda: #444;
+  --cor-destaque-claro: #ff9a1f;                /* Hover dos botões laranja da cozinha */
+  --cor-destaque-escuro: #b85e00;               /* Botão ½ marcado nos pedidos */
+  --cor-cinza-claro: #707070;                   /* Hover dos botões cinza (#555) */
+  --cor-texto-tabela: #dedede;                  /* Texto das tabelas */
+  --cor-linha-tabela: #252525;                  /* Linha entre as linhas das tabelas */
+  --cor-linha-relatorio: #333;
+  --cor-kpi-positivo: #4ade80;                  /* Relatório: comandas abertas */
+  --cor-kpi-negativo: #f87171;                  /* Relatório: comandas fechadas; pedido cancelado */
+  --cor-status-andamento: #fbbf24;              /* Pedido ainda na cozinha (verde = --cor-kpi-positivo) */
+  --cor-fundo-escuro: #121214;                  /* Cards de categoria e linhas de produto */
+  --cor-borda-escura: #2a2a30;                  /* Linhas da tabela de pedidos */                  /* Linhas das tabelas dos relatórios */
+  --cor-destaque-hover-icone: #ffad42;          /* Hover de ícones laranja (olho dos pagamentos) */
+  --cor-botao: #d75b23;         /* .botao (abertura) */
+  --cor-sobre-botao: #fff;
+
+  color-scheme: dark;
+  font-family: 'Questrial', sans-serif;
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Questrial', sans-serif;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  /* Nome, descrição ou observação longa (até sem espaço) quebra a linha em vez de sair do card,
+     do modal ou da tabela. Só quebra no meio da palavra quando ela não cabe na linha. */
+  overflow-wrap: anywhere;
+}
+
+/* Rótulo de botão só quebra entre palavras ("Inativar" não vira "Inativ/ar"). */
+button {
+  overflow-wrap: normal;
+}
+
+a {
+  text-decoration: none;
+}
+
+.botao {
+  display: inline-block;
+  padding: .75rem 1rem;
+  border-radius: .5rem;
+  background: var(--cor-botao);
+  color: var(--cor-sobre-botao);
+  text-decoration: none;
+}
+
+/* O cartão cresce e encolhe de forma fluida, com largura base de 12rem */
+.card {
+  background-color: var(--cor-superficie);
+  flex: 1 1 12rem;
+  max-width: 12rem;
+  padding: 1.5rem;
+  border-radius: 0.8rem;
+}
+
+.card:hover {
+  background-color: var(--cor-destaque);
+}
+
+.card h2 {
+  color: var(--cor-destaque);
+  margin: 0;
+}
+
+.card:hover h2 {
+  color: var(--cor-sobre-destaque);
+}
+
+.card p {
+  font-size: 0.9rem;
+  color: var(--cor-texto-suave);
+  margin-top: 0.8rem;
+}
+
+.app-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background-color: var(--cor-fundo);
+  display: flex;
+  align-items: center;
+  padding: 1rem 2rem;
+  z-index: 10;
+  height: 8rem;
+}
+
+.header-title {
+  color: var(--cor-destaque);
+  font-size: 2.5rem;
+  margin: 0;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.botao-voltar {
+  background-color: var(--cor-destaque);
+  color: var(--cor-superficie);
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.linha-controles {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  width: 100%;
+  padding: 1rem 0;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+/* flex-wrap: os botões quebram linha em telas pequenas */
+.filtros {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.filtros button {
+  background: transparent;
+  color: var(--cor-campo);
+  border: 0.1rem solid var(--cor-borda);
+  padding: 0.8rem 1.5rem;
+  cursor: pointer;
+  border-radius: 2rem;
+  font-size: 1rem;
+  transition: all 0.2s ease;
+}
+
+.filtros button.ativo {
+  background-color: var(--cor-destaque);
+  border-color: var(--cor-destaque);
+  color: var(--cor-sobre-destaque);
+  font-weight: bold;
+}
+
+.btn-novo {
+  gap: 1rem;
+  padding: 0.8rem 1.5rem;
+  border: none;
+  border-radius: 2rem;
+  background: var(--cor-destaque);
+  color: var(--cor-sobre-destaque);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-novo:hover {
+  filter: brightness(1.1);
+}
+
+.btn-relatorio {
+  gap: 1rem;
+  padding: 0.8rem 1.5rem;
+  border: none;
+  border-radius: 2rem;
+  background-color: var(--cor-fundo);
+  color: var(--cor-destaque);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  z-index: 100;
+}
+
+.modal-overlay.aberto {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-conteudo {
+  background-color: var(--cor-superficie);
+  border-radius: 1rem;
+  padding: 2rem;
+  width: 95%;
+  max-width: 30rem;
+  text-align: left;
+}
+
+.modal-conteudo h2 {
+  margin-top: 0;
+  color: var(--cor-destaque);
+  font-size: 1.8rem;
+  text-align: center;
+}
+
+.campo-grupo {
+  margin-bottom: 1.5rem;
+}
+
+.campo-grupo label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--cor-rotulo);
+}
+
+.campo-grupo select,
+.campo-grupo input {
+  width: 100%;
+  padding: 1rem;
+  border-radius: 1.5rem;
+  border: none;
+  background-color: var(--cor-campo);
+  color: var(--cor-texto-campo);
+  font-size: 1rem;
+}
+
+.modal-botoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.8rem;
+  margin-top: 2rem;
+}
+
+.btn-cancelar {
+  width: 50%;
+  background: transparent;
+  border: 0.1rem solid var(--cor-borda);
+  color: var(--cor-rotulo);
+  padding: 0.7rem 1.2rem;
+  border-radius: 1.5rem;
+  cursor: pointer;
+}
+
+.btn-salvar {
+  width: 50%;
+  background-color: var(--cor-destaque);
+  border: none;
+  color: var(--cor-sobre-destaque);
+  font-weight: bold;
+  padding: 0.7rem 1.2rem;
+  border-radius: 1.5rem;
+  cursor: pointer;
+}
+
+/* Mensagem de erro dos formulários (no protótipo: <p style="color: red">) */
+.msg-erro {
+  color: var(--cor-erro);
+}
+
+/* ===== Responsividade ===== */
+
+/* O título nunca passa por cima do botão voltar nem sai da tela. */
+.header-title {
+  max-width: calc(100% - 9rem);
+  text-align: center;
+}
+
+/* Modal mais alto que a janela rola por dentro em vez de ficar cortado. */
+.modal-conteudo {
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+}
+
+@media (max-width: 600px) {
+  .app-header {
+    padding: 1rem;
+  }
+
+  .header-title {
+    font-size: 1.6rem;
+  }
+
+  /* Cards em duas colunas no celular. */
+  .card {
+    flex-basis: 9rem;
+  }
+
+  .modal-conteudo {
+    padding: 1.5rem 1.25rem;
+  }
+}
+
+/* Campo de senha com botão de olho (assets/js/senha.js) */
+.campo-senha {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+/* Seletor mais específico que os das telas, para o texto não passar por baixo do ícone */
+.campo-senha > input.campo-senha-input[type] {
+  width: 100%;
+  padding-right: 3rem;
+}
+
+.botao-olho {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--cor-texto-campo);
+  cursor: pointer;
+}
+
+.botao-olho:hover,
+.botao-olho:focus-visible {
+  color: var(--cor-destaque);
+}
+
+.botao-olho svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Campo de data dd/mm/aaaa com botão de calendário (assets/js/data-br.js) */
+.campo-data-br {
+  position: relative;
+  display: block;
+}
+
+/* Seletor mais específico que os das telas, para o texto não passar por baixo do ícone */
+.campo-data-br > input.campo-data-br-input[type] {
+  width: 100%;
+  padding-right: 3rem;
+}
+
+/* .campo-data-br .botao-calendario vence o ".filtros button" quando o campo está nos filtros. */
+.campo-data-br .botao-calendario {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  color: var(--cor-destaque);
+  cursor: pointer;
+}
+
+.campo-data-br .botao-calendario:hover,
+.campo-data-br .botao-calendario:focus-visible {
+  color: var(--cor-destaque-claro);
+}
+
+.botao-calendario svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Input type="date" nativo só para abrir o calendário: invisível, colado embaixo do campo. */
+.campo-data-br > .seletor-data-oculto {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ===== Diálogos (assets/js/dialogo.js): confirmação e pedido de texto, no lugar de confirm/prompt ===== */
+
+/* Abre por cima de outro modal (ex.: "Inativar" dentro do modal de edição). */
+.modal-overlay.dialogo {
+  z-index: 110;
+}
+
+.dialogo .modal-conteudo {
+  max-width: 26rem;
+}
+
+.dialogo-mensagem {
+  margin: 0 0 1.5rem;
+  color: var(--cor-rotulo);
+  line-height: 1.5;
+  text-align: center;
+}
+
+.dialogo .modal-botoes {
+  margin-top: 1.5rem;
+}
+
+.dialogo .msg-erro {
+  margin: 0;
+}
+
+/* Botão de ação destrutiva (inativar, excluir, cancelar pedido). */
+.btn-salvar.btn-perigo {
+  background-color: var(--cor-perigo);
+  color: var(--cor-sobre-botao);
+}
+
+.btn-salvar:disabled,
+.btn-cancelar:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* ===== Toast (assets/js/toast.js): avisos rápidos, no lugar de alert ===== */
+
+.toasts {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  width: min(24rem, calc(100vw - 2rem));
+  pointer-events: none; /* só os avisos recebem clique, não o espaço entre eles */
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.9rem 0.75rem 0.9rem 1rem;
+  border: 0.1rem solid var(--cor-borda);
+  border-radius: 0.8rem;
+  background-color: var(--cor-superficie);
+  color: var(--cor-texto);
+  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.6);
+  pointer-events: auto;
+  opacity: 0;
+  transform: translateY(0.75rem);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.toast.visivel {
+  opacity: 1;
+  transform: none;
+}
+
+.toast-icone {
+  flex-shrink: 0;
+  width: 1.4rem;
+  height: 1.4rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.toast-erro .toast-icone {
+  color: var(--cor-kpi-negativo);
+}
+
+.toast-aviso .toast-icone {
+  color: var(--cor-status-andamento);
+}
+
+.toast-sucesso .toast-icone {
+  color: var(--cor-sucesso);
+}
+
+.toast-texto {
+  flex: 1;
+  margin: 0.1rem 0 0;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.toast-fechar {
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: -0.2rem 0 0;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--cor-texto-suave);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.toast-fechar:hover,
+.toast-fechar:focus-visible {
+  color: var(--cor-destaque);
+}
+
+/* Celular: avisos na largura da tela, embaixo. */
+@media (max-width: 600px) {
+  .toasts {
+    right: 1rem;
+    bottom: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    transform: none;
+    transition: opacity 0.2s ease;
+  }
+}

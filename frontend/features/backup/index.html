@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Backup — TudoNaMesa</title>
+  <link rel="stylesheet" href="/assets/css/global.css">
+  <link rel="stylesheet" href="/features/backup/index.css">
+</head>
+<body>
+  <header id="cabecalho"></header>
+
+  <main class="main-content">
+    <section class="bloco">
+      <h2>Cópia do banco</h2>
+      <p>Arquivo SQL com todos os dados, para restaurar o sistema se algo der errado. Guarde-o fora do servidor.</p>
+      <button type="button" class="btn-novo" data-baixar="/backup/sql">Baixar backup (SQL)</button>
+    </section>
+
+    <section class="bloco">
+      <h2>Exportar dados</h2>
+      <p>Todas as tabelas num arquivo JSON, ou uma tabela por vez em planilha (abre no Excel). As senhas não são exportadas.</p>
+      <button type="button" class="btn-novo" data-baixar="/backup/json">Exportar tudo (JSON)</button>
+
+      <table>
+        <thead>
+          <tr><th>Tabela</th><th>Linhas</th><th></th></tr>
+        </thead>
+        <tbody id="tabelas"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script type="module" src="/features/backup/index.js"></script>
+</body>
+</html>

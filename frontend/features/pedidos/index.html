@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Comanda — TudoNaMesa</title>
+  <link rel="stylesheet" href="/assets/css/global.css">
+  <link rel="stylesheet" href="/features/pedidos/index.css">
+</head>
+<body>
+  <header id="cabecalho"></header>
+
+  <main class="conteudo-detalhes">
+    <div class="acoes-detalhes">
+      <button type="button" class="btn-novo" id="btn-novo-pedido" hidden>+ Adicionar pedido</button>
+      <button type="button" class="btn-relatorio" id="btn-editar-comanda" hidden>Editar comanda</button>
+      <button type="button" class="btn-relatorio btn-perigo" id="btn-cancelar-comanda" hidden>Cancelar comanda</button>
+    </div>
+    <p class="aviso-comanda" id="aviso-comanda" hidden></p>
+
+    <div class="tabela-container">
+      <table class="tabela-pedidos">
+        <thead>
+          <tr>
+            <th>Pedidos</th>
+            <th>Status</th>
+            <th>Valor</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tabela-pedidos-corpo"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- MODAL: EDITAR COMANDA (RF04/CA04; trocar a mesa é a transferência) -->
+  <div id="modal-editar-comanda" class="modal-overlay">
+    <form id="form-editar-comanda" method="post">
+      <div class="modal-conteudo">
+        <h2>Editar Comanda</h2>
+
+        <div class="campo-grupo">
+          <label for="editar-numero-comanda">Número da Comanda:</label>
+          <input type="number" id="editar-numero-comanda" min="1" max="65535" step="1" required>
+        </div>
+
+        <div class="campo-grupo" id="grupo-editar-mesa">
+          <label for="editar-mesa-comanda">Mesa:</label>
+          <input type="number" id="editar-mesa-comanda" min="1" step="1">
+        </div>
+
+        <div class="campo-grupo">
+          <label for="editar-cliente-comanda">Nome do Cliente:</label>
+          <input type="text" id="editar-cliente-comanda" maxlength="100" required>
+        </div>
+
+        <p id="msg-erro-comanda" class="msg-erro" hidden></p>
+
+        <div class="modal-botoes">
+          <button type="button" class="btn-cancelar" id="btn-fechar-editar-comanda">Cancelar</button>
+          <button type="submit" class="btn-salvar" id="btn-salvar-comanda">Salvar</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- MODAL: ADICIONAR / EDITAR PEDIDO -->
+  <div id="modal-novo-pedido" class="modal-overlay">
+    <div class="modal-conteudo">
+      <h2 id="modal-titulo-pedido">Novo Pedido</h2>
+
+      <button type="button" class="btn-adicionar-item-link" id="btn-adicionar-item">+ Adicionar item</button>
+
+      <div class="lista-itens-modal" id="lista-itens-pedido-atual"></div>
+
+      <div class="campo-grupo" id="grupo-motivo" hidden>
+        <label for="input-motivo">Motivo da alteração:</label>
+        <input type="text" id="input-motivo" maxlength="255" placeholder="Ex.: cliente pediu só uma">
+      </div>
+
+      <p id="msg-erro-pedido" class="msg-erro" hidden></p>
+
+      <div class="modal-botoes">
+        <button type="button" class="btn-cancelar-modal" id="btn-cancelar-pedido">Cancelar</button>
+        <button type="button" class="btn-salvar-modal" id="btn-salvar-pedido">Adicionar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SELECIONAR CATEGORIA (NOVO ITEM) -->
+  <div id="modal-categorias" class="modal-overlay">
+    <div class="modal-conteudo centralizado">
+      <button type="button" class="btn-voltar-modal" id="btn-voltar-categorias" title="Voltar">❮</button>
+      <h2>Novo Item</h2>
+
+      <div class="grid-categorias" id="grid-categorias"></div>
+
+      <button type="button" class="btn-cancelar-modal largura-total" id="btn-cancelar-categorias">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- MODAL: LISTA DE PRODUTOS DA CATEGORIA -->
+  <div id="modal-produtos" class="modal-overlay">
+    <div class="modal-conteudo">
+      <!-- Voltar, título e frações na mesma linha, centralizados na vertical. -->
+      <div class="topo-produtos">
+        <button type="button" class="btn-voltar-modal" id="btn-voltar-produtos" title="Voltar">❮</button>
+        <h2 id="titulo-categoria-modal" class="centralizado"></h2>
+        <!-- Só pizzas (RN09): ½ (2 sabores); clicar de novo volta para o item inteiro. -->
+        <div class="botoes-fracao" id="botoes-fracao" hidden>
+          <button type="button" class="btn-fracao" data-sabores="2" aria-pressed="false" title="Meio a meio (2 sabores)">½</button>
+        </div>
+      </div>
+      <p class="progresso-fracao" id="progresso-fracao" hidden></p>
+
+      <div class="lista-produtos" id="lista-produtos-conteudo"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/features/pedidos/index.js"></script>
+</body>
+</html>

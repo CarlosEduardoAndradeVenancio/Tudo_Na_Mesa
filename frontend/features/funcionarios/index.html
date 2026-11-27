@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Funcionários — TudoNaMesa</title>
+  <link rel="stylesheet" href="/assets/css/global.css">
+  <link rel="stylesheet" href="/features/funcionarios/index.css">
+</head>
+<body>
+  <header id="cabecalho"></header>
+
+  <main class="main-content">
+    <div class="linha-controles">
+      <div class="filtros">
+        <button type="button" data-filtro="ativos" class="ativo">Funcionários ativos</button>
+        <button type="button" data-filtro="inativos">Funcionários inativos</button>
+      </div>
+
+      <div class="acoes">
+        <button type="button" class="btn-novo" id="btn-novo">+ Novo funcionário</button>
+      </div>
+    </div>
+
+    <div id="lista-funcionarios" class="grid"></div>
+  </main>
+
+  <!-- Modal usado tanto para CADASTRAR quanto para EDITAR -->
+  <div id="modal-editar" class="modal-overlay">
+    <div class="modal-conteudo">
+      <form id="form-funcionario" method="post">
+        <h2 id="modal-titulo">Novo Funcionário</h2>
+
+        <div class="form-grid">
+          <div class="campo-grupo largo">
+            <label for="input-nome">Nome do Funcionário:</label>
+            <input type="text" id="input-nome" placeholder="Digite o nome completo">
+          </div>
+
+          <div class="campo-grupo">
+            <label for="input-cpf">CPF:</label>
+            <input type="text" id="input-cpf" placeholder="000.000.000-00" maxlength="14" inputmode="numeric">
+          </div>
+
+          <div class="campo-grupo">
+            <label for="input-senha">Senha:</label>
+            <input type="password" id="input-senha" placeholder="Digite a senha">
+          </div>
+
+          <div class="campo-grupo">
+            <label for="input-funcao">Função:</label>
+            <select id="input-funcao">
+              <option value="garcom">Garçom</option>
+              <option value="caixa">Caixa</option>
+              <option value="cozinha">Cozinha</option>
+              <option value="administrador">Administrador</option>
+            </select>
+          </div>
+
+          <div class="campo-grupo">
+            <label for="input-funcao2">Outra função (opcional):</label>
+            <select id="input-funcao2">
+              <option value="">Nenhuma</option>
+              <option value="garcom">Garçom</option>
+              <option value="caixa">Caixa</option>
+              <option value="cozinha">Cozinha</option>
+              <option value="administrador">Administrador</option>
+            </select>
+          </div>
+
+          <p id="msg-erro" class="msg-erro" hidden></p>
+        </div>
+
+        <div class="modal-botoes">
+          <button type="button" class="btn-cancelar" id="btn-cancelar">Cancelar</button>
+          <button type="submit" class="btn-salvar">Salvar</button>
+          <!-- Só na edição: Inativar (ativo) ou Reativar (inativo). O cadastro sempre cria ativo. -->
+          <button type="button" class="btn-excluir" id="btn-atividade" hidden>Inativar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="/features/funcionarios/index.js"></script>
+</body>
+</html>

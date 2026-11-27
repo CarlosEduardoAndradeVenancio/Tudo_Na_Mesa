@@ -1,0 +1,181 @@
+/* Tela de pagamentos, como na branch frontend (pagamento/pagamento.html). */
+
+body {
+  min-height: 100vh;
+  padding: 9rem 0 2rem;
+  /* O body global centraliza na vertical; aqui o conteúdo fica no topo mesmo com a lista vazia. */
+  justify-content: flex-start;
+}
+
+.pagamentos-pagina {
+  width: min(94vw, 900px);
+  margin: 0 auto;
+}
+
+.pagamentos-acoes {
+  display: flex;
+  justify-content: flex-start;
+  margin: 0 0 1rem;
+}
+
+.btn-adicionar-pagamento {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--cor-texto-tabela);
+  font: inherit;
+  cursor: pointer;
+}
+
+.btn-adicionar-pagamento svg {
+  color: var(--cor-destaque);
+}
+
+.btn-adicionar-pagamento:hover,
+.btn-adicionar-pagamento:focus-visible {
+  color: var(--cor-destaque);
+}
+
+.tabela-pagamentos-container {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.tabela-pagamentos {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+}
+
+.tabela-pagamentos th {
+  padding: 0.75rem clamp(0.35rem, 1.5vw, 1rem);
+  color: var(--cor-destaque);
+  font-size: clamp(0.85rem, 1.2vw, 1rem);
+  font-weight: bold;
+}
+
+.tabela-pagamentos th:nth-child(1),
+.tabela-pagamentos td:nth-child(1) {
+  width: 20%;
+}
+
+.tabela-pagamentos th:nth-child(2),
+.tabela-pagamentos td:nth-child(2) {
+  width: 27%;
+}
+
+.tabela-pagamentos th:nth-child(3),
+.tabela-pagamentos td:nth-child(3) {
+  width: 16%;
+}
+
+.tabela-pagamentos th:nth-child(4),
+.tabela-pagamentos td:nth-child(4) {
+  width: 29%;
+}
+
+.tabela-pagamentos th:nth-child(5),
+.tabela-pagamentos td:nth-child(5) {
+  width: 8%;
+  text-align: center;
+}
+
+.tabela-pagamentos td {
+  padding: 0.6rem clamp(0.35rem, 1.5vw, 1rem);
+  color: var(--cor-texto-tabela);
+  font-size: clamp(0.8rem, 1.1vw, 0.95rem);
+  border-bottom: 1px solid var(--cor-linha-tabela);
+}
+
+.pagamento-visualizar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cor-destaque);
+  cursor: pointer;
+}
+
+.pagamento-visualizar:hover,
+.pagamento-visualizar:focus-visible {
+  color: var(--cor-destaque-hover-icone);
+}
+
+.btn-adicionar-pagamento:focus-visible,
+.pagamento-visualizar:focus-visible {
+  outline: 2px solid var(--cor-sobre-botao);
+  outline-offset: 3px;
+}
+
+.pagamentos-vazios {
+  padding: 1.5rem;
+  color: var(--cor-rotulo);
+  text-align: center;
+}
+
+.detalhes-pagamento p {
+  color: var(--cor-texto-tabela);
+  line-height: 1.5;
+  margin: 0.4rem 0;
+}
+
+.detalhes-pagamento strong {
+  color: var(--cor-destaque);
+}
+
+.titulo-pedidos-comanda {
+  color: var(--cor-destaque);
+  font-size: 1.1rem;
+  margin: 1.2rem 0 0.5rem;
+  border-top: 1px solid var(--cor-linha-tabela);
+  padding-top: 0.8rem;
+}
+
+.lista-pedidos-comanda {
+  list-style-type: disc;
+  margin: 0;
+  padding-left: 1.2rem;
+  color: var(--cor-texto-tabela);
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.lista-pedidos-comanda li {
+  font-size: 0.9rem;
+  margin-bottom: 0.3rem;
+}
+
+@media (max-width: 600px) {
+  body {
+    padding-top: 7rem;
+  }
+
+  .pagamentos-pagina {
+    width: calc(100% - 1.5rem);
+  }
+
+  .tabela-pagamentos th,
+  .tabela-pagamentos td {
+    padding-right: 0.25rem;
+    padding-left: 0.25rem;
+  }
+
+  /* A coluna do olho precisa caber o título "Ações". */
+  .tabela-pagamentos th:nth-child(4),
+  .tabela-pagamentos td:nth-child(4) {
+    width: 23%;
+  }
+
+  .tabela-pagamentos th:nth-child(5),
+  .tabela-pagamentos td:nth-child(5) {
+    width: 14%;
+  }
+}

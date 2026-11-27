@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cardápio — TudoNaMesa</title>
+  <link rel="stylesheet" href="/assets/css/global.css">
+  <link rel="stylesheet" href="/features/cardapio/index.css">
+</head>
+<body>
+  <header id="cabecalho"></header>
+
+  <div class="linha-controles">
+    <div class="filtros" id="filtros"></div>
+
+    <div class="acoes" id="acoes" hidden>
+      <button type="button" class="btn-novo" id="btn-novo">+ Novo item</button>
+    </div>
+  </div>
+
+  <div id="lista-itens" class="grid"></div>
+
+  <!-- Modal usado tanto para CADASTRAR quanto para EDITAR (só o administrador abre) -->
+  <div id="modal-editar" class="modal-overlay">
+    <form id="form-item" method="post">
+      <div class="modal-conteudo">
+        <h2 id="modal-titulo">Novo Item</h2>
+
+        <div class="form-grid">
+          <div class="campo-grupo largo">
+            <label for="input-nome">Nome do Item:</label>
+            <input type="text" id="input-nome" placeholder="Digite o nome do item">
+          </div>
+
+          <div class="campo-grupo">
+            <label for="input-descricao">Descrição:</label>
+            <textarea id="input-descricao" placeholder="Digite a descrição"></textarea>
+          </div>
+
+          <div class="campo-grupo">
+            <label for="input-preco">Preço:</label>
+            <input type="number" id="input-preco" placeholder="Digite o preço" step="0.01" min="0">
+          </div>
+
+          <div class="campo-grupo largo campo-radio" id="grupo-categoria">
+            <label>Categoria:</label>
+          </div>
+
+          <div class="campo-grupo largo campo-radio" id="grupo-adicionais">
+            <label>Adicionais permitidos:</label>
+          </div>
+
+          <p id="msg-erro" class="msg-erro" hidden></p>
+        </div>
+
+        <div class="modal-botoes">
+          <!-- Só na edição: Inativar (ativado) ou Reativar (desativado). O cadastro sempre cria ativado. -->
+          <button type="button" class="btn-excluir" id="btn-atividade" hidden>Inativar</button>
+          <button type="button" class="btn-cancelar" id="btn-cancelar">Cancelar</button>
+          <button type="submit" class="btn-salvar">Salvar</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <script type="module" src="/features/cardapio/index.js"></script>
+</body>
+</html>

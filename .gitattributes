@@ -1,0 +1,7 @@
+# Quebra de linha LF no repositório para todos (evita diffs gigantes entre Windows e Linux).
+* text=auto eol=lf
+
+*.pdf binary
+*.png binary
+*.jpg binary
+*.ico binary

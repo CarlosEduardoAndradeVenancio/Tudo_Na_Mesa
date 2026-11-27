@@ -1,0 +1,79 @@
+@startuml casos-de-uso
+' TudoNaMesa — diagrama de casos de uso (seção 5.1 da Documentação do desenvolvimento).
+' Mesmo conteúdo de casos-de-uso.png/.svg, que seguem o desenho do grupo: todos os atores à esquerda
+' e ligações com ponta. Renderize em https://www.plantuml.com/plantuml ou com a extensão do VS Code.
+left to right direction
+skinparam usecase { BackgroundColor White
+  BorderColor Black }
+
+actor "Cozinha" as cozinha
+actor "Funcionário" as funcionario
+actor "Garçom" as garcom
+actor "Caixa" as caixa
+actor "Administrador" as admin
+
+cozinha --|> funcionario
+garcom --|> funcionario
+caixa --|> garcom
+admin --|> caixa
+admin --|> cozinha
+
+rectangle "Sistema TudoNaMesa" {
+  usecase "Acompanhar Fila de Pedidos" as uc19
+  usecase "Atualizar Status Pedido" as uc06
+  usecase "Consultar Cardápio" as uc18
+  usecase "Realizar Login" as uc01
+  usecase "Abrir Comanda" as uc02
+  usecase "Editar Comanda" as uc10
+  usecase "Cancelar Comanda" as uc11
+  usecase "Registrar Pedido" as uc03
+  usecase "Editar Pedido" as uc12
+  usecase "Cancelar Pedido" as uc22
+  usecase "Reservar Mesa" as uc04
+  usecase "Cancelar Reserva" as uc20
+  usecase "Registrar Pagamento" as uc05
+  usecase "Consultar Histórico de Pagamento" as uc16
+  usecase "Gerar Relatórios de Pedidos" as uc17
+  usecase "Gerar Relatórios de Pagamentos" as uc25
+  usecase "Gerenciar Cardápio" as uc07
+  usecase "Cadastrar Funcionário" as uc09
+  usecase "Editar Funcionário" as uc23
+  usecase "Cadastrar Mesa" as uc14
+  usecase "Editar Mesa" as uc24
+  usecase "Realizar Backup" as uc26
+  usecase "Redefinir Senha" as uc08
+  usecase "Verificar Reserva da Mesa" as uc27
+  usecase "Verificar Disponibilidade da Mesa" as uc28
+  usecase "Pedir Meio a Meio" as uc29
+}
+
+cozinha --> uc19
+cozinha --> uc06
+funcionario --> uc18
+funcionario --> uc01
+garcom --> uc02
+garcom --> uc10
+garcom --> uc11
+garcom --> uc03
+garcom --> uc12
+garcom --> uc22
+caixa --> uc04
+caixa --> uc20
+caixa --> uc05
+caixa --> uc16
+caixa --> uc17
+caixa --> uc25
+admin --> uc07
+admin --> uc09
+admin --> uc23
+admin --> uc14
+admin --> uc24
+admin --> uc26
+
+uc06 .> uc19 : <<extend>>
+uc02 .> uc27 : <<include>>
+uc10 .> uc27 : <<include>>
+uc29 .> uc03 : <<extend>>
+uc04 .> uc28 : <<include>>
+uc08 .> uc23 : <<extend>>
+@enduml

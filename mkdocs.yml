@@ -1,0 +1,68 @@
+site_name: TudoNaMesa
+site_description: Documentação do sistema de gestão da Pizzaland
+docs_dir: docs
+strict: true
+
+theme:
+  name: material
+  language: pt-BR
+  palette:
+    scheme: slate
+    primary: deep orange
+    accent: orange
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - search.suggest
+    - search.highlight
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+plugins:
+  - search
+
+nav:
+  - Início: index.md
+  - Começando:
+      - Entenda o projeto: comecando/entenda-o-projeto.md
+      - Como rodar: comecando/como-rodar.md
+      - Cartão de bolso: comecando/cheatsheet.md
+      - Roteiro de apresentação: comecando/roteiro-apresentacao.md
+  - Guia:
+      - Guia do desenvolvedor: guia/guia-do-desenvolvedor.md
+      - Fluxo de desenvolvimento: guia/fluxo-de-desenvolvimento.md
+  - Arquitetura:
+      - Visão geral: arquitetura/arquitetura-inicial.md
+      - Especificação: arquitetura/especificacao.md
+      - Diagramas: arquitetura/diagramas.md
+      - Decisões e trade-offs: arquitetura/decisoes-e-trade-offs.md
+      - Decisões para revisar: arquitetura/decisoes-para-revisar.md
+      - Melhorias e ideias: arquitetura/melhorias-e-ideias.md
+      - ADRs:
+          - 0001 — Monorepo com fronteiras: arquitetura/adr/0001-monorepo-com-fronteiras-cliente-servidor.md
+          - 0002 — PHP, Apache e MariaDB em Docker: arquitetura/adr/0002-php-apache-mariadb-em-docker.md
+          - 0003 — API procedural com rotas e sessão: arquitetura/adr/0003-api-procedural-com-rotas-e-sessao.md
+          - 0004 — Situação das mesas e funções: arquitetura/adr/0004-modelo-de-atendimento-e-permissoes.md
+          - 0005 — Comanda como entidade: arquitetura/adr/0005-comanda-como-entidade.md
+          - 0006 — Polling em vez de SSE: arquitetura/adr/0006-polling-em-vez-de-sse.md
+          - 0007 — Documentação navegável: arquitetura/adr/0007-documentacao-navegavel.md
+  - Referência:
+      - Glossário: referencia/glossario.md

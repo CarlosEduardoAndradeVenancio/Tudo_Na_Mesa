@@ -1,0 +1,92 @@
+/* Tela de comandas, como na branch frontend (comandas/comandas.html). */
+
+.conteudo-comandas {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 9rem 1rem 2rem 1rem;
+}
+
+.busca-comandas {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.busca-comandas button {
+  height: 3rem;
+  display: flex;
+  align-items: center;
+}
+
+.caixa-pesquisa {
+  font-size: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+#btn-buscar {
+  background-color: var(--cor-destaque);
+  border: none;
+  color: var(--cor-sobre-destaque);
+  font-weight: bold;
+  padding: 0.2rem 1.5rem;
+  border-radius: 1.5rem;
+  cursor: pointer;
+}
+
+#busca-comanda {
+  padding: 0.7rem;
+  height: 3rem;
+  border: none;
+  border-radius: 1.5rem;
+  background-color: var(--cor-campo);
+  color: var(--cor-superficie);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 2rem;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0 2rem 2rem 2rem;
+}
+
+.card {
+  cursor: pointer;
+}
+
+.dica-mesas-livres {
+  color: var(--cor-rotulo);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.mensagem-form-comanda {
+  color: var(--cor-rotulo);
+  line-height: 1.5;
+}
+
+/* Celular: busca e cards na largura toda, cards em duas colunas. */
+@media (max-width: 600px) {
+  .grid {
+    padding: 0 0 2rem;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  }
+
+  .card {
+    max-width: none;
+  }
+
+  .busca-comandas {
+    width: 100%;
+  }
+
+  .caixa-pesquisa {
+    flex: 1;
+  }
+}

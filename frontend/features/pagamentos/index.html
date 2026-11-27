@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pagamentos — TudoNaMesa</title>
+  <link rel="stylesheet" href="/assets/css/global.css">
+  <link rel="stylesheet" href="/features/pagamentos/index.css">
+</head>
+<body>
+  <main class="pagamentos-pagina">
+    <header id="cabecalho"></header>
+
+    <div class="pagamentos-acoes">
+      <button class="btn-adicionar-pagamento" type="button" id="btn-adicionar-pagamento">
+        <svg width="1rem" height="1rem" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <circle cx="12" cy="12" r="11" />
+          <path d="M11 7h2v10h-2zM7 11h10v2H7z" fill="#000" />
+        </svg>
+        Adicionar novo pagamento
+      </button>
+
+      <button type="button" class="btn-relatorio" id="btn-relatorio">Gerar Relatório</button>
+    </div>
+
+    <section class="tabela-pagamentos-container" aria-label="Lista de pagamentos">
+      <table class="tabela-pagamentos">
+        <thead>
+          <tr>
+            <th scope="col">Nome</th>
+            <th scope="col">Descrição</th>
+            <th scope="col">Preço</th>
+            <th scope="col"><span>Forma de pagamento</span></th>
+            <th scope="col"><span>Ações</span></th>
+          </tr>
+        </thead>
+        <tbody id="lista-pagamentos" aria-live="polite"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <div class="modal-overlay" id="modal-pagamento" aria-hidden="true">
+    <section class="modal-conteudo" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+      <h2 id="modal-titulo"></h2>
+      <div id="detalhes-pagamento" class="detalhes-pagamento" hidden></div>
+      <form id="form-pagamento" method="post" hidden>
+        <div class="campo-grupo">
+          <label for="comanda-pagamento">Comanda</label>
+          <select id="comanda-pagamento" name="comanda" required>
+            <option value="">Selecione uma comanda</option>
+          </select>
+        </div>
+        <div class="campo-grupo">
+          <label for="data-pagamento">Data</label>
+          <input type="date" id="data-pagamento" name="data" readonly>
+        </div>
+        <div class="campo-grupo">
+          <label for="valor-pagamento">Valor</label>
+          <input type="number" id="valor-pagamento" name="valor" min="0.01" step="0.01" readonly>
+        </div>
+        <div class="campo-grupo">
+          <label for="forma-pagamento">Forma de pagamento</label>
+          <select id="forma-pagamento" name="forma" required>
+            <option value="">Selecione</option>
+            <option value="pix">Pix</option>
+            <option value="cartao_credito">Cartão de crédito</option>
+            <option value="dinheiro">Dinheiro</option>
+            <option value="cartao_debito">Cartão de débito</option>
+          </select>
+        </div>
+        <p id="mensagem-pagamento" role="status" aria-live="polite"></p>
+      </form>
+      <div class="modal-botoes">
+        <button class="btn-cancelar" type="button" id="btn-fechar-pagamento">Fechar</button>
+        <button class="btn-salvar" type="submit" form="form-pagamento" id="btn-salvar-pagamento" hidden>
+          Adicionar
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <template id="modelo-linha-pagamento">
+    <tr>
+      <td class="pagamento-id"></td>
+      <td class="pagamento-data"></td>
+      <td class="pagamento-valor"></td>
+      <td class="pagamento-forma"></td>
+      <td>
+        <button class="pagamento-visualizar" type="button" aria-label="Ver detalhes do pagamento">
+          <svg width="1.1rem" height="1.1rem" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </button>
+      </td>
+    </tr>
+  </template>
+
+  <script type="module" src="/features/pagamentos/index.js"></script>
+</body>
+</html>

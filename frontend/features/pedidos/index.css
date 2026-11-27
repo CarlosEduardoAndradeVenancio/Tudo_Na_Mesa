@@ -1,0 +1,528 @@
+/* Detalhe da comanda (pedidos), como na branch frontend (comandas/detalhes.html). */
+
+/* Cabeçalho: título e subtítulo centralizados, voltar à esquerda. */
+.app-header {
+  justify-content: center;
+  height: auto;
+  min-height: 8rem;
+}
+
+.app-header .botao-voltar {
+  position: absolute;
+  left: 2rem;
+}
+
+.header-title-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.app-header .header-title {
+  position: static;
+  transform: none;
+  max-width: none;
+  font-size: 2.2rem;
+  line-height: 1.2;
+}
+
+/* O título e o subtítulo não passam por baixo do botão voltar. */
+.header-title-container {
+  max-width: calc(100% - 9rem);
+}
+
+.subtitulo-topo {
+  color: var(--cor-texto-suave);
+  font-size: 0.95rem;
+  margin: 0.3rem 0 0 0;
+  max-width: 100%;
+  /* Cliente com nome longo: uma linha com "..." (o cabeçalho tem altura fixa); o nome inteiro fica no title. */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.conteudo-detalhes {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 9rem 2rem 2rem 2rem;
+}
+
+.acoes-detalhes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-bottom: 2rem;
+}
+
+.btn-perigo {
+  color: var(--cor-erro);
+}
+
+/* Comanda encerrada ou cancelada: aviso no lugar dos botões */
+.aviso-comanda {
+  margin: -1rem 0 2rem;
+  color: var(--cor-rotulo);
+  overflow-wrap: anywhere;
+}
+
+.tabela-container {
+  overflow-x: auto;
+}
+
+.tabela-pedidos {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: var(--cor-superficie);
+  border-radius: 1rem;
+  overflow: hidden;
+}
+
+.tabela-pedidos th,
+.tabela-pedidos td {
+  padding: 1.2rem 1.5rem;
+  text-align: left;
+  border-bottom: 0.1rem solid var(--cor-borda-escura);
+  vertical-align: top;
+}
+
+.tabela-pedidos th {
+  color: var(--cor-destaque);
+  font-size: 1rem;
+  font-weight: bold;
+}
+
+.tabela-pedidos td {
+  color: var(--cor-texto);
+}
+
+/* Tabela de largura automática: as colunas curtas (Status, Valor, ações) só quebram entre palavras,
+   senão o texto longo da 1ª coluna as espremia letra por letra. Só a coluna dos itens quebra palavra. */
+.tabela-pedidos th,
+.tabela-pedidos td:not(:first-child) {
+  overflow-wrap: normal;
+}
+
+.tabela-pedidos td:nth-child(3) {
+  white-space: nowrap; /* "R$ 25,00" numa linha só */
+}
+
+.tabela-pedidos td.vazio {
+  text-align: center;
+}
+
+.lista-itens-pedido {
+  margin: 0.4rem 0 0 0;
+  padding-left: 1.2rem;
+  color: var(--cor-texto-suave);
+  font-size: 0.9rem;
+  list-style-type: disc;
+}
+
+.lista-itens-pedido li {
+  margin-bottom: 0.2rem;
+}
+
+.lista-itens-pedido li.cancelado {
+  text-decoration: line-through;
+}
+
+/* Valor de pedido cancelado: aparece, mas não entra no total da comanda. */
+.tabela-pedidos td.valor-cancelado {
+  text-decoration: line-through;
+}
+
+/* Quem alterou ou cancelou o pedido, e o motivo (CA05). */
+.pedido-historico {
+  margin: 0.4rem 0 0 0;
+  color: var(--cor-texto-suave);
+  font-size: 0.8rem;
+  font-style: italic;
+}
+
+.tabela-pedidos td.status-andamento {
+  color: var(--cor-status-andamento);
+}
+
+.tabela-pedidos td.status-finalizado {
+  color: var(--cor-kpi-positivo);
+}
+
+.tabela-pedidos td.status-cancelado {
+  color: var(--cor-kpi-negativo);
+}
+
+.acoes-linha {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.btn-icone {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 1.1rem;
+  padding: 0.2rem;
+  transition: opacity 0.2s;
+  color: var(--cor-destaque);
+}
+
+.btn-icone:hover {
+  opacity: 0.8;
+}
+
+.btn-excluir {
+  font-weight: bold;
+}
+
+/* Modais */
+.modal-conteudo {
+  padding: 2.5rem 2rem;
+  max-width: 38rem;
+  position: relative;
+}
+
+.modal-conteudo h2 {
+  font-size: 1.6rem;
+  margin-bottom: 1.5rem;
+  text-transform: uppercase;
+}
+
+.centralizado {
+  text-align: center;
+}
+
+.btn-adicionar-item-link {
+  background: none;
+  border: none;
+  color: var(--cor-destaque);
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.btn-adicionar-item-link[hidden] {
+  display: none;
+}
+
+.lista-itens-modal {
+  max-height: 15rem;
+  overflow-y: auto;
+  margin-bottom: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.lista-vazia-modal {
+  color: var(--cor-desativado-texto);
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.item-modal-linha {
+  border-bottom: 0.1rem solid var(--cor-borda-escura);
+  padding-bottom: 0.8rem;
+}
+
+.item-modal-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.item-info span {
+  display: block;
+}
+
+.item-nome {
+  color: var(--cor-texto);
+  font-size: 0.95rem;
+}
+
+.item-obs {
+  color: var(--cor-texto-suave);
+  font-size: 0.8rem;
+  margin-top: 0.2rem;
+}
+
+/* No pedido novo a observação é digitada no lugar do "Nenhuma observação". */
+input.item-obs {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 0.1rem dashed var(--cor-borda);
+  padding: 0.1rem 0;
+  font-family: inherit;
+}
+
+.item-adicionais {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  margin-top: 0.4rem;
+  color: var(--cor-texto-suave);
+  font-size: 0.8rem;
+}
+
+.item-acoes-direita {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.item-preco {
+  color: var(--cor-texto);
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.btn-remover-item {
+  background: none;
+  border: none;
+  color: var(--cor-destaque);
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.modal-botoes {
+  margin-top: 0;
+  gap: 1rem;
+}
+
+.btn-cancelar-modal,
+.btn-salvar-modal {
+  flex: 1;
+  padding: 0.8rem;
+  border-radius: 1.5rem;
+  font-weight: bold;
+  cursor: pointer;
+  text-align: center;
+  font-size: 1rem;
+}
+
+.btn-cancelar-modal {
+  background: transparent;
+  border: 0.1rem solid var(--cor-borda);
+  color: var(--cor-rotulo);
+}
+
+.btn-cancelar-modal.largura-total {
+  width: 100%;
+}
+
+.btn-salvar-modal {
+  background-color: var(--cor-destaque);
+  border: none;
+  color: var(--cor-sobre-destaque);
+}
+
+/* Grid de categorias */
+.grid-categorias {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.card-categoria {
+  background-color: var(--cor-fundo-escuro);
+  border-radius: 0.8rem;
+  padding: 1.5rem;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+/* Os PNGs são pretos: o filtro os pinta de laranja (--cor-destaque). */
+.card-categoria img {
+  filter: brightness(0) saturate(100%) invert(54%) sepia(91%) saturate(1437%) hue-rotate(1deg) brightness(102%) contrast(102%);
+  height: 3rem;
+}
+
+.card-categoria:hover {
+  border-color: var(--cor-destaque);
+}
+
+.card-categoria span {
+  display: block;
+  color: var(--cor-destaque);
+  margin-top: 0.5rem;
+  font-weight: bold;
+  font-size: 0.9rem;
+}
+
+.lista-produtos {
+  max-height: 18rem;
+  overflow-y: auto;
+  margin-bottom: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.produto-linha {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: var(--cor-fundo-escuro);
+  padding: 0.8rem 1rem;
+  border-radius: 0.5rem;
+}
+
+.produto-nome {
+  color: var(--cor-texto);
+  font-size: 0.95rem;
+}
+
+.btn-adicionar-plus {
+  background-color: var(--cor-destaque);
+  color: var(--cor-sobre-destaque);
+  border: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 600px) {
+  .app-header .header-title {
+    font-size: 1.6rem;
+  }
+
+  /* No celular cabe em até 2 linhas; o resto vira "...". */
+  .subtitulo-topo {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .conteudo-detalhes {
+    padding: 9rem 1rem 2rem;
+  }
+
+  .tabela-pedidos th,
+  .tabela-pedidos td {
+    padding: 0.8rem 0.6rem;
+  }
+
+  .acoes-linha {
+    gap: 0.4rem;
+  }
+
+  .grid-categorias {
+    gap: 0.6rem;
+  }
+
+  .card-categoria {
+    padding: 1rem 0.5rem;
+  }
+
+  .btn-voltar-modal {
+    top: 1.5rem;
+    left: 1.25rem;
+  }
+}
+
+.btn-voltar-modal {
+  background: none;
+  border: none;
+  color: var(--cor-destaque);
+  cursor: pointer;
+  font-size: 1.2rem;
+  position: absolute;
+  top: 2rem;
+  left: 2rem;
+}
+
+/* ===== ½ no modal de produtos (só pizzas, RN09) ===== */
+
+/* Linha do topo: voltar à esquerda, título no centro e frações à direita. As colunas das pontas
+   têm a mesma largura, então o título fica no meio mesmo sem os botões de fração. */
+.topo-produtos {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.topo-produtos h2 {
+  grid-column: 2;
+  margin: 0;
+}
+
+.topo-produtos .btn-voltar-modal {
+  grid-column: 1;
+  justify-self: start;
+  position: static;
+}
+
+.botoes-fracao {
+  grid-column: 3;
+  justify-self: end;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.botoes-fracao[hidden] {
+  display: none;
+}
+
+/* Igual ao "+" dos produtos: círculo laranja com o símbolo preto.
+   Marcado: laranja mais escuro, para saber qual fração está valendo. */
+.btn-fracao {
+  background-color: var(--cor-destaque);
+  color: var(--cor-sobre-destaque);
+  border: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-fracao:hover {
+  background-color: var(--cor-destaque-claro);
+}
+
+.btn-fracao.ativo,
+.btn-fracao.ativo:hover {
+  background-color: var(--cor-destaque-escuro);
+}
+
+.btn-fracao:focus {
+  outline: none;
+}
+
+/* Com ½ marcado, a linha inteira do produto escolhe o sabor. */
+.lista-produtos.modo-fracao .produto-linha {
+  cursor: pointer;
+}
+
+.lista-produtos.modo-fracao .produto-linha:hover {
+  background-color: var(--cor-superficie);
+}
+
+.progresso-fracao {
+  margin: -0.5rem 0 1rem;
+  text-align: center;
+  color: var(--cor-destaque);
+  font-size: 0.9rem;
+}

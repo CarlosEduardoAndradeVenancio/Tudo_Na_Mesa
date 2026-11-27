@@ -1,0 +1,82 @@
+# Ambiente de desenvolvimento do TudoNaMesa (ver docs/comecando/como-rodar.md).
+#   docker compose up --build          -> aplicação em http://localhost:${WEB_PORT}
+#   docker compose --profile dev up    -> também sobe o Adminer (painel do banco)
+#   docker compose --profile docs up   -> também sobe o site de documentação
+
+services:
+  app:
+    build: ./docker
+    ports:
+      - "${WEB_PORT:-8090}:80"
+    volumes:
+      # O código é montado, não copiado: salvou o arquivo, recarregou a página.
+      - ./frontend:/var/www/frontend:ro
+      - ./backend:/var/www/backend:ro
+    environment:
+      DB_HOST: db
+      DB_NAME: ${DB_NAME:?defina DB_NAME no .env}
+      DB_USER: ${DB_USER:?defina DB_USER no .env}
+      DB_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD no .env}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: ${DB_NAME}
+      MARIADB_USER: ${DB_USER}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?defina DB_ROOT_PASSWORD no .env}
+      TZ: America/Sao_Paulo
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - db_data:/var/lib/mysql
+      # Executados só na PRIMEIRA subida do volume, em ordem alfabética:
+      # 001-schema (linha de base) -> 002-migrations -> 003/004 seeds.
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+      # Migrations (D2): aplicadas pelo init (banco novo) ou por ./scripts/migrar.sh (banco existente).
+      - ./database/migrations:/migrations:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  adminer:
+    image: adminer:4
+    profiles: ["dev"]
+    ports:
+      - "${ADMINER_PORT:-8091}:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    depends_on:
+      - db
+
+  phpmyadmin:
+    image: phpmyadmin:5
+    profiles: ["dev"]
+    ports:
+      - "${PHPMYADMIN_PORT:-8082}:80"
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+    depends_on:
+      db:
+        condition: service_healthy
+
+  docs:
+    image: squidfunk/mkdocs-material:9
+    profiles: ["docs"]
+    ports:
+      - "${DOCS_PORT:-8092}:8000"
+    volumes:
+      - ./docs:/docs/docs:ro
+      - ./mkdocs.yml:/docs/mkdocs.yml:ro
+      # O site gerado fica no volume, não como arquivo root no repositório.
+      - docs_site:/docs/site
+    command: serve --dev-addr=0.0.0.0:8000
+
+volumes:
+  db_data:
+  docs_site:

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Relatório de Pagamentos — TudoNaMesa</title>
+  <link rel="stylesheet" href="/assets/css/global.css">
+  <link rel="stylesheet" href="/assets/css/relatorio.css">
+</head>
+<body>
+  <header id="cabecalho"></header>
+
+  <main class="conteudo-relatorio">
+    <!-- Só na impressão: título e período do relatório. -->
+    <div class="cabecalho-impressao">
+      <h1>Relatório de Pagamentos</h1>
+      <p id="impressao-periodo"></p>
+    </div>
+
+    <div class="acoes-topo">
+      <!-- Período do relatório (máx. 31 dias). -->
+      <div class="filtro-periodo">
+        <span class="filtro-periodo-titulo">Período:</span>
+        <label class="visualmente-oculto" for="periodo-de">Data inicial</label>
+        <input type="date" id="periodo-de">
+        <span>a</span>
+        <label class="visualmente-oculto" for="periodo-ate">Data final</label>
+        <input type="date" id="periodo-ate">
+        <!-- CA15: filtro por forma de pagamento -->
+        <label class="filtro-periodo-titulo" for="filtro-forma">Forma:</label>
+        <select id="filtro-forma">
+          <option value="">Todas</option>
+          <option value="pix">Pix</option>
+          <option value="cartao_credito">Cartão de crédito</option>
+          <option value="cartao_debito">Cartão de débito</option>
+          <option value="dinheiro">Dinheiro</option>
+        </select>
+      </div>
+      <button type="button" class="btn-imprimir" id="btn-imprimir">Imprimir / Salvar PDF</button>
+    </div>
+    <p id="msg-erro-periodo" class="msg-erro" hidden></p>
+
+    <!-- 1. Resumo Executivo (KPIs) -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <h3>Faturamento Total</h3>
+        <p class="valor" id="kpi-faturamento">R$ 0,00</p>
+      </div>
+      <div class="kpi-card">
+        <h3>Ticket Médio</h3>
+        <p class="valor" id="kpi-ticket-medio">R$ 0,00</p>
+      </div>
+      <div class="kpi-card">
+        <h3>Comandas Quitadas</h3>
+        <p class="valor" id="kpi-comandas">0</p>
+      </div>
+    </div>
+
+    <!-- 2. Distribuição por Forma de Pagamento -->
+    <div class="secao-tabela">
+      <h2>Distribuição por Forma de Pagamento</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Forma de Pagamento</th>
+            <th>Quantidade</th>
+            <th>Total Recebido</th>
+            <th>Participação</th>
+          </tr>
+        </thead>
+        <tbody id="tabela-distribuicao-pagamento"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script type="module" src="/features/pagamentos/relatorio.js"></script>
+</body>
+</html>
