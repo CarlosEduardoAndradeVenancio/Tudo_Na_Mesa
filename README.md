@@ -337,12 +337,13 @@ Projeto desenvolvido por acadêmicos do curso de **Análise e Desenvolvimento de
 
 **Integrantes:**
 
-- Carlos Eduardo
-- Ana Luisa
-- Lavínia
-- Gabriel
+- Ana Luisa Luvisoto
+- Carlos Eduardo de Andrade Venancio
+- Gabriel Lucrécio da Costa
+- Lavínia Nardo Inocencio
+ 
 
-Projeto desenvolvido no contexto acadêmico das disciplinas de **Engenharia de Software II** e **Projeto Integrador II — 2026**.
+Projeto desenvolvido no contexto acadêmico das disciplinas de **Engenharia de Software II**, **Banco de Dados I**, **Projeto Integrador II** e **Desenvolvimento Web — 2026**.
 
 ---
 
