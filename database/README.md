@@ -6,6 +6,7 @@
 | `init/002-migrations.sh` | Aplica as migrations de `migrations/` depois da linha de base. |
 | `init/003-seed.sql` | Dados de desenvolvimento: funcionários de teste, cardápio e mesas. |
 | `init/004-seed-movimento.sql` | Um dia de movimento: comandas abertas, encerradas e cancelada, pedidos em todos os status, histórico, pagamentos (hoje, ontem e há 3 dias) e reservas. Horários relativos ao momento em que o banco é criado. |
+| `init/005-seed-volume.sql` | Volume para o sistema parecer em uso: 3 meses de movimento (~2.800 comandas, ~10 mil itens de pedido, pagamentos e reservas), mais funcionários, cardápio completo e mesas 7 a 20. Gerado por procedimentos SQL na criação do banco (dados fictícios; `@dias_historico` controla o tamanho). |
 | `migrations/AAAA-MM-DD-descricao.sql` | Cada mudança de schema depois da linha de base. |
 | `migrations/aplicar.sh` | Aplica as migrations pendentes e as registra em `migrations_aplicadas`. |
 
