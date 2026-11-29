@@ -67,7 +67,7 @@ Marcados ✔ já estão implementados na base; o resto é o roteiro dos módulos
 | mesas | `GET /mesas` ✔ (com situação) | garçom, caixa | RF10 |
 | mesas | `POST /mesas` ✔ · `PUT /mesas/{id}` ✔ (número, capacidade e `ativa`) | adm | HU13 |
 | reservas | `GET /reservas?data=` ✔ (reservas que tocam o dia) · `POST /reservas` ✔ (`{id_mesas: [..], nome_cliente, inicio_em, fim_em, quantidade_pessoas}`: uma ou mais mesas, pessoas até a soma das capacidades; 409 em sobreposição em qualquer das mesas, RN05; as respostas trazem `mesas: [{id_mesa, numero}]`) · `DELETE /reservas/{id}` ✔ (desistência: a reserva é excluída) | caixa (o `GET` também garçom) | HU03 ✔ |
-| comandas | `GET /comandas?status=` ✔ (`aberta` por padrão, ordem RN01; inclui número físico) · `GET /comandas/{id}` ✔ · `POST /comandas` ✔ (`{numero, id_mesa, nome_cliente, da_reserva?}`; 409 `mesa_reservada` pela RN07) | garçom, caixa | HU04 |
+| comandas | `GET /comandas` ✔ (só as abertas, ordem RN01; inclui número físico; `?status=` só aceita `aberta`: encerradas e canceladas não são listadas) · `GET /comandas/{id}` ✔ · `POST /comandas` ✔ (`{numero, id_mesa, nome_cliente, da_reserva?}`; 409 `mesa_reservada` pela RN07) | garçom, caixa | HU04 |
 | comandas | `POST /comandas/retirada` ✔ (`{numero, nome_cliente}`; rota própria para o roteador garantir o perfil) | caixa | HU10 |
 | comandas | `PUT /comandas/{id}` ✔ (`{numero, nome_cliente, id_mesa, da_reserva?}`; trocar `id_mesa` é a **transferência**) · `POST /comandas/{id}/cancelar` ✔ (`{motivo}`; só sem pedido válido) | garçom, caixa | HU04 (RF04/CA04) |
 | pedidos | `GET /comandas/{id}/pedidos` ✔ (pedidos, linhas, adicionais e totais) · `POST /comandas/{id}/pedidos` ✔ | garçom, caixa | HU05 |

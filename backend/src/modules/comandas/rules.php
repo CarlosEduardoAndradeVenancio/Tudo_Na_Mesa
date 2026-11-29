@@ -9,7 +9,6 @@
 
 declare(strict_types=1);
 
-const COMANDAS_STATUS = ['aberta', 'encerrada', 'cancelada'];
 const COMANDAS_MARGEM_RESERVA_MINUTOS = 60; // RN07
 const COMANDAS_MAX_MOTIVO = 255;            // comandas.motivo_cancelamento
 
@@ -66,11 +65,14 @@ function comandas_validar_mesa(?array $mesa): ?string
     return null;
 }
 
-/** Filtro da listagem: só "aberta" ou "encerrada". */
+/**
+ * Filtro da listagem: só "aberta". Encerradas e canceladas crescem sem limite e não são listadas
+ * (o relatório conta as fechadas pelos pagamentos do período; cada comanda é vista em GET /comandas/{id}).
+ */
 function comandas_validar_status_filtro(string $status): ?string
 {
-    if (!in_array($status, COMANDAS_STATUS, true)) {
-        return 'Status inválido: use "aberta", "encerrada" ou "cancelada".';
+    if ($status !== 'aberta') {
+        return 'Só é possível listar as comandas abertas (status "aberta").';
     }
     return null;
 }

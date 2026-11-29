@@ -1,8 +1,10 @@
 // Relatório geral de comandas de um período (de/até, até 31 dias, ou um mês; padrão: hoje).
 // Entram as comandas encerradas no período e as abertas: se o período chega até hoje, todas as
 // abertas agora; senão, só as abertas no período que ainda não fecharam.
-// Faturamento = soma dos pagamentos do período (GET /pagamentos?de=&ate=, só caixa); ticket médio =
-// faturamento dividido pelas comandas fechadas no período.
+// Fechadas = comandas pagas no período: a soma das quantidades do resumo de GET /pagamentos?de=&ate=
+// (só caixa). Encerrada = paga, com um pagamento por comanda (uq_pagamentos_comanda) gravado na mesma
+// transação do encerramento, então contar pagamentos é contar comandas fechadas, sem baixar a lista.
+// Faturamento = total desse resumo; ticket médio = faturamento ÷ fechadas.
 // A tabela é o ranking dos itens dos pedidos do período (GET /pedidos/mais-pedidos): quantidade e
 // valor vendido de cada item; sabores em ½ contam como fração (2 meias Calabresa = 1).
 import { api } from '/assets/js/api.js';
@@ -48,22 +50,20 @@ const noPeriodo = (dataHora, de, ate) => {
 
 async function carregar(de, ate, hoje) {
   const periodo = `de=${encodeURIComponent(de)}&ate=${encodeURIComponent(ate)}`;
-  const [{ comandas: abertasAgora }, { comandas: encerradas }, { total: faturamento }, { itens }] = await Promise.all([
+  const [{ comandas: abertasAgora }, { total: faturamento, resumo }, { itens }] = await Promise.all([
     api('/comandas'),
-    api('/comandas?status=encerrada'),
     api(`/pagamentos?${periodo}`),
     api(`/pedidos/mais-pedidos?${periodo}`),
   ]);
 
   // Período até hoje: todas as abertas agora. Período passado: só as abertas nele que ainda não fecharam.
   const abertas = ate === hoje ? abertasAgora : abertasAgora.filter((c) => noPeriodo(c.aberta_em, de, ate));
-  const fechadas = encerradas.filter((c) => noPeriodo(c.encerrada_em, de, ate));
-  const comandas = [...abertas, ...fechadas];
-  const ticketMedio = fechadas.length > 0 ? faturamento / fechadas.length : 0;
+  const fechadas = resumo.reduce((soma, forma) => soma + forma.quantidade, 0);
+  const ticketMedio = fechadas > 0 ? faturamento / fechadas : 0;
 
-  document.getElementById('kpi-total').textContent = String(comandas.length);
+  document.getElementById('kpi-total').textContent = String(abertas.length + fechadas);
   document.getElementById('kpi-abertas').textContent = String(abertas.length);
-  document.getElementById('kpi-fechadas').textContent = String(fechadas.length);
+  document.getElementById('kpi-fechadas').textContent = String(fechadas);
   document.getElementById('kpi-faturamento').textContent = formatarValor(faturamento);
   document.getElementById('kpi-ticket').textContent = formatarValor(ticketMedio);
 

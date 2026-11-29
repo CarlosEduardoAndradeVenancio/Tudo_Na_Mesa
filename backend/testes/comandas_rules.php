@@ -85,13 +85,13 @@ verificar(
 
 // --- Filtro de status -------------------------------------------------------
 verificar('status: aberta', null, static fn () => comandas_validar_status_filtro('aberta'));
-verificar('status: encerrada', null, static fn () => comandas_validar_status_filtro('encerrada'));
-verificar('status: cancelada', null, static fn () => comandas_validar_status_filtro('cancelada'));
-verificar(
-    'status: outro é recusado',
-    'Status inválido: use "aberta", "encerrada" ou "cancelada".',
-    static fn () => comandas_validar_status_filtro('paga')
-);
+foreach (['encerrada', 'cancelada', 'paga'] as $status) {
+    verificar(
+        "status: {$status} é recusado (listagem sem limite)",
+        'Só é possível listar as comandas abertas (status "aberta").',
+        static fn () => comandas_validar_status_filtro($status)
+    );
+}
 
 // --- RN07: margem de 1 hora antes da reserva ----------------------------------
 // Reserva das 17:00 às 19:00: das 16:00 até 19:00 a mesa só recebe as pessoas da reserva.
