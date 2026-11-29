@@ -234,6 +234,29 @@ function precoLinhaNova(linha) {
   return linha.quantidade * (precoBaseLinha(linha) + adicionais);
 }
 
+const QUANTIDADE_MAXIMA = 99; // PEDIDOS_MAX_QUANTIDADE no servidor
+
+/** Botões − e + da quantidade de uma linha do modal (pedido novo e edição). */
+function criarBotoesQuantidade(linha) {
+  const botao = (texto, titulo, desabilitado, passo) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn-remover-item';
+    b.textContent = texto;
+    b.title = titulo;
+    b.disabled = desabilitado;
+    b.addEventListener('click', () => {
+      linha.quantidade += passo;
+      atualizarListaItensModal();
+    });
+    return b;
+  };
+  return [
+    botao('−', 'Diminuir a quantidade', linha.quantidade <= 1, -1),
+    botao('+', 'Aumentar a quantidade', linha.quantidade >= QUANTIDADE_MAXIMA, 1),
+  ];
+}
+
 function criarLinhaNova(linha, indice) {
   const div = document.createElement('div');
   div.className = 'item-modal-linha';
@@ -270,7 +293,8 @@ function criarLinhaNova(linha, indice) {
     itensPedidoAtual.splice(indice, 1);
     atualizarListaItensModal();
   });
-  direita.append(preco, remover);
+  // − e + mudam a quantidade sem voltar ao cardápio; X tira o item do pedido.
+  direita.append(...criarBotoesQuantidade(linha), preco, remover);
 
   topo.append(info, direita);
   div.append(topo);
@@ -318,23 +342,6 @@ function criarLinhaEdicao(linha) {
   const direita = document.createElement('div');
   direita.className = 'item-acoes-direita';
 
-  const menos = document.createElement('button');
-  menos.type = 'button';
-  menos.className = 'btn-remover-item';
-  menos.textContent = '−';
-  menos.title = 'Diminuir a quantidade';
-  menos.addEventListener('click', () => {
-    if (linha.quantidade > 1) { linha.quantidade--; atualizarListaItensModal(); }
-  });
-  const mais = document.createElement('button');
-  mais.type = 'button';
-  mais.className = 'btn-remover-item';
-  mais.textContent = '+';
-  mais.title = 'Aumentar a quantidade';
-  mais.addEventListener('click', () => {
-    if (linha.quantidade < 99) { linha.quantidade++; atualizarListaItensModal(); }
-  });
-
   const preco = document.createElement('span');
   preco.className = 'item-preco';
   preco.textContent = formatarValor(linha.quantidade * linha.precoUnitario);
@@ -350,7 +357,7 @@ function criarLinhaEdicao(linha) {
     atualizarListaItensModal();
   });
 
-  direita.append(menos, mais, preco, remover);
+  direita.append(...criarBotoesQuantidade(linha), preco, remover);
   topo.append(info, direita);
   div.append(topo);
   return div;
@@ -560,7 +567,7 @@ function adicionarItemAoPedido(produto, sabores) {
   const nova = { item: produto, sabores, quantidade: 1, observacao: '', adicionais: new Set() };
   const existente = itensPedidoAtual.find((linha) => chave(linha) === chave(nova));
   if (existente) {
-    if (existente.quantidade < 99) existente.quantidade++;
+    if (existente.quantidade < QUANTIDADE_MAXIMA) existente.quantidade++;
   } else {
     itensPedidoAtual.push(nova);
   }

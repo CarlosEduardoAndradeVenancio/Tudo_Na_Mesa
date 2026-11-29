@@ -293,6 +293,11 @@ input.item-obs {
   font-size: 1rem;
 }
 
+.btn-remover-item:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
 .modal-botoes {
   margin-top: 0;
   gap: 1rem;
